@@ -36,10 +36,12 @@ struct RadialMenuConfigurationView: View {
                         "Corner radius",
                         value: $radialMenuCornerRadius.doubleBinding,
                         in: 30...50,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: true,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
                     .onChange(of: radialMenuCornerRadius) { _ in
                         if radialMenuCornerRadius - 1 < radialMenuThickness {
@@ -51,10 +53,12 @@ struct RadialMenuConfigurationView: View {
                         "Thickness",
                         value: $radialMenuThickness.doubleBinding,
                         in: 10...35,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: true,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
                     .onChange(of: radialMenuThickness) { _ in
                         if radialMenuThickness + 1 > radialMenuCornerRadius {

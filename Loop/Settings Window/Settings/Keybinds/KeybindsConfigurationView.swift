@@ -84,10 +84,11 @@ struct KeybindsConfigurationView: View {
                 "Trigger delay",
                 value: $triggerDelay,
                 in: 0...1,
-                step: 0.1,
-                format: .number.precision(.fractionLength(1...1)),
+                sliderStep: SettingUnit.seconds.sliderStep,
+                showSliderTicks: SettingUnit.seconds.showsSliderTicks,
+                format: SettingUnit.seconds.format,
                 clampsUpper: false,
-                suffix: Text("s", comment: "Unit symbol: seconds")
+                suffix: SettingUnit.seconds.symbol
             )
 
             LuminareToggle(

@@ -313,10 +313,11 @@ struct AdvancedConfigurationView: View {
                 "Size increment",
                 value: $sizeIncrement.doubleBinding,
                 in: 5...50,
-                step: 5,
-                format: .number.precision(.fractionLength(0...0)),
+                sliderStep: SettingUnit.points.sliderStep,
+                showSliderTicks: SettingUnit.points.showsSliderTicks,
+                format: SettingUnit.points.format,
                 clampsUpper: false,
-                suffix: Text("px", comment: "Unit symbol: pixels")
+                suffix: SettingUnit.points.symbol
             )
         }
     }

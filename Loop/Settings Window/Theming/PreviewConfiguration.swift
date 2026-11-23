@@ -49,10 +49,12 @@ struct PreviewConfigurationView: View {
                         "Padding",
                         value: $previewPadding.doubleBinding,
                         in: 0...20,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: false,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
 
                     // On macOS Sequoia and below, simply show the corner radius slider.
@@ -61,10 +63,12 @@ struct PreviewConfigurationView: View {
                             "Corner radius",
                             value: $previewCornerRadius.doubleBinding,
                             in: 0...25,
-                            format: .number.precision(.fractionLength(0...0)),
+                            sliderStep: SettingUnit.points.sliderStep,
+                            showSliderTicks: SettingUnit.points.showsSliderTicks,
+                            format: SettingUnit.points.format,
                             clampsUpper: false,
                             clampsLower: true,
-                            suffix: Text("px", comment: "Unit symbol: pixels")
+                            suffix: SettingUnit.points.symbol
                         )
                     }
 
@@ -72,10 +76,12 @@ struct PreviewConfigurationView: View {
                         "Border thickness",
                         value: $previewBorderThickness.doubleBinding,
                         in: 0...10,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: false,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
                 }
             }
@@ -95,10 +101,12 @@ struct PreviewConfigurationView: View {
                                 "Radius",
                                 value: $previewCornerRadius.doubleBinding,
                                 in: 0...25,
-                                format: .number.precision(.fractionLength(0...0)),
+                                sliderStep: SettingUnit.points.sliderStep,
+                                showSliderTicks: SettingUnit.points.showsSliderTicks,
+                                format: SettingUnit.points.format,
                                 clampsUpper: false,
                                 clampsLower: true,
-                                suffix: Text("px", comment: "Unit symbol: pixels")
+                                suffix: SettingUnit.points.symbol
                             )
                         }
                     }
@@ -118,12 +126,17 @@ struct PreviewConfigurationView: View {
 
                         LuminareSlider(
                             "Accent opacity",
-                            value: $previewBackgroundAccentOpacity.doubleBinding,
-                            in: 0...1,
-                            step: 0.1,
-                            format: .percent.precision(.fractionLength(0...0)),
+                            value: Binding(
+                                get: { Double(previewBackgroundAccentOpacity) * 100 },
+                                set: { previewBackgroundAccentOpacity = $0 / 100 }
+                            ),
+                            in: 0...100,
+                            sliderStep: 10,
+                            showSliderTicks: true,
+                            format: SettingUnit.percent.format,
                             clampsUpper: true,
-                            clampsLower: true
+                            clampsLower: true,
+                            suffix: SettingUnit.percent.symbol
                         )
                     }
                 }

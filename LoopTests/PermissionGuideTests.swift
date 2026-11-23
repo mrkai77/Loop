@@ -10,8 +10,8 @@ import Foundation
 @testable import Loop
 import Testing
 
-// Window frames as recorded on macOS 27.3, in Quartz coordinates: the main window, the override sheet that
-// grows into the review sheet, the password prompt and the app picker
+/// Window frames as recorded on macOS 27.3, in Quartz coordinates: the main window, the override sheet that
+/// grows into the review sheet, the password prompt and the app picker
 private let main = SystemSettingsWindowReader.Window(id: 1, layer: 0, frame: CGRect(x: 489, y: 102, width: 740, height: 681))
 
 private func sheet(_ id: UInt32, width: CGFloat, height: CGFloat) -> SystemSettingsWindowReader.Window {

@@ -180,7 +180,7 @@ enum PermissionHintLayout {
             )
         }
 
-        /// Beside the rect on one side, or the other side if it doesn't fit.
+        // Beside the rect on one side, or the other side if it doesn't fit.
         func beside(_ rect: CGRect, y: CGFloat, preferringLeft: Bool) -> CGPoint {
             let left = rect.minX - gap - card.width
             let right = rect.maxX + gap
