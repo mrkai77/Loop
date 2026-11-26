@@ -1247,54 +1247,54 @@
     "Linked radial menu action not found" : {
       "comment" : "Shown for an action that links to a radial menu action that was removed"
     },
-    "Linked to a gesture. Changing this action also changes the gesture." : {
-      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture.",
+    "Linked to a gesture. Changes apply to both." : {
+      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture, so “both” means this binding and the gesture.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lié à un geste. Modifier cette action modifie aussi le geste."
+            "value" : "Lié à un geste. Les modifications s’appliquent aux deux."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ジェスチャにリンクされています。このアクションを変更すると、ジェスチャも変更されます。"
+            "value" : "ジェスチャにリンクされています。変更は両方に適用されます。"
           }
         }
       }
     },
-    "Linked to a keybind. Changing this action also changes the keybind." : {
-      "comment" : "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind.",
+    "Linked to a keybind. Changes apply to both." : {
+      "comment" : "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind, so “both” means this binding and the keybind.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changing this action also changes the keybind."
+            "value" : "Linked to a keybind. Changes apply to both."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changing this action also changes the keybind."
+            "value" : "Linked to a keybind. Changes apply to both."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linked to a keybind. Changing this action also changes the keybind."
+            "value" : "Linked to a keybind. Changes apply to both."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changing this action also changes the keybind."
+            "value" : "Linked to a keybind. Changes apply to both."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lié à un raccourci. Modifier cette action modifie aussi le raccourci."
+            "value" : "Lié à un raccourci. Les modifications s’appliquent aux deux."
           }
         },
         "it" : {
@@ -1306,7 +1306,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "キー設定にリンクされています。このアクションを変更すると、キー設定も変更されます。"
+            "value" : "キー設定にリンクされています。変更は両方に適用されます。"
           }
         },
         "ko" : {
@@ -1353,19 +1353,19 @@
         }
       }
     },
-    "Linked to a radial menu action. Changing this action also changes the radial menu action." : {
-      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action.",
+    "Linked to a radial menu action. Changes apply to both." : {
+      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action, so “both” means this binding and the radial menu action.",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lié à une action du menu radial. Modifier cette action modifie aussi l’action du menu radial."
+            "value" : "Lié à une action du menu radial. Les modifications s’appliquent aux deux."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "円形メニューのアクションにリンクされています。このアクションを変更すると、円形メニューのアクションも変更されます。"
+            "value" : "円形メニューのアクションにリンクされています。変更は両方に適用されます。"
           }
         }
       }

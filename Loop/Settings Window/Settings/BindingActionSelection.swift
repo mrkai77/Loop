@@ -189,11 +189,11 @@ struct BindingLinkBadge: View {
     private var help: String {
         switch kind {
         case .keybind:
-            String(localized: "Linked to a keybind. Changing this action also changes the keybind.", comment: "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind.")
+            String(localized: "Linked to a keybind. Changes apply to both.", comment: "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind, so “both” means this binding and the keybind.")
         case .gesture:
-            String(localized: "Linked to a gesture. Changing this action also changes the gesture.", comment: "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture.")
+            String(localized: "Linked to a gesture. Changes apply to both.", comment: "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture, so “both” means this binding and the gesture.")
         case .radialMenu:
-            String(localized: "Linked to a radial menu action. Changing this action also changes the radial menu action.", comment: "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action.")
+            String(localized: "Linked to a radial menu action. Changes apply to both.", comment: "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action, so “both” means this binding and the radial menu action.")
         }
     }
 }
