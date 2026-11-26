@@ -178,6 +178,9 @@
         }
       }
     },
+    "%@ & %lld more" : {
+      "comment" : "The name of an unnamed cycle with more than one action, like “Maximize & 2 more”"
+    },
     "%@ %@" : {
       "comment" : "Format for modifier key + side; %1$@ is the key (e.g. command), %2$@ is the side (left/right)",
       "localizations" : {

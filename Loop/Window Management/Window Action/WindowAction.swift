@@ -162,8 +162,20 @@ struct WindowAction: Codable, Identifiable, Hashable, Equatable, Defaults.Serial
     func getName() -> String {
         if let name, !name.isEmpty, hasCustomizableName {
             name
+        } else if direction == .cycle, let cycleStepsName {
+            cycleStepsName
         } else {
             direction.name
+        }
+    }
+
+    private var cycleStepsName: String? {
+        let names = (cycleActions ?? []).map { $0.getName() }
+
+        return switch names.count {
+        case 0: nil
+        case 1: names[0]
+        default: String(localized: "\(names[0]) & \(names.count - 1) more", comment: "The name of an unnamed cycle with more than one action, like “Maximize & 2 more”")
         }
     }
 

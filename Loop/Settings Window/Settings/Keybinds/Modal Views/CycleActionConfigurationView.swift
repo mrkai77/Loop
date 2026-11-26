@@ -11,6 +11,7 @@ import SwiftUI
 
 struct CycleActionConfigurationView: View {
     @Environment(\.luminareAnimation) private var luminareAnimation
+    @BindingLinks private var linkResolver
 
     @Binding private var windowAction: WindowAction
     @Binding private var isPresented: Bool
@@ -29,7 +30,7 @@ struct CycleActionConfigurationView: View {
         LuminareForm {
             LuminareSection(outerPadding: 0) {
                 LuminareTextField(
-                    WindowDirection.cycle.name,
+                    linkResolver.resolvingCycle(of: action).getName(),
                     text: Binding(get: { action.name ?? "" }, set: { action.name = $0 })
                 )
                 .luminareFilledStates(.none)
@@ -43,7 +44,7 @@ struct CycleActionConfigurationView: View {
                             action.cycle = []
                         }
 
-                        action.cycle?.insert(CycleStep(target: .action(WindowAction(.noAction))), at: 0)
+                        action.cycle?.append(CycleStep(target: .action(WindowAction(.noAction))))
                     }
 
                     Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
@@ -77,7 +78,8 @@ struct CycleActionConfigurationView: View {
                     .padding()
                 }
                 .luminareRoundingBehavior(bottom: true)
-                .luminareListFixedHeight(until: .infinity)
+                .luminareListFixedHeight(until: 275)
+                .scrollIndicators(.never)
             }
             .onChange(of: action) { windowAction = $0 }
 
