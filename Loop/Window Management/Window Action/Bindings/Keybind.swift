@@ -79,6 +79,11 @@ extension Keybind {
 // MARK: - Keys
 
 extension Keybind {
+    /// Whether it has a key besides modifiers, which a keybind needs to run
+    var isAssigned: Bool {
+        keys.contains { !$0.isModifier }
+    }
+
     func effectiveKeys(triggerKey: Set<CGKeyCode>) -> Set<CGKeyCode> {
         bypassTriggerKey ? keys : triggerKey.union(keys)
     }
@@ -91,7 +96,7 @@ extension Keybind {
     ) -> Set<UUID> {
         // A side-dependent trigger on a key with two sides leaves keybinds that skip it to the other side
         let bypassedKeybindsRunApart = isTriggerSideDependent && triggerKey.contains { [.kVK_Shift, .kVK_Control, .kVK_Option, .kVK_Command].contains($0.baseModifier) }
-        let idsByKeys = Dictionary(grouping: keybinds.filter { !$0.keys.isEmpty }) { keybind -> [Set<CGKeyCode>] in
+        let idsByKeys = Dictionary(grouping: keybinds.filter(\.isAssigned)) { keybind -> [Set<CGKeyCode>] in
             [keybind.effectiveKeys(triggerKey: triggerKey), bypassedKeybindsRunApart && keybind.bypassTriggerKey ? [] : triggerKey]
         }
         return Set(idsByKeys.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })

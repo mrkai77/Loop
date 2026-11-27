@@ -106,7 +106,7 @@ struct LoopAutomationCatalog {
             let hasConflict = conflictingKeybindIDs.contains(keybind.id)
             let note: String? = if let missingLink = missingLinkNote(keybind.target.link) {
                 missingLink
-            } else if keybind.keys.isEmpty {
+            } else if !keybind.isAssigned {
                 "No keys"
             } else if hasConflict {
                 "Conflicts with another keybind"
@@ -120,8 +120,8 @@ struct LoopAutomationCatalog {
                 id: id,
                 action: keybind.resolvedAction(with: resolver),
                 linkedTarget: linkedTarget(keybind.target.link),
-                trigger: keybind.keys.isEmpty ? nil : Self.keybindDescription(keybind),
-                isActive: !keybind.keys.isEmpty && !hasConflict,
+                trigger: keybind.isAssigned ? Self.keybindDescription(keybind) : nil,
+                isActive: keybind.isAssigned && !hasConflict,
                 note: note
             )
         }
@@ -153,7 +153,7 @@ struct LoopAutomationCatalog {
                 "Can’t be run"
             } else if let missingLink = missingLinkNote(gesture.bindingTarget?.link) {
                 missingLink
-            } else if gesture.kind == nil {
+            } else if !gesture.isAssigned {
                 "No gesture"
             } else if !isActive {
                 "Conflicts with another gesture"

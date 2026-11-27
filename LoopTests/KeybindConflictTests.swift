@@ -45,6 +45,20 @@ struct KeybindConflictTests {
         #expect(Keybind.conflictingIDs(in: keybinds, triggerKey: triggerKey).isEmpty)
     }
 
+    @Test func keybindsOfOnlyModifiersArentSetAndDontRun() {
+        var modifiers = Keybind(keys: [.kVK_Command, .kVK_Shift], target: .action(WindowAction(.maximize)))
+        modifiers.bypassTriggerKey = true
+        let snapshot = WindowActionCache.snapshot(
+            linkResolver: BindingLinkResolver(keybinds: [modifiers, modifiers], gestures: [], radialMenuActions: []),
+            triggerKey: triggerKey,
+            cycleBackwardsOnShiftPressed: false
+        )
+
+        #expect(!modifiers.isAssigned)
+        #expect(snapshot.bypassedActionsByKeybind.isEmpty)
+        #expect(Keybind.conflictingIDs(in: [modifiers, modifiers], triggerKey: triggerKey).isEmpty)
+    }
+
     @Test func conflictingKeybindsDontRun() {
         let first = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
         let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))

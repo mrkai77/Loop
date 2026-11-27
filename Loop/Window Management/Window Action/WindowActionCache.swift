@@ -92,7 +92,7 @@ final class WindowActionCache: @unchecked Sendable {
             log.info("Disabled \(conflictingIDs.count) keybinds that share their keys with another")
         }
         let keybinds = linkResolver.keybinds
-            .filter { !$0.keys.isEmpty && !conflictingIDs.contains($0.id) }
+            .filter { $0.isAssigned && !conflictingIDs.contains($0.id) }
             .map { (binding: $0, action: $0.resolvedAction(with: linkResolver) ?? WindowAction(.noAction).withID($0.id)) }
 
         let normalActions = keybinds.filter { !$0.binding.bypassTriggerKey }

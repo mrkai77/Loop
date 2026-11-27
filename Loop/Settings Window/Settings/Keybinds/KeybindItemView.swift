@@ -47,7 +47,7 @@ struct KeybindItemView: View {
             }
 
             Keycorder($keybind)
-                .opacity(hasDuplicateKeybinds || keybind.keys.isEmpty ? 0.5 : 1)
+                .opacity(hasDuplicateKeybinds || !keybind.isAssigned ? 0.5 : 1)
                 .contextMenu { keybindMenu }
                 .luminareTint(overridingWith: .red)
                 .luminareCornerRadius(8)

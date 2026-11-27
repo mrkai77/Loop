@@ -138,6 +138,11 @@ extension GestureBinding {
         fingerCount <= 2 ? .titlebar : activationZone
     }
 
+    /// Whether it has a kind, which a gesture needs to run
+    var isAssigned: Bool {
+        kind != nil
+    }
+
     /// `nil` while the gesture has no trigger
     var displayName: String? {
         switch kind {
@@ -163,13 +168,13 @@ extension GestureBinding {
     /// Returns gestures that have a trigger set and don't conflict with another gesture.
     static func activeGestures(in gestures: [GestureBinding]) -> [GestureBinding] {
         let conflictingIDs = conflictingIDs(in: gestures)
-        return gestures.filter { $0.kind != nil && !conflictingIDs.contains($0.id) }
+        return gestures.filter { $0.isAssigned && !conflictingIDs.contains($0.id) }
     }
 
     /// Two gestures conflict when they have the same finger count and kind.
     /// A swipe or magnify sharing a radial menu's finger count overrides that direction instead.
     func conflicts(with other: GestureBinding) -> Bool {
-        guard id != other.id, kind != nil, fingerCount == other.fingerCount else {
+        guard id != other.id, isAssigned, fingerCount == other.fingerCount else {
             return false
         }
 
