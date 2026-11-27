@@ -215,7 +215,8 @@ struct BindingLinks: DynamicProperty {
         BindingLinkResolver(
             keybinds: keybinds,
             gestures: gestures,
-            radialMenuActions: enableRadialMenuCustomization ? radialMenuActions : RadialMenuBinding.defaults
+            radialMenuActions: enableRadialMenuCustomization ? radialMenuActions : RadialMenuBinding.defaults,
+            savedRadialMenuActions: radialMenuActions
         )
     }
 }

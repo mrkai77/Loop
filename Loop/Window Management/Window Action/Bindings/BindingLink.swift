@@ -95,21 +95,37 @@ enum BindingTarget: Hashable {
         self = .action((resolver.editableAction(for: link) ?? WindowAction(.noAction)).detached())
     }
 
-    /// Its links to `identity`, including in its cycle, pointing at `link` instead. `nil` when it has none
-    func relinking(_ identity: BindingIdentity, to link: BindingLink, with resolver: BindingLinkResolver) -> BindingTarget? {
+    /// Its links to `identity`, including in its cycle, pointing at `link` instead. `nil` when it has none.
+    /// Links that can't point at `link`, like a binding of `link`'s own kind or a cycle step linking to a cycle, keep what `identity` ran instead
+    func relinking(_ identity: BindingIdentity, to link: BindingLink, from kind: LoopBindingKind, with resolver: BindingLinkResolver) -> BindingTarget? {
         func linksToIdentity(_ target: BindingTarget) -> Bool {
             target.link.flatMap(resolver.identity(of:)) == identity
         }
 
+        func actionIdentityRan() -> WindowAction {
+            (resolver.target(of: identity)?.action ?? WindowAction(.noAction)).detached()
+        }
+
         switch self {
         case .link:
-            return linksToIdentity(self) ? .link(link) : nil
+            guard linksToIdentity(self) else {
+                return nil
+            }
+
+            return link.kind == kind ? .action(actionIdentityRan()) : .link(link)
         case var .action(action):
             guard let cycle = action.cycle, cycle.contains(where: { linksToIdentity($0.target) }) else {
                 return nil
             }
 
-            action.cycle = cycle.map { linksToIdentity($0.target) ? CycleStep(id: $0.id, target: .link(link)) : $0 }
+            let canLinkFromCycle = resolver.identity(of: link).map(resolver.canBeLinked(fromCycle:)) ?? false
+            action.cycle = cycle.map { step in
+                guard linksToIdentity(step.target) else {
+                    return step
+                }
+
+                return CycleStep(id: step.id, target: canLinkFromCycle ? .link(link) : .action(actionIdentityRan()))
+            }
             return .action(action)
         }
     }
@@ -139,7 +155,7 @@ extension ActionBinding {
     /// The action it runs, under its own id when linked, so its keys and cycle progress stay its own
     func resolvedAction(with resolver: BindingLinkResolver) -> WindowAction? {
         switch bindingTarget {
-        case let .link(link)?: resolver.resolvedAction(for: link)?.withID(id)
+        case let .link(link)?: resolver.resolvedAction(for: link)?.linked(as: id)
         case let target?: target.resolvedAction(with: resolver)
         case nil: nil
         }
@@ -173,11 +189,26 @@ extension ActionBinding {
 struct BindingLinkResolver {
     let keybinds: [Keybind]
     let gestures: [GestureBinding]
+    /// The radial menu Loop shows
     let radialMenuActions: [RadialMenuBinding]
+    /// The radial menu in settings, which links keep running while Loop shows the built-in one
+    let savedRadialMenuActions: [RadialMenuBinding]
+
+    init(keybinds: [Keybind], gestures: [GestureBinding], radialMenuActions: [RadialMenuBinding], savedRadialMenuActions: [RadialMenuBinding]? = nil) {
+        self.keybinds = keybinds
+        self.gestures = gestures
+        self.radialMenuActions = radialMenuActions
+        self.savedRadialMenuActions = savedRadialMenuActions ?? radialMenuActions
+    }
 
     /// The bindings in settings, with the radial menu Loop shows
     static var current: BindingLinkResolver {
-        BindingLinkResolver(keybinds: Defaults[.keybinds], gestures: Defaults[.gestures], radialMenuActions: RadialMenuBinding.userConfigured)
+        BindingLinkResolver(
+            keybinds: Defaults[.keybinds],
+            gestures: Defaults[.gestures],
+            radialMenuActions: RadialMenuBinding.userConfigured,
+            savedRadialMenuActions: Defaults[.radialMenuActions]
+        )
     }
 
     func identity(of link: BindingLink) -> BindingIdentity? {
@@ -247,11 +278,20 @@ struct BindingLinkResolver {
         bindings(of: identity.kind).first { $0.id == identity.id }?.configID
     }
 
+    /// The ids links to `kind` refer to, including ones that lead nowhere
+    func linkedIDs(of kind: LoopBindingKind) -> Set<String> {
+        let targets = (keybinds as [any ActionBinding] + gestures + savedRadialMenuActions).compactMap(\.bindingTarget)
+        let links = targets.flatMap { target in
+            [target.link].compactMap(\.self) + (target.action?.cycle ?? []).compactMap(\.target.link)
+        }
+        return Set(links.filter { $0.kind == kind }.map(\.id))
+    }
+
     private func bindings(of kind: LoopBindingKind) -> [any ActionBinding] {
         switch kind {
         case .keybind: keybinds
         case .gesture: gestures
-        case .radialMenu: radialMenuActions
+        case .radialMenu: savedRadialMenuActions
         }
     }
 }

@@ -59,11 +59,17 @@ struct LoopAutomationCatalog {
         gestures: [GestureBinding] = Defaults[.gestures],
         triggerKey: Set<CGKeyCode> = Defaults[.triggerKey]
     ) {
+        let savedRadialMenuActions = radialMenuActions ?? Defaults[.radialMenuActions]
         let radialMenuActions = radialMenuActions ?? RadialMenuBinding.userConfigured
         self.keybinds = keybinds
         self.radialMenuActions = radialMenuActions
         self.gestures = gestures
-        self.resolver = BindingLinkResolver(keybinds: keybinds, gestures: gestures, radialMenuActions: radialMenuActions)
+        self.resolver = BindingLinkResolver(
+            keybinds: keybinds,
+            gestures: gestures,
+            radialMenuActions: radialMenuActions,
+            savedRadialMenuActions: savedRadialMenuActions
+        )
         self.conflictingKeybindIDs = Keybind.conflictingIDs(in: keybinds, triggerKey: triggerKey)
 
         self.keybindIDs = LoopAutomationIdentity.ids(for: keybinds)

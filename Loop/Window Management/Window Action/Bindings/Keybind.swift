@@ -84,8 +84,16 @@ extension Keybind {
     }
 
     /// Keybinds sharing their keys with another. None of them run, so nothing depends on their order
-    static func conflictingIDs(in keybinds: [Keybind], triggerKey: Set<CGKeyCode>) -> Set<UUID> {
-        let idsByKeys = Dictionary(grouping: keybinds.filter { !$0.keys.isEmpty }) { $0.effectiveKeys(triggerKey: triggerKey) }
+    static func conflictingIDs(
+        in keybinds: [Keybind],
+        triggerKey: Set<CGKeyCode>,
+        isTriggerSideDependent: Bool = Defaults[.sideDependentTriggerKey]
+    ) -> Set<UUID> {
+        // A side-dependent trigger on a key with two sides leaves keybinds that skip it to the other side
+        let bypassedKeybindsRunApart = isTriggerSideDependent && triggerKey.contains { [.kVK_Shift, .kVK_Control, .kVK_Option, .kVK_Command].contains($0.baseModifier) }
+        let idsByKeys = Dictionary(grouping: keybinds.filter { !$0.keys.isEmpty }) { keybind -> [Set<CGKeyCode>] in
+            [keybind.effectiveKeys(triggerKey: triggerKey), bypassedKeybindsRunApart && keybind.bypassTriggerKey ? [] : triggerKey]
+        }
         return Set(idsByKeys.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })
     }
 }

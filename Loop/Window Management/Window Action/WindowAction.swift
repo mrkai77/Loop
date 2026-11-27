@@ -350,11 +350,40 @@ extension WindowAction {
         return copy
     }
 
+    /// What a binding linking to this action runs, under its id so its keys and cycle progress stay its own.
+    /// A stash keeps its id, in a cycle too, as that's how the window it stashed is found
+    func linked(as id: UUID) -> WindowAction {
+        guard direction != .stash else {
+            return self
+        }
+
+        var copy = withID(id)
+        copy.cycle = cycle?.map { step in
+            step.target.action?.direction == .stash ? step : CycleStep(id: step.id.combined(with: id), target: step.target)
+        }
+        return copy
+    }
+
     /// A copy with new ids for it and its steps, so the two never share cycle progress or radial menu selection
     func detached() -> WindowAction {
         var copy = self
         copy.id = UUID()
         copy.cycle = cycle?.map { $0.detached() }
         return copy
+    }
+}
+
+extension UUID {
+    /// The same id for the same pair every time, so a step keeps its cycle progress across rebuilds
+    func combined(with other: UUID) -> UUID {
+        var bytes = uuid
+        withUnsafeMutableBytes(of: &bytes) { bytes in
+            withUnsafeBytes(of: other.uuid) { otherBytes in
+                for index in bytes.indices {
+                    bytes[index] ^= otherBytes[index]
+                }
+            }
+        }
+        return UUID(uuid: bytes)
     }
 }

@@ -33,11 +33,12 @@ struct SavedKeybindsFormat: Codable {
         )
     }
 
-    /// The keybinds under new ids, keeping valid config IDs not already in `taken` or earlier in the file
+    /// The keybinds under new ids, keeping valid config IDs not already used by `taken` or earlier in the file.
+    /// Config IDs are lowercased, as the CLI matches ids in any case
     func importedKeybinds(keepingConfigIDsNotIn taken: [Keybind] = []) -> [Keybind] {
-        var takenConfigIDs = Set(taken.compactMap(\.configID))
+        var takenConfigIDs = Set(LoopAutomationIdentity.ids(for: taken))
         return actions.map { keybind in
-            let configID = keybind.configID.flatMap { LoopAutomationIdentity.isValidID($0) && takenConfigIDs.insert($0).inserted ? $0 : nil }
+            let configID = keybind.configID.map { $0.lowercased() }.flatMap { LoopAutomationIdentity.isValidID($0) && takenConfigIDs.insert($0).inserted ? $0 : nil }
             return Keybind(
                 configID: configID,
                 keys: keybind.keys,

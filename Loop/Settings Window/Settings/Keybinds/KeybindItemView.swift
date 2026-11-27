@@ -11,6 +11,7 @@ import SwiftUI
 
 struct KeybindItemView: View {
     @Default(.triggerKey) private var triggerKey
+    @Default(.sideDependentTriggerKey) private var sideDependentTriggerKey
     @Default(.keybinds) private var keybinds
 
     @State private var keybind: Keybind
@@ -23,7 +24,7 @@ struct KeybindItemView: View {
 
     private var hasDuplicateKeybinds: Bool {
         let others = keybinds.filter { $0.id != keybind.id }
-        return Keybind.conflictingIDs(in: others + [keybind], triggerKey: triggerKey).contains(keybind.id)
+        return Keybind.conflictingIDs(in: others + [keybind], triggerKey: triggerKey, isTriggerSideDependent: sideDependentTriggerKey).contains(keybind.id)
     }
 
     var body: some View {

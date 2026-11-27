@@ -77,11 +77,17 @@ struct KeybindsFileTests {
             Keybind(configID: "taken", target: .action(WindowAction(.maximize))),
             Keybind(configID: "free", target: .action(WindowAction(.center))),
             Keybind(configID: "free", target: .action(WindowAction(.leftHalf))),
-            Keybind(configID: "My Link", target: .action(WindowAction(.bottomHalf)))
+            Keybind(configID: "My Link", target: .action(WindowAction(.bottomHalf))),
+            Keybind(configID: "Upper", target: .action(WindowAction(.topHalf))),
+            Keybind(configID: "right-half", target: .action(WindowAction(.rightHalf)))
         ])
-        let existing = [Keybind(configID: "taken", target: .action(WindowAction(.rightHalf)))]
+        // The second has no config ID, so the CLI calls it `right-half`
+        let existing = [
+            Keybind(configID: "taken", target: .action(WindowAction(.rightHalf))),
+            Keybind(target: .action(WindowAction(.rightHalf)))
+        ]
 
-        #expect(file.importedKeybinds(keepingConfigIDsNotIn: existing).map(\.configID) == [nil, "free", nil, nil])
+        #expect(file.importedKeybinds(keepingConfigIDsNotIn: existing).map(\.configID) == [nil, "free", nil, nil, "upper", nil])
     }
 
     @Test func filesFromOlderVersionsUseTheTriggerKey() throws {

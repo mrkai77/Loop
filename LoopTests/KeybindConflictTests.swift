@@ -30,6 +30,15 @@ struct KeybindConflictTests {
         #expect(Keybind.conflictingIDs(in: [normal, bypassed, bypassedWithoutTrigger], triggerKey: triggerKey) == [normal.id, bypassed.id])
     }
 
+    @Test func keybindsSkippingASideDependentTriggerRunFromItsOtherSide() {
+        let normal = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        var bypassed = Keybind(keys: [.kVK_Control, .kVK_ANSI_A], target: .action(WindowAction(.center)))
+        bypassed.bypassTriggerKey = true
+
+        #expect(Keybind.conflictingIDs(in: [normal, bypassed], triggerKey: [.kVK_Control], isTriggerSideDependent: true).isEmpty)
+        #expect(Keybind.conflictingIDs(in: [normal, bypassed], triggerKey: [.kVK_Control], isTriggerSideDependent: false) == [normal.id, bypassed.id])
+    }
+
     @Test func keybindsWithoutKeysDontConflict() {
         let keybinds = [Keybind(target: .action(WindowAction(.maximize))), Keybind(target: .action(WindowAction(.center)))]
 

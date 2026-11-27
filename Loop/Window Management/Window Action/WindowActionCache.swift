@@ -53,6 +53,7 @@ final class WindowActionCache: @unchecked Sendable {
             let updates = Defaults.updates(
                 .keybinds,
                 .triggerKey,
+                .sideDependentTriggerKey,
                 .cycleBackwardsOnShiftPressed,
                 .gestures,
                 .radialMenuActions,

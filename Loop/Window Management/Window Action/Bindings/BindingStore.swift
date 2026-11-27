@@ -54,7 +54,8 @@ enum BindingStore {
 
     // MARK: - Config IDs
 
-    /// The binding's config ID, saving the id the CLI shows the first time a link or the CLI refers to it
+    /// The binding's config ID, saving the id the CLI shows the first time a link or the CLI refers to it.
+    /// Skips ids that links to a removed binding still refer to, so those links don't start running this one
     @discardableResult
     static func configID(for identity: BindingIdentity) -> String {
         let resolver = BindingLinkResolver.current
@@ -63,31 +64,44 @@ enum BindingStore {
         }
 
         // A removed binding keeps its UUID, so a link to it still reads as removed
-        guard let derived = derivedID(of: identity, in: resolver) else {
+        guard let configID = newConfigID(for: identity, in: resolver) else {
             return identity.id.uuidString
         }
 
-        update(identity, .configID(derived))
-        return derived
+        update(identity, .configID(configID))
+        return configID
     }
 
-    /// Saves `id`, which the CLI found the binding by, unless it already has a config ID
+    /// The id the CLI shows for the binding, moved past ids that links or its other bindings already use.
+    /// `nil` once it's removed
+    static func newConfigID(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
+        let ids = cliIDs(of: identity.kind, in: resolver)
+        guard let derived = ids.first(where: { $0.id == identity.id })?.cliID else {
+            return nil
+        }
+
+        let otherIDs = ids.filter { $0.id != identity.id }.map(\.cliID)
+        return LoopAutomationIdentity.nextFreeID(derived, taken: resolver.linkedIDs(of: identity.kind).union(otherIDs))
+    }
+
+    /// Saves `id`, which the CLI found the binding by, unless it already has a config ID or links to a removed binding refer to it
     static func keep(_ id: String, for identity: BindingIdentity) {
-        if BindingLinkResolver.current.configID(of: identity) == nil {
+        let resolver = BindingLinkResolver.current
+        if resolver.configID(of: identity) == nil, !resolver.linkedIDs(of: identity.kind).contains(id) {
             update(identity, .configID(id))
         }
     }
 
-    private static func derivedID(of identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
-        switch identity.kind {
-        case .keybind: derivedID(of: identity.id, in: resolver.keybinds)
-        case .gesture: derivedID(of: identity.id, in: LoopAutomationIdentity.runnableGestures(resolver.gestures))
-        case .radialMenu: derivedID(of: identity.id, in: resolver.radialMenuActions)
+    private static func cliIDs(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [(id: UUID, cliID: String)] {
+        switch kind {
+        case .keybind: cliIDs(in: resolver.keybinds)
+        case .gesture: cliIDs(in: LoopAutomationIdentity.runnableGestures(resolver.gestures))
+        case .radialMenu: cliIDs(in: resolver.radialMenuActions)
         }
     }
 
-    private static func derivedID(of id: UUID, in bindings: [some ActionBinding]) -> String? {
-        zip(bindings, LoopAutomationIdentity.ids(for: bindings)).first { $0.0.id == id }?.1
+    private static func cliIDs(in bindings: [some ActionBinding]) -> [(id: UUID, cliID: String)] {
+        zip(bindings, LoopAutomationIdentity.ids(for: bindings)).map { ($0.id, $1) }
     }
 
     // MARK: - Saving
@@ -110,7 +124,8 @@ enum BindingStore {
     ) {
         var bindings = Defaults[key]
         for index in bindings.indices {
-            if let target = bindings[index].bindingTarget?.relinking(identity, to: link, with: resolver) {
+            let kind = type(of: bindings[index]).bindingKind
+            if let target = bindings[index].bindingTarget?.relinking(identity, to: link, from: kind, with: resolver) {
                 _ = bindings[index].setTarget(target)
             }
         }
@@ -143,11 +158,12 @@ enum BindingStore {
 
 @MainActor
 extension BindingTarget {
+    /// Edits through a link change the linked binding. When the link leads nowhere, the edit becomes its own action
     mutating func saveEdited(_ action: WindowAction) {
-        if let link {
-            BindingStore.save(action, through: link)
-        } else {
-            self = .action(action)
+        if let link, BindingStore.save(action, through: link) {
+            return
         }
+
+        self = .action(action)
     }
 }
