@@ -25,8 +25,6 @@ struct CycleActionCoordinator {
     /// The keys of the keybind that runs an action, which actions don't carry
     typealias KeyLookup = (WindowAction) -> Set<CGKeyCode>
 
-    static let cachedKeys: KeyLookup = { WindowActionCache.shared.keys(for: $0) }
-
     private var progressStore = CycleProgressStore()
     private var keybindSequenceOriginAction: WindowAction?
     private let keys: KeyLookup

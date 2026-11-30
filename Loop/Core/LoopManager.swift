@@ -20,7 +20,6 @@ final class LoopManager {
     /// Initialized when Loop opens with a target window and screen.
     private(set) var resizeContext: ResizeContext = .init()
 
-    private let windowActionCache = WindowActionCache.shared
     private let indicatorService = WindowActionIndicatorService()
     private let updater = Updater.shared
 
@@ -59,7 +58,6 @@ final class LoopManager {
     )
 
     private(set) lazy var keybindTrigger = KeybindTrigger(
-        windowActionCache: windowActionCache,
         openCallback: { [weak self] action in
             Task {
                 try? await self?.openLoop(
@@ -96,7 +94,6 @@ final class LoopManager {
     )
 
     private(set) lazy var multitouchTrigger = MultitouchTrigger(
-        windowActionCache: windowActionCache,
         openCallback: { [weak self] action, window in
             guard let self else { return .cancelled }
             return try await openLoop(
@@ -126,7 +123,6 @@ final class LoopManager {
     )
 
     private(set) lazy var mouseInteractionObserver = MouseInteractionObserver(
-        windowActionCache: windowActionCache,
         changeAction: { [weak self] newAction in
             Task {
                 // If the mouse moved, that means that the keybind trigger should no longer passthrough special events such as the emoji key.
@@ -592,7 +588,7 @@ extension LoopManager {
         // - Shift is not part of the trigger key
         // - The user has enabled the setting
         let allowReverseCycle = action.direction == .cycle
-            && !windowActionCache.keys(for: action).contains(.kVK_Shift)
+            && !WindowActionCache.shared.keys(for: action).contains(.kVK_Shift)
             && Defaults[.triggerKey].contains(.kVK_Shift) == false
             && Defaults[.cycleBackwardsOnShiftPressed]
 

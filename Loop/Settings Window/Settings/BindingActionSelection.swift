@@ -17,6 +17,8 @@ struct BindingActionSelection: View {
     @Binding var target: BindingTarget
     let owner: BindingIdentity?
     let help: LocalizedStringKey
+    /// A gesture that opens the radial menu shows it here, but can't change it
+    var opensRadialMenu = false
 
     @State private var isActionPickerPresented = false
     @State private var isConfiguringCustom = false
@@ -66,7 +68,7 @@ struct BindingActionSelection: View {
             Button {
                 isActionPickerPresented.toggle()
             } label: {
-                BindingActionLabel(action: action, link: target.link)
+                BindingActionLabel(action: action, link: target.link, opensRadialMenu: opensRadialMenu)
                     // Keeps a truncated name against the leading edge
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
@@ -77,6 +79,7 @@ struct BindingActionSelection: View {
             .luminareBorderedStates(.hovering)
             .luminareMinHeight(24)
             .help(help)
+            .allowsHitTesting(!opensRadialMenu)
             .padding(.leading, -4)
 
             HStack(spacing: 4) {
@@ -136,14 +139,22 @@ struct BindingActionSelection: View {
     }
 }
 
-/// An action's icon and name, or what a broken link is missing
-struct BindingActionLabel: View {
+/// An action's icon and name, the radial menu, or what a broken link is missing
+private struct BindingActionLabel: View {
     let action: WindowAction?
     let link: BindingLink?
+    let opensRadialMenu: Bool
 
     var body: some View {
         HStack(spacing: 8) {
-            if let action {
+            if opensRadialMenu {
+                Image(.loop)
+                    .frame(width: 18)
+
+                Text(String(localized: "Radial Menu", comment: "Label shown for a gesture configured to open the radial menu"))
+                    .fontWeight(.regular)
+                    .lineLimit(1)
+            } else if let action {
                 IconView(action: action)
 
                 Text(action.getName())
@@ -171,7 +182,7 @@ struct BindingActionLabel: View {
 }
 
 /// The only way to unlink, as picking an action changes the linked binding
-struct BindingLinkBadge: View {
+private struct BindingLinkBadge: View {
     let kind: LoopBindingKind
     let unlink: () -> ()
 
@@ -212,11 +223,6 @@ struct BindingLinks: DynamicProperty {
     init() {}
 
     var wrappedValue: BindingLinkResolver {
-        BindingLinkResolver(
-            keybinds: keybinds,
-            gestures: gestures,
-            radialMenuActions: enableRadialMenuCustomization ? radialMenuActions : RadialMenuBinding.defaults,
-            savedRadialMenuActions: radialMenuActions
-        )
+        .current
     }
 }

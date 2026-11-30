@@ -25,7 +25,7 @@ struct BindingRow<Leading: View, Trailing: View>: View {
     }
 
     var body: some View {
-        BindingRowLayout(spacing: 8, trailingSpacing: trailingSpacing) {
+        BindingRowLayout(trailingSpacing: trailingSpacing) {
             leading
             trailing
         }
@@ -47,7 +47,8 @@ private struct FadesWhenCrowded: LayoutValueKey {
 }
 
 private struct BindingRowLayout: Layout {
-    let spacing: CGFloat
+    /// Between the leading view and the trailing ones
+    private let spacing: CGFloat = 8
     let trailingSpacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
@@ -112,7 +113,6 @@ private struct LeadingFadeClip<Content: View>: View {
 
     @State private var contentWidth: CGFloat = 0
     @State private var visibleWidth: CGFloat = 0
-
 
     private var isCutOff: Bool {
         contentWidth > visibleWidth + 0.5

@@ -71,12 +71,4 @@ struct KeybindConflictTests {
         #expect(snapshot.actionsByKeybind.isEmpty)
         #expect(snapshot.keysByActionID.isEmpty)
     }
-
-    @Test @MainActor func theCLIShowsConflictingKeybindsAsInactive() {
-        let first = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
-        let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))
-        let catalog = LoopAutomationCatalog(keybinds: [first, second], radialMenuActions: [], gestures: [], triggerKey: triggerKey)
-
-        #expect(catalog.keybindRows.allSatisfy { !$0.isActive && $0.note == "Conflicts with another keybind" })
-    }
 }

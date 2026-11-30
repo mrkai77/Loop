@@ -14,7 +14,6 @@ import Scribe
 @Loggable
 final class KeybindTrigger {
     // Parameters
-    private let windowActionCache: WindowActionCache
     private let openCallback: (WindowAction) -> ()
     private let closeCallback: (Bool) -> ()
     private let checkIfLoopOpen: () -> Bool
@@ -58,12 +57,10 @@ final class KeybindTrigger {
     ///   - openCallback: what to do when the trigger key is pressed, and Loop should be activated.
     ///   - closeCallback: what to do when the trigger key is released, and Loop should be closed.
     init(
-        windowActionCache: WindowActionCache,
         openCallback: @escaping (WindowAction) -> (),
         closeCallback: @escaping (Bool) -> (),
         checkIfLoopOpen: @escaping () -> Bool
     ) {
-        self.windowActionCache = windowActionCache
         self.openCallback = openCallback
         self.closeCallback = closeCallback
         self.checkIfLoopOpen = checkIfLoopOpen
@@ -172,7 +169,7 @@ final class KeybindTrigger {
         flags: CGEventFlags,
         isLoopOpen: Bool
     ) -> KeybindResolver.ResolvedHandling {
-        let snapshot = windowActionCache.snapshot
+        let snapshot = WindowActionCache.shared.snapshot
         let decision = KeybindResolver.resolve(
             .init(
                 eventType: type,

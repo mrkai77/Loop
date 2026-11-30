@@ -35,11 +35,12 @@ struct GestureItemView: View {
 
     var body: some View {
         BindingRow {
-            if gesture.action == .radialMenuActions {
-                radialMenuLabel
-            } else {
-                BindingActionSelection(target: target, owner: gesture.identity, help: "Customize this gesture’s action.")
-            }
+            BindingActionSelection(
+                target: target,
+                owner: gesture.identity,
+                help: "Customize this gesture’s action.",
+                opensRadialMenu: gesture.action == .radialMenuActions
+            )
         } trailing: {
             if hasConflict || overridesRadialMenu {
                 LuminareToolTip(
@@ -105,28 +106,5 @@ struct GestureItemView: View {
             .frame(width: 380)
         }
         .luminareModalCornerRadius(24)
-    }
-
-    /// Can't be changed here, but looks like the action button so it lines up with other rows
-    private var radialMenuLabel: some View {
-        Button {} label: {
-            HStack(spacing: 8) {
-                Image(.loop)
-                    .frame(width: 18)
-
-                Text(String(localized: "Radial Menu", comment: "Label shown for a gesture configured to open the radial menu"))
-                    .fontWeight(.regular)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
-        }
-        .luminareContentSize(contentMode: .fit, hasFixedHeight: true, isCompressible: true)
-        .luminareRoundingBehavior(top: true, bottom: true)
-        .luminareFilledStates([.hovering, .pressed])
-        .luminareBorderedStates(.hovering)
-        .luminareMinHeight(24)
-        .allowsHitTesting(false)
-        .padding(.leading, -4)
     }
 }

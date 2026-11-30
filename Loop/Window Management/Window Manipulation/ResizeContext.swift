@@ -57,7 +57,7 @@ final class ResizeContext {
         action: WindowAction = .init(.noSelection),
         parentAction: WindowAction? = nil,
         initialMousePosition: CGPoint = .zero,
-        cycleKeys: @escaping CycleActionCoordinator.KeyLookup = CycleActionCoordinator.cachedKeys
+        cycleKeys: @escaping CycleActionCoordinator.KeyLookup = { WindowActionCache.shared.keys(for: $0) }
     ) {
         let frame = initialFrame ?? window?.frame ?? .zero
         let bounds = bounds ?? screen?.cgSafeScreenFrame ?? .zero

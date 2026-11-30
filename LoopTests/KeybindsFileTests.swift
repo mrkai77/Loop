@@ -50,7 +50,7 @@ struct KeybindsFileTests {
         #expect(imported.target.action?.cycle?.first?.id != original.target.action?.cycle?.first?.id)
     }
 
-    @Test func linksAreExportedAsTheActionsTheyRun() throws {
+    @Test func linksAreExportedAsTheActionsTheyRun() {
         let gesture = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.topHalf))))
         let link = BindingLink(.gesture, id: gesture.id.uuidString)
         var cycle = WindowAction("Mixed", cycle: [WindowAction(.leftHalf)])

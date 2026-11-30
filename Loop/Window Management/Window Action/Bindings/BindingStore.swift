@@ -21,23 +21,12 @@ enum BindingStore {
     /// Saves an action edited through `link` to the binding it links to
     @discardableResult
     static func save(_ action: WindowAction, through link: BindingLink) -> Bool {
-        guard let linked = BindingLinkResolver.current.linked(by: link)?.identity else {
+        let resolver = BindingLinkResolver.current
+        guard let linked = resolver.identity(of: link), resolver.target(of: linked)?.action != nil else {
             return false
         }
 
         return update(linked, .target(.action(action)))
-    }
-
-    /// Changes the linked binding to run `direction`, as picking an action does.
-    /// `false` when the link leads nowhere
-    @discardableResult
-    static func save(_ direction: WindowDirection, through link: BindingLink) -> Bool {
-        guard var action = BindingLinkResolver.current.editableAction(for: link) else {
-            return false
-        }
-
-        action.pick(direction)
-        return save(action, through: link)
     }
 
     static func link(to identity: BindingIdentity) -> BindingLink {
@@ -83,13 +72,12 @@ enum BindingStore {
     /// The id the CLI shows for the binding, moved past ids that links or its other bindings already use.
     /// `nil` once it's removed
     static func newConfigID(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
-        let ids = cliIDs(of: identity.kind, in: resolver)
-        guard let derived = ids.first(where: { $0.id == identity.id })?.cliID else {
+        var ids = LoopAutomationIdentity.cliIDs(of: identity.kind, in: resolver)
+        guard let derived = ids.removeValue(forKey: identity.id) else {
             return nil
         }
 
-        let otherIDs = ids.filter { $0.id != identity.id }.map(\.cliID)
-        return LoopAutomationIdentity.nextFreeID(derived, taken: resolver.linkedIDs(of: identity.kind).union(otherIDs))
+        return LoopAutomationIdentity.nextFreeID(derived, taken: resolver.linkedIDs(of: identity.kind).union(ids.values))
     }
 
     /// Saves `id`, which the CLI found the binding by, unless it already has a config ID or links to a removed binding refer to it
@@ -98,18 +86,6 @@ enum BindingStore {
         if resolver.configID(of: identity) == nil, !resolver.linkedIDs(of: identity.kind).contains(id) {
             update(identity, .configID(id))
         }
-    }
-
-    private static func cliIDs(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [(id: UUID, cliID: String)] {
-        switch kind {
-        case .keybind: cliIDs(in: resolver.keybinds)
-        case .gesture: cliIDs(in: LoopAutomationIdentity.runnableGestures(resolver.gestures))
-        case .radialMenu: cliIDs(in: resolver.radialMenuActions)
-        }
-    }
-
-    private static func cliIDs(in bindings: [some ActionBinding]) -> [(id: UUID, cliID: String)] {
-        zip(bindings, LoopAutomationIdentity.ids(for: bindings)).map { ($0.id, $1) }
     }
 
     // MARK: - Saving
@@ -198,5 +174,38 @@ extension BindingTarget {
         }
 
         self = .action(action)
+    }
+
+    /// A link that leads nowhere shows as no action
+    func pickerItem(with resolver: BindingLinkResolver) -> ActionPickerView.Item {
+        switch self {
+        case let .action(action): .direction(action.direction)
+        case let .link(link): resolver.identity(of: link).map(ActionPickerView.Item.binding) ?? .direction(.noAction)
+        }
+    }
+
+    /// Picking an action through a link changes the linked binding. Links to `owner` follow it to its new link.
+    /// Returns the picked direction, so the row can open its editor
+    mutating func pick(_ item: ActionPickerView.Item, owner: BindingIdentity?) -> WindowDirection? {
+        switch item {
+        case let .binding(identity):
+            let link = BindingStore.link(to: identity)
+            if let owner {
+                BindingStore.relink(linksTo: owner, to: link)
+            }
+            self = .link(link)
+            return nil
+        case let .direction(direction):
+            if let link, var linked = BindingLinkResolver.current.editableAction(for: link) {
+                linked.pick(direction)
+                BindingStore.save(linked, through: link)
+                return direction
+            }
+
+            var action = action ?? WindowAction(.noAction)
+            action.pick(direction)
+            self = .action(action)
+            return direction
+        }
     }
 }

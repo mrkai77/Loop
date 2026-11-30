@@ -229,7 +229,7 @@ struct BindingLinkTests {
 
         #expect(resolver.resolvingCycle(of: cycle).cycleActions?.map(\.direction) == [.center])
         #expect(!resolver.canBeLinked(fromCycle: halves.identity))
-        #expect(resolver.canBeLinked(fromCycle: maximize.identity) == !WindowAction(.maximize).allowsRapidRepeat)
+        #expect(resolver.canBeLinked(fromCycle: maximize.identity))
     }
 
     @Test func linkedKeybindsKeepTheirOwnKeysForCycling() {
@@ -295,17 +295,15 @@ struct BindingLinkTests {
         let keybindObject = try #require(JSONSerialization.jsonObject(with: keybind) as? [String: Any])
         #expect(keybindObject["direction"] as? String == WindowDirection.noAction.rawValue)
         #expect(keybindObject["keybind"] as? [Any] != nil)
-    }
 
-    @Test func linkedCycleStepsRoundTripAndReadAsDoingNothingInOlderVersions() throws {
         var cycleAction = WindowAction(cycle: [])
         cycleAction.cycle = [CycleStep(target: .link(BindingLink(.gesture, id: "swipe-up")))]
         let cycle = Keybind(keys: [.kVK_ANSI_C], target: .action(cycleAction))
-        let encoded = try JSONEncoder().encode(cycle)
-        #expect(try JSONDecoder().decode(Keybind.self, from: encoded) == cycle)
+        let encodedCycle = try JSONEncoder().encode(cycle)
+        #expect(try JSONDecoder().decode(Keybind.self, from: encodedCycle) == cycle)
 
-        let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        let step = try #require((object["cycle"] as? [[String: Any]])?.first)
+        let cycleObject = try #require(JSONSerialization.jsonObject(with: encodedCycle) as? [String: Any])
+        let step = try #require((cycleObject["cycle"] as? [[String: Any]])?.first)
         #expect(step["direction"] as? String == WindowDirection.noAction.rawValue)
         #expect(step["keybind"] as? [Any] != nil)
         #expect(step["link"] as? String == "gesture:swipe-up")

@@ -52,11 +52,6 @@ enum LinksToRemovedBindings {
 struct BindingIdentity: Hashable {
     let kind: LoopBindingKind
     let id: UUID
-
-    init(_ kind: LoopBindingKind, id: UUID) {
-        self.kind = kind
-        self.id = id
-    }
 }
 
 /// What a binding runs: an action of its own, or the action of another binding it links to
@@ -94,6 +89,7 @@ enum BindingTarget: Hashable {
         case let .link(link): resolver.editableAction(for: link)
         }
     }
+
     /// Keeps running what the link ran, as an action of its own
     mutating func unlink(with resolver: BindingLinkResolver) {
         guard let link else {
@@ -103,14 +99,9 @@ enum BindingTarget: Hashable {
         self = .action((resolver.editableAction(for: link) ?? WindowAction(.noAction)).detached())
     }
 
-    /// Whether it or a step in its cycle links to one of `identities`
-    func links(to identities: Set<BindingIdentity>, with resolver: BindingLinkResolver) -> Bool {
-        linksTo(identities, resolver) || (action?.cycle ?? []).contains { $0.target.linksTo(identities, resolver) }
-    }
-
     /// Its links to `identities`, including in its cycle, handled as they're removed. `nil` when it's removed too
     func removingLinks(to identities: Set<BindingIdentity>, _ links: LinksToRemovedBindings, with resolver: BindingLinkResolver) -> BindingTarget? {
-        if linksTo(identities, resolver) {
+        if isLink(toAny: identities, with: resolver) {
             guard links == .unlink else {
                 return nil
             }
@@ -125,7 +116,7 @@ enum BindingTarget: Hashable {
         }
 
         action.cycle = cycle.compactMap { step in
-            guard step.target.linksTo(identities, resolver) else {
+            guard step.target.isLink(toAny: identities, with: resolver) else {
                 return step
             }
 
@@ -140,7 +131,7 @@ enum BindingTarget: Hashable {
         return .action(action)
     }
 
-    private func linksTo(_ identities: Set<BindingIdentity>, _ resolver: BindingLinkResolver) -> Bool {
+    func isLink(toAny identities: Set<BindingIdentity>, with resolver: BindingLinkResolver) -> Bool {
         link.flatMap(resolver.identity(of:)).map(identities.contains) ?? false
     }
 
@@ -198,7 +189,7 @@ protocol ActionBinding: Identifiable, Hashable where ID == UUID {
 
 extension ActionBinding {
     var identity: BindingIdentity {
-        BindingIdentity(Self.bindingKind, id: id)
+        BindingIdentity(kind: Self.bindingKind, id: id)
     }
 
     /// The action it runs, under its own id when linked, so its keys and cycle progress stay its own
@@ -270,8 +261,9 @@ struct BindingLinkResolver {
         editableAction(for: link).map(resolvingCycle)
     }
 
+    /// The action of the binding `link` links to, which edits through the link change
     func editableAction(for link: BindingLink) -> WindowAction? {
-        linked(by: link)?.action
+        identity(of: link).flatMap(target(of:))?.action
     }
 
     /// `action` with linked cycle steps swapped for the linked action, under the step's id so cycle progress follows it.
@@ -305,15 +297,6 @@ struct BindingLinkResolver {
         return action.direction != .cycle && !action.allowsRapidRepeat
     }
 
-    /// The binding `link` links to and its action, which edits through the link change
-    func linked(by link: BindingLink) -> (identity: BindingIdentity, action: WindowAction)? {
-        guard let identity = identity(of: link), case let .action(action)? = target(of: identity) else {
-            return nil
-        }
-
-        return (identity, action)
-    }
-
     /// Only bindings holding an action can be linked to, so links never chain or loop
     func canBeLinked(_ identity: BindingIdentity) -> Bool {
         target(of: identity)?.action != nil
@@ -330,7 +313,11 @@ struct BindingLinkResolver {
     /// Whether a binding other than `identities`, or a step in its cycle, links to one of them
     func hasLinks(to identities: Set<BindingIdentity>) -> Bool {
         savedBindings.contains { binding in
-            !identities.contains(binding.identity) && binding.bindingTarget?.links(to: identities, with: self) == true
+            guard !identities.contains(binding.identity), let target = binding.bindingTarget else {
+                return false
+            }
+
+            return target.isLink(toAny: identities, with: self) || (target.action?.cycle ?? []).contains { $0.target.isLink(toAny: identities, with: self) }
         }
     }
 
@@ -359,7 +346,7 @@ struct BindingLinkResolver {
 
 // MARK: - Coding
 
-/// Written as `RadialMenuAction.ActionType` was, so older versions still read radial menu actions and gestures.
+/// Written as radial menu actions were before links, so older versions still read radial menu actions and gestures.
 /// Links to keybinds by UUID keep the case older versions run
 extension BindingTarget: Codable {
     private enum CodingKeys: String, CodingKey {

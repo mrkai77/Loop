@@ -14,7 +14,6 @@ import SwiftUI
 @Loggable
 @MainActor
 final class MultitouchTrigger {
-    private let windowActionCache: WindowActionCache
     private let openCallback: (WindowAction, Window) async throws -> LoopOpenResult
     private let closeCallback: (Bool) -> ()
     private let changeActionCallback: (WindowAction, _ reverse: Bool, _ canAdvanceCycle: Bool) -> ()
@@ -48,19 +47,17 @@ final class MultitouchTrigger {
     let magnifyStepSize: CGFloat = 0.2
 
     var radialMenuActions: [RadialMenuBinding] {
-        windowActionCache.linkResolver.radialMenuActions
+        WindowActionCache.shared.linkResolver.radialMenuActions
     }
 
     private static let unresolvedLinkAction: WindowAction = .init(.noAction)
 
     init(
-        windowActionCache: WindowActionCache,
         openCallback: @escaping (WindowAction, Window) async throws -> LoopOpenResult,
         closeCallback: @escaping (Bool) -> (),
         changeAction: @escaping (WindowAction, _ reverse: Bool, _ canAdvanceCycle: Bool) -> (),
         checkIfLoopOpen: @escaping () -> Bool
     ) {
-        self.windowActionCache = windowActionCache
         self.openCallback = openCallback
         self.closeCallback = closeCallback
         self.changeActionCallback = changeAction
@@ -507,7 +504,7 @@ extension MultitouchTrigger {
     }
 
     private func resolve(_ binding: some ActionBinding) -> WindowAction {
-        if let action = binding.resolvedAction(with: windowActionCache.linkResolver) {
+        if let action = binding.resolvedAction(with: WindowActionCache.shared.linkResolver) {
             return action
         }
         log.warn("Binding links to \(binding.bindingTarget?.link.map(String.init(describing:)) ?? "a binding") that no longer exists")

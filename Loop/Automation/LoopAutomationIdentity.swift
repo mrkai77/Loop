@@ -60,6 +60,19 @@ enum LoopAutomationIdentity {
         return "\(id)-\(suffix)"
     }
 
+    /// The id the CLI shows for each of `kind`'s bindings. Gestures that open the radial menu can't be run, so they have none
+    static func cliIDs(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [UUID: String] {
+        switch kind {
+        case .keybind: cliIDs(for: resolver.keybinds)
+        case .gesture: cliIDs(for: resolver.gestures.filter { $0.bindingTarget != nil })
+        case .radialMenu: cliIDs(for: resolver.radialMenuActions)
+        }
+    }
+
+    private static func cliIDs(for bindings: [some ActionBinding]) -> [UUID: String] {
+        Dictionary(zip(bindings.map(\.id), ids(for: bindings))) { first, _ in first }
+    }
+
     /// Each binding's config ID, or else the first id from its action that's still free
     static func ids(for bindings: [some ActionBinding]) -> [String] {
         var taken = Set(bindings.compactMap(\.configID))
@@ -75,7 +88,7 @@ enum LoopAutomationIdentity {
     }
 
     /// A custom, stash or cycle action's name, else its action's key, like the settings file
-    static func idStem(_ target: BindingTarget?) -> String {
+    private static func idStem(_ target: BindingTarget?) -> String {
         guard let action = target?.action else {
             return "link"
         }
@@ -88,10 +101,5 @@ enum LoopAutomationIdentity {
         }
 
         return action.direction.automationKey
-    }
-
-    /// Gestures that open the radial menu can't be run, so they have no id
-    static func runnableGestures(_ gestures: [GestureBinding]) -> [GestureBinding] {
-        gestures.filter { $0.bindingTarget != nil }
     }
 }

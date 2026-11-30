@@ -208,7 +208,7 @@ struct ActionPickerView: View {
 }
 
 /// What kind of binding picking it links to
-struct BindingLinkToolTip: View {
+private struct BindingLinkToolTip: View {
     let kind: LoopBindingKind
 
     var body: some View {
@@ -231,42 +231,6 @@ struct BindingLinkToolTip: View {
         case .keybind: Image(systemName: "keyboard.fill")
         case .gesture: Image(systemName: "hand.draw.fill")
         case .radialMenu: Image(.loop)
-        }
-    }
-}
-
-// MARK: - Selections
-
-@MainActor
-extension BindingTarget {
-    /// A link that leads nowhere shows as no action
-    func pickerItem(with resolver: BindingLinkResolver) -> ActionPickerView.Item {
-        switch self {
-        case let .action(action): .direction(action.direction)
-        case let .link(link): resolver.identity(of: link).map(ActionPickerView.Item.binding) ?? .direction(.noAction)
-        }
-    }
-
-    /// Picking an action through a link changes the linked binding. Links to `owner` follow it to its new link.
-    /// Returns the picked direction, so the row can open its editor
-    mutating func pick(_ item: ActionPickerView.Item, owner: BindingIdentity?) -> WindowDirection? {
-        switch item {
-        case let .binding(identity):
-            let link = BindingStore.link(to: identity)
-            if let owner {
-                BindingStore.relink(linksTo: owner, to: link)
-            }
-            self = .link(link)
-            return nil
-        case let .direction(direction):
-            if let link, BindingStore.save(direction, through: link) {
-                return direction
-            }
-
-            var action = action ?? WindowAction(.noAction)
-            action.pick(direction)
-            self = .action(action)
-            return direction
         }
     }
 }

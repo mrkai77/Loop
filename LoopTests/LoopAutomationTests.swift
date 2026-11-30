@@ -138,8 +138,20 @@ struct WindowDirectionAutomationKeyTests {
 
 @MainActor
 struct LoopAutomationCatalogTests {
+    private func makeCatalog(
+        keybinds: [Keybind] = [],
+        radialMenuActions: [RadialMenuBinding] = [],
+        gestures: [GestureBinding] = [],
+        triggerKey: Set<CGKeyCode> = [.kVK_Function]
+    ) -> LoopAutomationCatalog {
+        LoopAutomationCatalog(
+            resolver: BindingLinkResolver(keybinds: keybinds, gestures: gestures, radialMenuActions: radialMenuActions),
+            triggerKey: triggerKey
+        )
+    }
+
     @Test func keybindIDsComeFromNamesThenActionKeys() {
-        let catalog = LoopAutomationCatalog(
+        let catalog = makeCatalog(
             keybinds: [
                 Keybind(keys: [.kVK_ANSI_P], target: .action(WindowAction(.custom, name: "Portrait"))),
                 Keybind(keys: [], target: .action(WindowAction(.custom, name: "Portrait"))),
@@ -147,9 +159,7 @@ struct LoopAutomationCatalogTests {
                 Keybind(keys: [.kVK_LeftArrow], target: .action(WindowAction(.leftHalf))),
                 Keybind(keys: [], target: .action(WindowAction(.custom, name: "日本語"))),
                 Keybind(keys: [], target: .action(WindowAction(.custom)))
-            ],
-            radialMenuActions: [],
-            gestures: []
+            ]
         )
 
         let bindings = catalog.keybindRows
@@ -160,25 +170,23 @@ struct LoopAutomationCatalogTests {
 
     @Test func radialMenuLinksPointAtTheirKeybind() {
         let portrait = Keybind(keys: [.kVK_ANSI_P], target: .action(WindowAction(.custom, name: "Portrait")))
-        let catalog = LoopAutomationCatalog(
+        let link = RadialMenuBinding(target: .link(BindingLink(.keybind, id: portrait.id.uuidString)))
+        let catalog = makeCatalog(
             keybinds: [portrait],
-            radialMenuActions: [RadialMenuBinding(target: .link(BindingLink(.keybind, id: portrait.id.uuidString))), RadialMenuBinding(target: .action(WindowAction(.maximize)))],
-            gestures: []
+            radialMenuActions: [link, RadialMenuBinding(target: .action(WindowAction(.maximize)))]
         )
 
         let bindings = catalog.radialMenuRows
         #expect(bindings.map(\.id) == ["link", "maximize"])
         #expect(bindings[0].linkedTarget == .binding(.keybind, id: "portrait"))
         #expect(bindings[0].action?.name == "Portrait")
-        #expect(bindings[0].action?.id == catalog.radialMenuActions[0].id)
+        #expect(bindings[0].action?.id == link.id)
         #expect(bindings.map(\.trigger) == ["Slot 1", "Center"])
     }
 
     @Test func linksToRemovedKeybindsSayWhy() {
-        let catalog = LoopAutomationCatalog(
-            keybinds: [],
-            radialMenuActions: [RadialMenuBinding(target: .link(BindingLink(.keybind, id: UUID().uuidString))), RadialMenuBinding(target: .action(WindowAction(.maximize)))],
-            gestures: []
+        let catalog = makeCatalog(
+            radialMenuActions: [RadialMenuBinding(target: .link(BindingLink(.keybind, id: UUID().uuidString))), RadialMenuBinding(target: .action(WindowAction(.maximize)))]
         )
 
         let removed = catalog.radialMenuRows[0]
@@ -188,13 +196,12 @@ struct LoopAutomationCatalogTests {
     }
 
     @Test func namesWithoutLatinLettersFallBackToTheActionKey() {
-        let catalog = LoopAutomationCatalog(
+        let catalog = makeCatalog(
             keybinds: [
                 Keybind(target: .action(WindowAction("上側サイクル", cycle: [.init(.topHalf), .init(.topThird)]))),
                 Keybind(target: .action(WindowAction("右側サイクル", cycle: [.init(.rightHalf), .init(.rightThird)])))
             ],
-            radialMenuActions: [RadialMenuBinding(target: .action(WindowAction("上側サイクル", cycle: [.init(.topHalf)])))],
-            gestures: []
+            radialMenuActions: [RadialMenuBinding(target: .action(WindowAction("上側サイクル", cycle: [.init(.topHalf)])))]
         )
 
         #expect(catalog.keybindRows.map(\.id) == ["cycle", "cycle-2"])
@@ -202,9 +209,7 @@ struct LoopAutomationCatalogTests {
     }
 
     @Test func gesturesThatOpenTheRadialMenuCantBeRun() {
-        let catalog = LoopAutomationCatalog(
-            keybinds: [],
-            radialMenuActions: [],
+        let catalog = makeCatalog(
             gestures: [
                 GestureBinding(fingerCount: 3, kind: .radialMenu, action: .radialMenuActions),
                 GestureBinding(fingerCount: 3, kind: .swipeLeft, action: .singleAction(.action(WindowAction(.leftHalf))), activationZone: .anywhere),
@@ -221,7 +226,7 @@ struct LoopAutomationCatalogTests {
     @Test func theCLIShowsLinksBetweenEveryKind() {
         let swipe = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.topHalf))))
         let toGesture = Keybind(keys: [.kVK_ANSI_L], target: .link(BindingLink(.gesture, id: swipe.id.uuidString)))
-        let catalog = LoopAutomationCatalog(
+        let catalog = makeCatalog(
             keybinds: [toGesture],
             radialMenuActions: [RadialMenuBinding(target: .link(BindingLink(.keybind, id: toGesture.id.uuidString))), RadialMenuBinding(target: .link(BindingLink(.gesture, id: UUID().uuidString)))],
             gestures: [swipe]
@@ -241,14 +246,19 @@ struct LoopAutomationCatalogTests {
     @Test func theCLIKeepsConfigIDsAndDerivesTheRest() {
         var named = Keybind(target: .action(WindowAction(.maximize)))
         named.configID = "left-half"
-        let catalog = LoopAutomationCatalog(
-            keybinds: [Keybind(target: .action(WindowAction(.leftHalf))), named, Keybind(target: .action(WindowAction(.maximize)))],
-            radialMenuActions: [],
-            gestures: []
+        let catalog = makeCatalog(
+            keybinds: [Keybind(target: .action(WindowAction(.leftHalf))), named, Keybind(target: .action(WindowAction(.maximize)))]
         )
 
         #expect(catalog.keybindRows.map(\.id) == ["left-half-2", "left-half", "maximize"])
-        #expect(catalog.id(of: named.identity) == "left-half")
+    }
+
+    @Test func conflictingKeybindsAreInactive() {
+        let first = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
+        let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))
+        let catalog = makeCatalog(keybinds: [first, second])
+
+        #expect(catalog.keybindRows.allSatisfy { !$0.isActive && $0.note == "Conflicts with another keybind" })
     }
 }
 

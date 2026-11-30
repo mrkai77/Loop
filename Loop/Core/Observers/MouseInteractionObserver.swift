@@ -15,7 +15,6 @@ final class MouseInteractionObserver {
     private static let noActionDistance: CGFloat = 10
 
     // Parameters
-    private let windowActionCache: WindowActionCache
     private let changeAction: (WindowAction) -> ()
     private let advanceSelectedAction: (WindowAction?) -> ()
     private let canSelectNextCycleitem: () -> Bool
@@ -35,19 +34,17 @@ final class MouseInteractionObserver {
     private var latestMousePosition: CGPoint = .zero
 
     private var radialMenuActions: [RadialMenuBinding] {
-        windowActionCache.linkResolver.radialMenuActions
+        WindowActionCache.shared.linkResolver.radialMenuActions
     }
 
     private static let unresolvedLinkAction: WindowAction = .init(.noAction) // This helps to keep a stable ID
 
     init(
-        windowActionCache: WindowActionCache,
         changeAction: @escaping (WindowAction) -> (),
         advanceSelectedAction: @escaping (WindowAction?) -> (),
         canSelectNextCycleitem: @escaping () -> Bool,
         checkIfLoopOpen: @escaping () -> Bool
     ) {
-        self.windowActionCache = windowActionCache
         self.changeAction = changeAction
         self.advanceSelectedAction = advanceSelectedAction
         self.canSelectNextCycleitem = canSelectNextCycleitem
@@ -154,7 +151,7 @@ final class MouseInteractionObserver {
             }
 
             let resolvedAction: WindowAction? = if let newAction {
-                newAction.resolvedAction(with: windowActionCache.linkResolver) ?? Self.unresolvedLinkAction
+                newAction.resolvedAction(with: WindowActionCache.shared.linkResolver) ?? Self.unresolvedLinkAction
             } else {
                 .init(.noSelection)
             }

@@ -373,7 +373,7 @@ extension WindowAction {
     }
 }
 
-extension UUID {
+private extension UUID {
     /// The same id for the same pair every time, so a step keeps its cycle progress across rebuilds
     func combined(with other: UUID) -> UUID {
         var bytes = uuid
