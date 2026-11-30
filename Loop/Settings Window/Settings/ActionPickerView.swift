@@ -123,7 +123,7 @@ struct ActionPickerView: View {
 
                                 Spacer()
 
-                                BindingKindIcon(kind: identity.kind)
+                                BindingLinkToolTip(kind: identity.kind)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -207,11 +207,23 @@ struct ActionPickerView: View {
     }
 }
 
-struct BindingKindIcon: View {
+/// What kind of binding picking it links to
+struct BindingLinkToolTip: View {
     let kind: LoopBindingKind
 
     var body: some View {
-        image
+        LuminareToolTip(image: image, text: text)
+    }
+
+    private var text: String {
+        switch kind {
+        case .keybind:
+            String(localized: "Links to this keybind. Changes apply to both.", comment: "A tooltip on a keybind in the action picker, explaining that picking it links to the keybind, so changes to either change both")
+        case .gesture:
+            String(localized: "Links to this gesture. Changes apply to both.", comment: "A tooltip on a gesture in the action picker, explaining that picking it links to the gesture, so changes to either change both")
+        case .radialMenu:
+            String(localized: "Links to this radial menu action. Changes apply to both.", comment: "A tooltip on a radial menu action in the action picker, explaining that picking it links to the radial menu action, so changes to either change both")
+        }
     }
 
     private var image: Image {

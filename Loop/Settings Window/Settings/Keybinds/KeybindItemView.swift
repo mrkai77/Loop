@@ -37,7 +37,7 @@ struct KeybindItemView: View {
             )
         } trailing: {
             if hasDuplicateKeybinds {
-                LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("Another keybind uses this key combination."))
+                LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("Another keybind uses this key combination."), trigger: .click)
             }
 
             // The trigger key is the same on every keybind, so a long name may cover it

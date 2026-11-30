@@ -26,7 +26,7 @@ struct BindingRemoveButton: View {
         .disabled(selection.isEmpty)
         .keyboardShortcut(.delete)
         .alert(
-            String(localized: "Other actions link to what you’re removing", comment: "Title of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"),
+            String(localized: "Other actions link to what you’re removing.", comment: "Title of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"),
             isPresented: $isConfirming
         ) {
             Button(String(localized: "Unlink Them", comment: "Button in the alert shown when removing bindings that other actions link to. Keeps those actions, running what they ran as actions of their own")) {
@@ -40,7 +40,7 @@ struct BindingRemoveButton: View {
 
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Unlink them to keep what they run, or remove them too.", comment: "Message of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to")
+            Text("Unlinked actions keep running what they run now.", comment: "Message of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to")
         }
     }
 }

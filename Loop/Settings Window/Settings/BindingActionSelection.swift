@@ -81,7 +81,7 @@ struct BindingActionSelection: View {
 
             HStack(spacing: 4) {
                 if let info = action?.direction.infoText {
-                    LuminareToolTip(systemImage: "info.circle.fill", text: info)
+                    LuminareToolTip(systemImage: "info.circle.fill", text: info, trigger: .click)
                         .transition(.opacity)
                 }
 

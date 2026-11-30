@@ -113,7 +113,7 @@ struct BehaviorConfigurationView: View {
                     if SystemWindowManager.MoveAndResize.snappingEnabled {
                         HStack(spacing: 6) {
                             Text("Snap by dragging to screen edges")
-                            LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."))
+                            LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("Conflicts with “Tile by dragging windows to screen edges” in System Settings."))
                         }
                     } else {
                         Text("Snap by dragging to screen edges")

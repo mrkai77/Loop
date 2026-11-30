@@ -11,8 +11,8 @@ import SwiftUI
 extension WindowDirection {
     var infoText: LocalizedStringKey? {
         switch self {
-        case .macOSCenter: "Places windows slightly above center, which can be more comfortable to look at."
-        case .stash: "Each \(name) action tracks one window. To stash more windows, add more \(name) actions."
+        case .macOSCenter: "Places windows slightly above center, at a more comfortable height."
+        case .stash: "Each \(name) action holds one window. Add more to stash more windows."
         default: nil
         }
     }
