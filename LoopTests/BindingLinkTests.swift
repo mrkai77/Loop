@@ -126,6 +126,39 @@ struct BindingLinkTests {
         #expect(BindingStore.newConfigID(for: maximize.identity, in: resolver) == "maximize-3")
     }
 
+    @Test func removingABindingFindsLinksFromOutsideWhatsRemoved() {
+        let toKeybind = RadialMenuBinding(target: .link(link(to: maximize)))
+        var cycle = WindowAction(cycle: [WindowAction(.center)])
+        cycle.cycle?.append(CycleStep(target: .link(link(to: maximize))))
+        let fromCycle = GestureBinding(kind: .swipeDown, action: .singleAction(.action(cycle)))
+
+        #expect(resolver(keybinds: [maximize], radialMenuActions: [toKeybind]).hasLinks(to: [maximize.identity]))
+        #expect(resolver(keybinds: [maximize], gestures: [fromCycle]).hasLinks(to: [maximize.identity]))
+        #expect(!resolver(keybinds: [maximize], radialMenuActions: [toKeybind]).hasLinks(to: [maximize.identity, toKeybind.identity]))
+        #expect(!resolver(keybinds: [maximize], radialMenuActions: [slot]).hasLinks(to: [maximize.identity]))
+    }
+
+    @Test func linksToARemovedBindingAreUnlinkedOrRemoved() {
+        let toKeybind = BindingTarget.link(link(to: maximize))
+        var cycle = WindowAction(cycle: [WindowAction(.center)])
+        cycle.cycle?.append(CycleStep(target: .link(link(to: maximize))))
+        let resolver = resolver(keybinds: [maximize])
+        let removed: Set = [maximize.identity]
+
+        let unlinked = toKeybind.removingLinks(to: removed, .unlink, with: resolver)
+        #expect(unlinked?.action?.direction == .maximize)
+        #expect(unlinked?.action?.id != maximize.id)
+        #expect(toKeybind.removingLinks(to: removed, .remove, with: resolver) == nil)
+
+        let unlinkedCycle = BindingTarget.action(cycle).removingLinks(to: removed, .unlink, with: resolver)
+        #expect(unlinkedCycle?.action?.cycle?.map(\.target.link) == [nil, nil])
+        #expect(unlinkedCycle?.action?.cycle?.last?.target.action?.direction == .maximize)
+        #expect(unlinkedCycle?.action?.cycle?.last?.id == cycle.cycle?.last?.id)
+
+        let trimmedCycle = BindingTarget.action(cycle).removingLinks(to: removed, .remove, with: resolver)
+        #expect(trimmedCycle?.action?.cycleActions?.map(\.direction) == [.center])
+    }
+
     @Test func idsLinksReferToIncludeLinksThatLeadNowhereAndCycleSteps() {
         var cycle = WindowAction(cycle: [WindowAction(.center)])
         cycle.cycle?.append(CycleStep(target: .link(BindingLink(.keybind, id: "in-cycle"))))

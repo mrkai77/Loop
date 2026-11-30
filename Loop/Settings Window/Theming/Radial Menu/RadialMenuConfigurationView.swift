@@ -69,11 +69,7 @@ struct RadialMenuConfigurationView: View {
                             radialMenuActions.insert(RadialMenuBinding(), at: 0)
                         }
 
-                        Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                            radialMenuActions.removeAll(where: selectedRadialMenuActions.contains)
-                        }
-                        .disabled(selectedRadialMenuActions.isEmpty)
-                        .keyboardShortcut(.delete)
+                        BindingRemoveButton(selection: Set(selectedRadialMenuActions.map(\.identity)))
                     }
                     .luminareRoundingBehavior(top: true)
 

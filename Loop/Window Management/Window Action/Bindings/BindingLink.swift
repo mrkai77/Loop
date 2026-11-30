@@ -40,6 +40,14 @@ extension BindingLink: Codable {
     }
 }
 
+/// What happens to links to bindings being removed, so none are left leading nowhere
+enum LinksToRemovedBindings {
+    /// They keep running what they ran, as actions of their own
+    case unlink
+    /// The bindings and cycle steps holding them are removed too
+    case remove
+}
+
 /// Which binding something is, however a link refers to it
 struct BindingIdentity: Hashable {
     let kind: LoopBindingKind
@@ -93,6 +101,47 @@ enum BindingTarget: Hashable {
         }
 
         self = .action((resolver.editableAction(for: link) ?? WindowAction(.noAction)).detached())
+    }
+
+    /// Whether it or a step in its cycle links to one of `identities`
+    func links(to identities: Set<BindingIdentity>, with resolver: BindingLinkResolver) -> Bool {
+        linksTo(identities, resolver) || (action?.cycle ?? []).contains { $0.target.linksTo(identities, resolver) }
+    }
+
+    /// Its links to `identities`, including in its cycle, handled as they're removed. `nil` when it's removed too
+    func removingLinks(to identities: Set<BindingIdentity>, _ links: LinksToRemovedBindings, with resolver: BindingLinkResolver) -> BindingTarget? {
+        if linksTo(identities, resolver) {
+            guard links == .unlink else {
+                return nil
+            }
+
+            var unlinked = self
+            unlinked.unlink(with: resolver)
+            return unlinked
+        }
+
+        guard var action, let cycle = action.cycle else {
+            return self
+        }
+
+        action.cycle = cycle.compactMap { step in
+            guard step.target.linksTo(identities, resolver) else {
+                return step
+            }
+
+            guard links == .unlink else {
+                return nil
+            }
+
+            var target = step.target
+            target.unlink(with: resolver)
+            return CycleStep(id: step.id, target: target)
+        }
+        return .action(action)
+    }
+
+    private func linksTo(_ identities: Set<BindingIdentity>, _ resolver: BindingLinkResolver) -> Bool {
+        link.flatMap(resolver.identity(of:)).map(identities.contains) ?? false
     }
 
     /// Its links to `identity`, including in its cycle, pointing at `link` instead. `nil` when it has none.
@@ -278,13 +327,25 @@ struct BindingLinkResolver {
         bindings(of: identity.kind).first { $0.id == identity.id }?.configID
     }
 
+    /// Whether a binding other than `identities`, or a step in its cycle, links to one of them
+    func hasLinks(to identities: Set<BindingIdentity>) -> Bool {
+        savedBindings.contains { binding in
+            !identities.contains(binding.identity) && binding.bindingTarget?.links(to: identities, with: self) == true
+        }
+    }
+
     /// The ids links to `kind` refer to, including ones that lead nowhere
     func linkedIDs(of kind: LoopBindingKind) -> Set<String> {
-        let targets = (keybinds as [any ActionBinding] + gestures + savedRadialMenuActions).compactMap(\.bindingTarget)
+        let targets = savedBindings.compactMap(\.bindingTarget)
         let links = targets.flatMap { target in
             [target.link].compactMap(\.self) + (target.action?.cycle ?? []).compactMap(\.target.link)
         }
         return Set(links.filter { $0.kind == kind }.map(\.id))
+    }
+
+    /// Every binding links can come from, which leaves out the built-in radial menu
+    private var savedBindings: [any ActionBinding] {
+        keybinds as [any ActionBinding] + gestures + savedRadialMenuActions
     }
 
     private func bindings(of kind: LoopBindingKind) -> [any ActionBinding] {

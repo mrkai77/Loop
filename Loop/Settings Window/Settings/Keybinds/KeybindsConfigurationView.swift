@@ -118,11 +118,7 @@ struct KeybindsConfigurationView: View {
                     keybinds.insert(Keybind(target: .action(WindowAction(.noAction))), at: 0)
                 }
 
-                Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                    keybinds.removeAll(where: model.selectedKeybinds.contains)
-                }
-                .disabled(model.selectedKeybinds.isEmpty)
-                .keyboardShortcut(.delete)
+                BindingRemoveButton(selection: Set(model.selectedKeybinds.map(\.identity)))
             }
             .luminareRoundingBehavior(top: true)
 

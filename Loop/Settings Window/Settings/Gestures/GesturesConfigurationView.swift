@@ -56,12 +56,7 @@ struct GesturesConfigurationView: View {
                     )
                 }
 
-                Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                    let selectedIDs = Set(model.selectedGestures.map(\.id))
-                    gestures.removeAll { selectedIDs.contains($0.id) }
-                }
-                .disabled(model.selectedGestures.isEmpty)
-                .keyboardShortcut(.delete)
+                BindingRemoveButton(selection: Set(model.selectedGestures.map(\.identity)))
             }
             .luminareRoundingBehavior(top: true)
 

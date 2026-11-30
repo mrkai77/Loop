@@ -52,6 +52,14 @@ enum BindingStore {
         relink(.radialMenuActions, linksTo: identity, to: link, with: resolver)
     }
 
+    /// Removes the bindings, with links to them handled as `links` says, so none are left leading nowhere
+    static func remove(_ identities: Set<BindingIdentity>, linksToThem links: LinksToRemovedBindings) {
+        let resolver = BindingLinkResolver.current
+        remove(.keybinds, identities, linksToThem: links, with: resolver)
+        remove(.gestures, identities, linksToThem: links, with: resolver)
+        remove(.radialMenuActions, identities, linksToThem: links, with: resolver)
+    }
+
     // MARK: - Config IDs
 
     /// The binding's config ID, saving the id the CLI shows the first time a link or the CLI refers to it.
@@ -127,6 +135,31 @@ enum BindingStore {
             let kind = type(of: bindings[index]).bindingKind
             if let target = bindings[index].bindingTarget?.relinking(identity, to: link, from: kind, with: resolver) {
                 _ = bindings[index].setTarget(target)
+            }
+        }
+
+        if bindings != Defaults[key] {
+            Defaults[key] = bindings
+        }
+    }
+
+    private static func remove(
+        _ key: Defaults.Key<[some ActionBinding & Defaults.Serializable]>,
+        _ identities: Set<BindingIdentity>,
+        linksToThem links: LinksToRemovedBindings,
+        with resolver: BindingLinkResolver
+    ) {
+        var bindings = Defaults[key]
+        bindings.removeAll { identities.contains($0.identity) }
+        for index in bindings.indices.reversed() {
+            guard let target = bindings[index].bindingTarget else {
+                continue
+            }
+
+            if let kept = target.removingLinks(to: identities, links, with: resolver) {
+                _ = bindings[index].setTarget(kept)
+            } else {
+                bindings.remove(at: index)
             }
         }
 

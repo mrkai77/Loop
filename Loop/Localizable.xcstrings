@@ -1,6 +1,94 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Funktion „Fenster zum Anordnen an Bildschirmrand ziehen“ ist in den macOS Einstellungen aktiviert, was zu Konflikten mit der Fenster-Snap Funktion führt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "L’option « Faire glisser les fenêtres vers les bords de l’écran pour créer une mosaïque » est activée dans Réglages Système et entre en conflit avec celle-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La funzione “Disponi le finestre a mosaico trascinandole verso i bordi dello schermo” di macOS è attualmente abilitata, creando conflitto con la funzionalità “Aggancia ai bordi” di Loop."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "システム設定の“ウインドウを画面の端にドラッグしてタイル表示”がオンになっているため、この設定と競合します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "macOS의 “창을 화면 가장자리로 드래그하여 타일 배치” 기능이 현재 활성화되어 있으며, 이는 Loop의 창 스냅 기능과 충돌할 수 있습니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "macOS' “Sleep vensters naar de linker- of rechterrand van het scherm om te plaatsen”-functie is actief, wat conflicteert met de vastgrijpfunctie van Loop."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Funkcja macOS „Dokuj okna, przeciągając je do lewej lub prawej krawędzi ekranu” jest obecnie włączona, co będzie kolidowało z funkcją przyciągania okien Loop."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "a funcionalidade do macOS “Organizar janelas ao arrastar para as bordas da tela” está atualmente ativada, o que entra em conflito com a funcionalidade de alinhamento de janelas do Loop."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Настройка плиточного расположения окон macOS включена, отключите привязку окон в настройках Loop."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "macOS的“将窗口拖移到屏幕边缘以平铺”功能已被启用，这将会与Loop的窗口吸附功能相冲突。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "macOS的「拖移視窗至螢幕邊緣來並排」功能已啟用，這將會與Loop的窗口吸附功能相衝突。"
+          }
+        }
+      }
+    },
     "%" : {
       "comment" : "Unit symbol: percentage",
       "localizations" : {
@@ -1066,485 +1154,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld-finger Swipe or Magnify"
-          }
-        }
-      }
-    },
-    "Another file is already at `%@`. Remove it, then try again." : {
-      "comment" : "Warning on the command-line tool row in Advanced settings, shown when something other than Loop’s link is at that path. %@ is the path to the link, such as /usr/local/bin/loop.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un autre fichier se trouve déjà à `%@`. Supprimez-le, puis réessayez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "`%@`にはすでに別のファイルがあります。削除してから、もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
-          }
-        }
-      }
-    },
-    "Leaves room for a custom menu bar." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "استخدم هذا إذا كنت تستخدم شريط قوائم مخصص."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Benutze dies, falls eine eigene Menüleiste benutzt wird."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leaves room for a custom menu bar."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Usa esto si estás utilizando una barra de menú personalizada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Laisse de la place pour une barre des menus personnalisée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Per l'utilizzo con barra dei menu personalizzata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "カスタムメニューバー用のスペースを空けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "사용자 정의 메뉴바를 사용하는 경우 이것을 사용하세요."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gebruik dit als je een eigen menubalk gebruikt."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Leaves room for a custom menu bar."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use isso se você estiver usando uma barra de menu customizada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Включите это, если вы не используете встроенную строку меню."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "如果你正在使用自定义菜单栏，请选择此选项。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "如果你正在使用自訂選單列，請選擇該選項。"
-          }
-        }
-      }
-    },
-    "Linked radial menu action not found" : {
-      "comment" : "Shown for an action that links to a radial menu action that was removed"
-    },
-    "Linked to a gesture. Changes apply to both." : {
-      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture, so “both” means this binding and the gesture.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lié à un geste. Les modifications s’appliquent aux deux."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ジェスチャにリンクされています。変更は両方に適用されます。"
-          }
-        }
-      }
-    },
-    "Linked to a keybind. Changes apply to both." : {
-      "comment" : "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind, so “both” means this binding and the keybind.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linked to a keybind. Changes apply to both."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lié à un raccourci. Les modifications s’appliquent aux deux."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Questa azione è collegata ad una scorciatoia. Modificandola si cambieranno entrambe."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "キー設定にリンクされています。変更は両方に適用されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 액션은 키 바인딩과 연결되어 있습니다. 이 액션을 변경하면 둘 모두에 적용됩니다."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Deze actie is gekoppeld aan een toets. Aanpassingen aan deze actie zal effect hebben op beide"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ta akcja jest połączona ze skrótem klawiszowym. Zmiana będzie miała wpływ na obie czynności."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Esta ação está vinculada a uma tecla de atalho. Alterações nesta ação afetarão ambas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Это действие назначено на горячую клавишу. Изменения в действии повлияют на все."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "此操作关联了快捷键。对此操作的改动将同时影响两者。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "該操作關聯了按鍵綁定。對該操作的改動將同時影響兩邊。"
-          }
-        }
-      }
-    },
-    "Linked to a radial menu action. Changes apply to both." : {
-      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action, so “both” means this binding and the radial menu action.",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lié à une action du menu radial. Les modifications s’appliquent aux deux."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "円形メニューのアクションにリンクされています。変更は両方に適用されます。"
-          }
-        }
-      }
-    },
-    "Places windows slightly above center, which can be more comfortable to look at." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "يضع النوافذ قليلاً فوق المركز المطلق، مما يمكن أن يكون أكثر ملاءمة من الناحية العملية."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Platziert Fenster etwas über der absoluten Mitte, was als ergonomischer empfunden werden kann."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Places windows slightly above center, which can be more comfortable to look at."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sitúa la ventana algo por encima del centro absoluto, lo que resulta más ergonómico."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Place les fenêtres légèrement au-dessus du centre, ce qui peut être plus agréable à regarder."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Posiziona la finestra leggermente al di sopra del centro assoluto, risultando più ergonomica per alcuni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウインドウを中央よりやや上に配置するため、より使いやすく感じられる場合があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "절대 중앙보다 약간 위에 창을 배치하여, 더 인체공학적으로 찾을 수 있습니다."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plaatst vensters een beetje boven het center, wat dus meer ergonomisch kan zijn."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ustawia okna trochę powyżej środka, co może być uznane za bardziej ergonomiczne."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Coloca as janelas levemente acima do centro absoluto, o que pode ser mais ergonômico."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Устанавливает окна немного выше настоящего центра, это положение является более эргономичным."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "将窗口放置在稍高于屏幕中心的位置，使其更加人性化。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "將視窗放置在稍高於屏幕中心的位置，使其更加人性化。"
-          }
-        }
-      }
-    },
-    "When off, each window’s cycle continues where it left off." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "When off, each window’s cycle continues where it left off."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Standardmäßig setzt Loop Zyklen dort fort, wo Sie in jedem Fenster zuletzt aufgehört haben."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When off, each window’s cycle continues where it left off."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "When off, each window’s cycle continues where it left off."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Si désactivé, la séquence de chaque fenêtre reprend là où elle s’était arrêtée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Di norma, Loop riprende a ciclare da dove si era interrotto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "オフのときは、各ウインドウのサイクルが前回の続きから再開します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "기본적으로, 각 창에서 마지막으로 남긴 지점부터 루프가 순환을 재개합니다."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop gaat standaard in elk venster verder met de cyclus waar je gebleven was."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Domyślnie Loop wznawia cykle z pozycji, w której ostatnio pozostało okno."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Por padrão, o \"Loop\" resume ciclos de onde você parou pela última vez em cada janela."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "По умолчанию Loop продолжает цикл с того места, на котором вы оставили окно."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop默认记忆每个窗口的循环状态，并从中断处继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop默認記憶每個視窗的循環狀態，並從中斷位置繼續。"
           }
         }
       }
@@ -3323,6 +2932,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "動畫速度"
+          }
+        }
+      }
+    },
+    "Another file is already at `%@`. Remove it, then try again." : {
+      "comment" : "Warning on the command-line tool row in Advanced settings, shown when something other than Loop’s link is at that path. %@ is the path to the link, such as /usr/local/bin/loop.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un autre fichier se trouve déjà à `%@`. Supprimez-le, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "`%@`にはすでに別のファイルがあります。削除してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Another file is already at `%@`. Remove it, then try again."
           }
         }
       }
@@ -16543,6 +16241,94 @@
         }
       }
     },
+    "Leaves room for a custom menu bar." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استخدم هذا إذا كنت تستخدم شريط قوائم مخصص."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Benutze dies, falls eine eigene Menüleiste benutzt wird."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leaves room for a custom menu bar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa esto si estás utilizando una barra de menú personalizada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laisse de la place pour une barre des menus personnalisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Per l'utilizzo con barra dei menu personalizzata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "カスタムメニューバー用のスペースを空けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "사용자 정의 메뉴바를 사용하는 경우 이것을 사용하세요."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gebruik dit als je een eigen menubalk gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leaves room for a custom menu bar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use isso se você estiver usando uma barra de menu customizada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Включите это, если вы не используете встроенную строку меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如果你正在使用自定义菜单栏，请选择此选项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "如果你正在使用自訂選單列，請選擇該選項。"
+          }
+        }
+      }
+    },
     "Left" : {
       "comment" : "Label for a slider in Loop’s padding settings\nSide of a trigger key\nSwipe direction picker option: left",
       "localizations" : {
@@ -17342,6 +17128,132 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "無法解析關聯的按鍵綁定"
+          }
+        }
+      }
+    },
+    "Linked radial menu action not found" : {
+      "comment" : "Shown for an action that links to a radial menu action that was removed"
+    },
+    "Linked to a gesture. Changes apply to both." : {
+      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture, so “both” means this binding and the gesture.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lié à un geste. Les modifications s’appliquent aux deux."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ジェスチャにリンクされています。変更は両方に適用されます。"
+          }
+        }
+      }
+    },
+    "Linked to a keybind. Changes apply to both." : {
+      "comment" : "A tooltip on a gesture or radial menu action that links to a keybind, explaining that changes to its action also change the keybind, so “both” means this binding and the keybind.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Linked to a keybind. Changes apply to both."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Linked to a keybind. Changes apply to both."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked to a keybind. Changes apply to both."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Linked to a keybind. Changes apply to both."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lié à un raccourci. Les modifications s’appliquent aux deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Questa azione è collegata ad una scorciatoia. Modificandola si cambieranno entrambe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "キー設定にリンクされています。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 액션은 키 바인딩과 연결되어 있습니다. 이 액션을 변경하면 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze actie is gekoppeld aan een toets. Aanpassingen aan deze actie zal effect hebben op beide"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta akcja jest połączona ze skrótem klawiszowym. Zmiana będzie miała wpływ na obie czynności."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta ação está vinculada a uma tecla de atalho. Alterações nesta ação afetarão ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Это действие назначено на горячую клавишу. Изменения в действии повлияют на все."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此操作关联了快捷键。对此操作的改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該操作關聯了按鍵綁定。對該操作的改動將同時影響兩邊。"
+          }
+        }
+      }
+    },
+    "Linked to a radial menu action. Changes apply to both." : {
+      "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action, so “both” means this binding and the radial menu action.",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lié à une action du menu radial. Les modifications s’appliquent aux deux."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "円形メニューのアクションにリンクされています。変更は両方に適用されます。"
           }
         }
       }
@@ -27706,6 +27618,9 @@
         }
       }
     },
+    "Other actions link to what you’re removing" : {
+      "comment" : "Title of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"
+    },
     "Padding" : {
       "localizations" : {
         "ar" : {
@@ -28057,6 +27972,94 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Pinch"
+          }
+        }
+      }
+    },
+    "Places windows slightly above center, which can be more comfortable to look at." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يضع النوافذ قليلاً فوق المركز المطلق، مما يمكن أن يكون أكثر ملاءمة من الناحية العملية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Platziert Fenster etwas über der absoluten Mitte, was als ergonomischer empfunden werden kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places windows slightly above center, which can be more comfortable to look at."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sitúa la ventana algo por encima del centro absoluto, lo que resulta más ergonómico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Place les fenêtres légèrement au-dessus du centre, ce qui peut être plus agréable à regarder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posiziona la finestra leggermente al di sopra del centro assoluto, risultando più ergonomica per alcuni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ウインドウを中央よりやや上に配置するため、より使いやすく感じられる場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "절대 중앙보다 약간 위에 창을 배치하여, 더 인체공학적으로 찾을 수 있습니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plaatst vensters een beetje boven het center, wat dus meer ergonomisch kan zijn."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustawia okna trochę powyżej środka, co może być uznane za bardziej ergonomiczne."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coloca as janelas levemente acima do centro absoluto, o que pode ser mais ergonômico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Устанавливает окна немного выше настоящего центра, это положение является более эргономичным."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将窗口放置在稍高于屏幕中心的位置，使其更加人性化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將視窗放置在稍高於屏幕中心的位置，使其更加人性化。"
           }
         }
       }
@@ -29390,6 +29393,9 @@
           }
         }
       }
+    },
+    "Remove Them Too" : {
+      "comment" : "Button in the alert shown when removing bindings that other actions link to. Removes those actions as well"
     },
     "Repair…" : {
       "comment" : "Button on the command-line tool row in Advanced settings that reinstalls the tool. Opens the administrator password prompt.",
@@ -38189,6 +38195,12 @@
         }
       }
     },
+    "Unlink Them" : {
+      "comment" : "Button in the alert shown when removing bindings that other actions link to. Keeps those actions, running what they ran as actions of their own"
+    },
+    "Unlink them to keep what they run, or remove them too." : {
+      "comment" : "Message of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"
+    },
     "Unlink Trigger Key" : {
       "comment" : "A menu item that removes the trigger key from the keybind.",
       "localizations" : {
@@ -39609,6 +39621,94 @@
         }
       }
     },
+    "When off, each window’s cycle continues where it left off." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "When off, each window’s cycle continues where it left off."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Standardmäßig setzt Loop Zyklen dort fort, wo Sie in jedem Fenster zuletzt aufgehört haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When off, each window’s cycle continues where it left off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "When off, each window’s cycle continues where it left off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Si désactivé, la séquence de chaque fenêtre reprend là où elle s’était arrêtée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Di norma, Loop riprende a ciclare da dove si era interrotto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "オフのときは、各ウインドウのサイクルが前回の続きから再開します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "기본적으로, 각 창에서 마지막으로 남긴 지점부터 루프가 순환을 재개합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Loop gaat standaard in elk venster verder met de cyclus waar je gebleven was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Domyślnie Loop wznawia cykle z pozycji, w której ostatnio pozostało okno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por padrão, o \"Loop\" resume ciclos de onde você parou pela última vez em cada janela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "По умолчанию Loop продолжает цикл с того места, на котором вы оставили окно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Loop默认记忆每个窗口的循环状态，并从中断处继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Loop默認記憶每個視窗的循環狀態，並從中斷位置繼續。"
+          }
+        }
+      }
+    },
     "Width" : {
       "localizations" : {
         "ar" : {
@@ -40720,94 +40820,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Z-shaped"
-          }
-        }
-      }
-    },
-    "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die Funktion „Fenster zum Anordnen an Bildschirmrand ziehen“ ist in den macOS Einstellungen aktiviert, was zu Konflikten mit der Fenster-Snap Funktion führt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "L’option « Faire glisser les fenêtres vers les bords de l’écran pour créer une mosaïque » est activée dans Réglages Système et entre en conflit avec celle-ci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La funzione “Disponi le finestre a mosaico trascinandole verso i bordi dello schermo” di macOS è attualmente abilitata, creando conflitto con la funzionalità “Aggancia ai bordi” di Loop."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "システム設定の“ウインドウを画面の端にドラッグしてタイル表示”がオンになっているため、この設定と競合します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS의 “창을 화면 가장자리로 드래그하여 타일 배치” 기능이 현재 활성화되어 있으며, 이는 Loop의 창 스냅 기능과 충돌할 수 있습니다."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS' “Sleep vensters naar de linker- of rechterrand van het scherm om te plaatsen”-functie is actief, wat conflicteert met de vastgrijpfunctie van Loop."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Funkcja macOS „Dokuj okna, przeciągając je do lewej lub prawej krawędzi ekranu” jest obecnie włączona, co będzie kolidowało z funkcją przyciągania okien Loop."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "a funcionalidade do macOS “Organizar janelas ao arrastar para as bordas da tela” está atualmente ativada, o que entra em conflito com a funcionalidade de alinhamento de janelas do Loop."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Настройка плиточного расположения окон macOS включена, отключите привязку окон в настройках Loop."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS的“将窗口拖移到屏幕边缘以平铺”功能已被启用，这将会与Loop的窗口吸附功能相冲突。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS的「拖移視窗至螢幕邊緣來並排」功能已啟用，這將會與Loop的窗口吸附功能相衝突。"
           }
         }
       }
