@@ -1,94 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Die Funktion „Fenster zum Anordnen an Bildschirmrand ziehen“ ist in den macOS Einstellungen aktiviert, was zu Konflikten mit der Fenster-Snap Funktion führt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "“Tile by dragging windows to screen edges” is on in System Settings and conflicts with this."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "L’option « Faire glisser les fenêtres vers les bords de l’écran pour créer une mosaïque » est activée dans Réglages Système et entre en conflit avec celle-ci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La funzione “Disponi le finestre a mosaico trascinandole verso i bordi dello schermo” di macOS è attualmente abilitata, creando conflitto con la funzionalità “Aggancia ai bordi” di Loop."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "システム設定の“ウインドウを画面の端にドラッグしてタイル表示”がオンになっているため、この設定と競合します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS의 “창을 화면 가장자리로 드래그하여 타일 배치” 기능이 현재 활성화되어 있으며, 이는 Loop의 창 스냅 기능과 충돌할 수 있습니다."
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS' “Sleep vensters naar de linker- of rechterrand van het scherm om te plaatsen”-functie is actief, wat conflicteert met de vastgrijpfunctie van Loop."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Funkcja macOS „Dokuj okna, przeciągając je do lewej lub prawej krawędzi ekranu” jest obecnie włączona, co będzie kolidowało z funkcją przyciągania okien Loop."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "a funcionalidade do macOS “Organizar janelas ao arrastar para as bordas da tela” está atualmente ativada, o que entra em conflito com a funcionalidade de alinhamento de janelas do Loop."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Настройка плиточного расположения окон macOS включена, отключите привязку окон в настройках Loop."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS的“将窗口拖移到屏幕边缘以平铺”功能已被启用，这将会与Loop的窗口吸附功能相冲突。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "macOS的「拖移視窗至螢幕邊緣來並排」功能已啟用，這將會與Loop的窗口吸附功能相衝突。"
-          }
-        }
-      }
-    },
     "%" : {
       "comment" : "Unit symbol: percentage",
       "localizations" : {
@@ -267,7 +179,87 @@
       }
     },
     "%@ & %lld more" : {
-      "comment" : "The name of an unnamed cycle with more than one action, like “Maximize & 2 more”"
+      "comment" : "The name of an unnamed cycle with more than one action, like “Maximize & 2 more”",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ و%2$lld أخرى"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ und %lld weitere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ y %lld más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ et %lld autres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ e altre %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ほか%lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 외 %lld개"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ en nog %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ i jeszcze %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ e mais %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ и ещё %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@及其他%lld项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@及其他%lld項"
+          }
+        }
+      }
     },
     "%@ %@" : {
       "comment" : "Format for modifier key + side; %1$@ is the key (e.g. command), %2$@ is the side (left/right)",
@@ -453,13 +445,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ installs updates only while it’s in the background."
+            "value" : "يثبّت %@ التحديثات فقط أثناء عمله في الخلفية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ installs updates only while it’s in the background."
+            "value" : "%@ installiert Updates nur, während es im Hintergrund läuft."
           }
         },
         "en" : {
@@ -471,7 +463,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ installs updates only while it’s in the background."
+            "value" : "%@ solo instala actualizaciones mientras está en segundo plano."
           }
         },
         "fr" : {
@@ -488,7 +480,7 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@はバックグラウンドで動作しているときだけアップデートをインストールします。"
           }
         },
@@ -2942,13 +2934,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "يوجد ملف آخر بالفعل في `%@`. قم بإزالته، ثم حاول مرة أخرى."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "Unter `%@` befindet sich bereits eine andere Datei. Entferne sie und versuche es erneut."
           }
         },
         "en" : {
@@ -2960,7 +2952,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "Ya hay otro archivo en `%@`. Quítalo y vuelve a intentarlo."
           }
         },
         "fr" : {
@@ -2972,55 +2964,55 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "In `%@` è già presente un altro file. Rimuovilo e riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "`%@`にはすでに別のファイルがあります。削除してから、もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "`%@`에 이미 다른 파일이 있습니다. 해당 파일을 제거한 다음 다시 시도하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "Er staat al een ander bestand op `%@`. Verwijder het en probeer het opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "W lokalizacji `%@` znajduje się już inny plik. Usuń go, a następnie spróbuj ponownie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "Já existe outro arquivo em `%@`. Remova-o e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "По пути `%@` уже находится другой файл. Удалите его и повторите попытку."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "`%@`处已有另一个文件。请将其移除，然后重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "`%@`已有另一個檔案。請將其移除，然後再試一次。"
           }
         }
       }
@@ -3161,7 +3153,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 키 조합과 충돌하는 다른 키바인드가 있습니다"
+            "value" : "이 키 조합과 충돌하는 다른 키 바인딩이 있습니다"
           }
         },
         "nl-BE" : {
@@ -5290,7 +5282,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "키바인드 파일 선택"
+            "value" : "키 바인딩 파일 선택"
           }
         },
         "nl-BE" : {
@@ -6214,6 +6206,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定…"
+          }
+        }
+      }
+    },
+    "Conflicts with “Tile by dragging windows to screen edges” in System Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يتعارض مع «تجانب النوافذ عن طريق سحبها إلى حواف الشاشة» في إعدادات النظام."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kollidiert mit „Fenster zum Anordnen an Bildschirmrand ziehen“ in den Systemeinstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicts with “Tile by dragging windows to screen edges” in System Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entra en conflicto con “Arrastrar ventanas a los bordes de la pantalla para organizarlas en mosaico” en Ajustes del Sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entre en conflit avec « Faire glisser les fenêtres vers les bords de l’écran pour créer une mosaïque » dans Réglages Système."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In conflitto con “Disponi le finestre a mosaico trascinandole verso i bordi dello schermo” in Impostazioni di Sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定の“ウインドウを画面の端にドラッグしてタイル表示”と競合します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "시스템 설정의 “창을 화면 가장자리로 드래그하여 타일 배치”와 충돌합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conflicteert met “Sleep vensters naar de linker- of rechterrand van het scherm om te plaatsen” in Systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koliduje z opcją „Dokuj okna, przeciągając je do lewej lub prawej krawędzi ekranu” w Ustawieniach systemowych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entra em conflito com “Organizar janelas ao arrastar para as bordas da tela” nos Ajustes do Sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Конфликтует с расположением окон плиткой при перетаскивании к краям экрана в Системных настройках."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "与系统设置中的“将窗口拖移到屏幕边缘以平铺”冲突。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "與系統設定中的「拖移視窗至螢幕邊緣來並排」衝突。"
           }
         }
       }
@@ -7154,7 +7234,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 액션의 사용자 지정 프레임을 설정합니다."
+            "value" : "이 액션의 사용자 정의 프레임을 설정합니다."
           }
         },
         "nl-BE" : {
@@ -7420,7 +7500,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "이 키바인드의 동작을 사용자 정의하세요."
+            "value" : "이 키 바인딩의 액션을 사용자 정의하세요."
           }
         },
         "nl-BE" : {
@@ -7551,7 +7631,86 @@
       }
     },
     "Customize this step’s action." : {
-
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تخصيص إجراء هذه الخطوة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktion dieses Schritts anpassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Personaliza la acción de este paso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Personnalisez l’action de cette étape."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Personalizza l’azione di questo passaggio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このステップのアクションをカスタマイズします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 단계의 액션을 사용자 정의하세요."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de actie van deze stap aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustaw akcję tego kroku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Personalize a ação desta etapa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Изменить действие этого шага."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自定义此步骤触发的操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自訂該步驟觸發的操作。"
+          }
+        }
+      }
     },
     "Customize what this action cycles through." : {
       "comment" : "Help text on the cycle icon next to a gesture action that cycles",
@@ -8400,7 +8559,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기존 키바인드를 병합하거나 지우시겠습니까?"
+            "value" : "기존 키 바인딩을 병합하거나 지우시겠습니까?"
           }
         },
         "nl-BE" : {
@@ -8884,91 +9043,91 @@
         }
       }
     },
-    "Each %@ action tracks one window. To stash more windows, add more %@ actions." : {
-      "comment" : "Information in a popover displaying how a stash action can only keep track of a single window. Both %1$@ and %2$@ are replaced with the language's localization of the \"Stash\" action.",
+    "Each %@ action holds one window. Add more to stash more windows." : {
+      "comment" : "Information in a popover explaining that a stash action only holds a single window. %@ is replaced with the language’s localization of the “Stash” action.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A single %1$@ action can only track one window. To stash multiple windows, add additional %2$@ actions."
+            "value" : "يحتفظ كل إجراء %@ بنافذة واحدة. أضف المزيد لتخبئة المزيد من النوافذ."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A single %1$@ action can only track one window. To stash multiple windows, add additional %2$@ actions."
+            "value" : "Jede %@-Aktion enthält ein Fenster. Füge weitere hinzu, um mehr Fenster zwischenzuspeichern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each %1$@ action tracks one window. To stash more windows, add more %1$@ actions."
+            "value" : "Each %@ action holds one window. Add more to stash more windows."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A single %1$@ action can only track one window. To stash multiple windows, add additional %2$@ actions."
+            "value" : "Cada acción %@ guarda una ventana. Añade más para apartar más ventanas."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque action %1$@ suit une seule fenêtre. Pour mettre de côté d’autres fenêtres, ajoutez d’autres actions %1$@."
+            "state" : "needs_review",
+            "value" : "Chaque action %@ contient une seule fenêtre. Ajoutez-en d’autres pour mettre de côté plus de fenêtres."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Una singola azione %1$@ può tracciare solamente una finestra. Per nascondere più finestre, aggiungi altre azioni %2$@."
+            "value" : "Ogni azione %@ contiene una sola finestra. Aggiungine altre per nascondere più finestre."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各%1$@アクションで追跡できるウインドウは1つです。さらにウインドウをスタッシュするには、%1$@アクションを追加してください。"
+            "value" : "各%@アクションに入るウインドウは1つです。さらにスタッシュするには、アクションを追加してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "단일 %1$@ 액션은 하나의 창만 추적할 수 있습니다. 여러 창을 숨기려면 %2$@ 액션을 추가로 설정하세요."
+            "value" : "각 %@ 액션은 하나의 창을 담습니다. 더 많은 창을 숨기려면 액션을 추가하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Een enkele %1$@-actie kan maar één venster volgen. Om meerdere vensters tijdelijk op te slaan, voeg extra %2$@-acties toe."
+            "value" : "Elke %@-actie bevat één venster. Voeg er meer toe om meer vensters tijdelijk op te slaan."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Pojedyncza akcja %1$@ może śledzić tylko jedno okno. Aby użyć opcji Stash na więcej niż jednym oknie, dodaj dodatkowe %2$@ akcje."
+            "value" : "Każda akcja %@ przechowuje jedno okno. Dodaj więcej, aby schować więcej okien."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uma ação %1$@ pode rastrear apenas uma janela. Para ocultar múltiplas janelas, adicione ações %2$@ adicionais."
+            "value" : "Cada ação %@ guarda uma janela. Adicione mais para ocultar mais janelas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Действие %1$@ может следить только за одним окном. Добавьте дополнительные %2$@ действий, чтобы спрятать несколько окон."
+            "value" : "Каждое действие %@ хранит одно окно. Добавьте ещё, чтобы спрятать больше окон."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "单个%1$@操作只能应用于单个窗口。要收纳多个窗口，请添加更多%2$@操作。"
+            "value" : "每个%@操作只收纳一个窗口。添加更多操作以收纳更多窗口。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "單個%1$@操作只能應用於單個視窗。要收納多個視窗，請添加更多%2$@操作。"
+            "value" : "每個%@操作只收納一個視窗。添加更多操作以收納更多視窗。"
           }
         }
       }
@@ -9108,7 +9267,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "키바인드 읽기 오류"
+            "value" : "키 바인딩 읽기 오류"
           }
         },
         "nl-BE" : {
@@ -9196,7 +9355,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "키바인드 내보내기"
+            "value" : "키 바인딩 내보내기"
           }
         },
         "nl-BE" : {
@@ -14339,7 +14498,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키바인드 가져오기"
+            "value" : "키 바인딩 가져오기"
           }
         },
         "nl-BE" : {
@@ -15934,7 +16093,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 바인드"
+            "value" : "키 바인딩"
           }
         },
         "nl-BE" : {
@@ -16281,7 +16440,7 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "カスタムメニューバー用のスペースを空けます。"
           }
         },
@@ -16300,7 +16459,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Leaves room for a custom menu bar."
+            "value" : "Zostawia miejsce na niestandardowy pasek menu."
           }
         },
         "pt-BR" : {
@@ -17041,7 +17200,87 @@
       }
     },
     "Linked gesture not found" : {
-      "comment" : "Shown for an action that links to a gesture that was removed"
+      "comment" : "Shown for an action that links to a gesture that was removed",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر العثور على الإيماءة المرتبطة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpfte Geste nicht gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se encontró el gesto vinculado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geste lié introuvable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile trovare il gesto collegato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクされたジェスチャが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결된 제스처를 확인하지 못했습니다"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gekoppeld gebaar niet gevonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odnaleźć powiązanego gestu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gesto vinculado não encontrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не удалось найти связанный жест"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法解析关联的手势"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法解析關聯的手勢"
+          }
+        }
+      }
     },
     "Linked keybind not found" : {
       "comment" : "An error message displayed when a linked keybind cannot be resolved.",
@@ -17133,21 +17372,167 @@
       }
     },
     "Linked radial menu action not found" : {
-      "comment" : "Shown for an action that links to a radial menu action that was removed"
+      "comment" : "Shown for an action that links to a radial menu action that was removed",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر العثور على إجراء القائمة الدائرية المرتبط"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpfte Radialmenü-Aktion nicht gefunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se encontró la acción del menú radial vinculada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Action du menu radial liée introuvable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile trovare l’azione del menu radiale collegata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクされた円形メニューのアクションが見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결된 원형 메뉴 액션을 확인하지 못했습니다"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gekoppelde radiaalmenu-actie niet gevonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odnaleźć powiązanej akcji menu kołowego"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ação do menu radial vinculada não encontrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не удалось найти связанное действие радиального меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法解析关联的环形菜单操作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法解析關聯的環形菜單操作"
+          }
+        }
+      }
     },
     "Linked to a gesture. Changes apply to both." : {
       "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a gesture, explaining that changes to its action also change the gesture, so “both” means this binding and the gesture.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مرتبط بإيماءة. تنطبق التغييرات على كليهما."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit einer Geste verknüpft. Änderungen gelten für beide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculada a un gesto. Los cambios se aplican a ambos."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lié à un geste. Les modifications s’appliquent aux deux."
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Questa azione è collegata a un gesto. Modificandola si cambieranno entrambi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "ジェスチャにリンクされています。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 액션은 제스처와 연결되어 있습니다. 이 액션을 변경하면 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze actie is gekoppeld aan een gebaar. Wijzigingen gelden voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączono z gestem. Zmiany dotyczą obu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculado a um gesto. As alterações se aplicam a ambos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Связано с жестом. Изменения затронут оба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此操作关联了手势。对此操作的改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該操作關聯了手勢。對該操作的改動將同時影響兩邊。"
           }
         }
       }
@@ -17158,13 +17543,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
+            "value" : "مرتبط بربط مفتاح. تنطبق التغييرات على كليهما."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
+            "value" : "Mit einer Tastenkombination verknüpft. Änderungen gelten für beide."
           }
         },
         "en" : {
@@ -17176,7 +17561,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Linked to a keybind. Changes apply to both."
+            "value" : "Vinculada a una combinación. Los cambios se aplican a ambas."
           }
         },
         "fr" : {
@@ -17193,7 +17578,7 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "キー設定にリンクされています。変更は両方に適用されます。"
           }
         },
@@ -17244,16 +17629,331 @@
     "Linked to a radial menu action. Changes apply to both." : {
       "comment" : "A tooltip on a keybind, gesture or radial menu action that links to a radial menu action, explaining that changes to its action also change the radial menu action, so “both” means this binding and the radial menu action.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "مرتبط بإجراء من القائمة الدائرية. تنطبق التغييرات على كليهما."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mit einer Radialmenü-Aktion verknüpft. Änderungen gelten für beide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculada a una acción del menú radial. Los cambios se aplican a ambas."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lié à une action du menu radial. Les modifications s’appliquent aux deux."
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Questa azione è collegata a un’azione del menu radiale. Modificandola si cambieranno entrambe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "円形メニューのアクションにリンクされています。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 액션은 원형 메뉴 액션과 연결되어 있습니다. 이 액션을 변경하면 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deze actie is gekoppeld aan een radiaalmenu-actie. Wijzigingen gelden voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączono z akcją menu kołowego. Zmiany dotyczą obu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vinculado a uma ação do menu radial. As alterações se aplicam a ambos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Связано с действием радиального меню. Изменения затронут оба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此操作关联了环形菜单操作。对此操作的改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該操作關聯了環形菜單操作。對該操作的改動將同時影響兩邊。"
+          }
+        }
+      }
+    },
+    "Links to this gesture. Changes apply to both." : {
+      "comment" : "A tooltip on a gesture in the action picker, explaining that picking it links to the gesture, so changes to either change both",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يرتبط بهذه الإيماءة. تنطبق التغييرات على كليهما."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpft mit dieser Geste. Änderungen gelten für beide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se vincula a este gesto. Los cambios se aplican a ambos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lie à ce geste. Les modifications s’appliquent aux deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collega a questo gesto. Le modifiche si applicano a entrambi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このジェスチャにリンクします。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 제스처에 연결합니다. 변경 사항은 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koppelt aan dit gebaar. Wijzigingen gelden voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Łączy z tym gestem. Zmiany dotyczą obu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula a este gesto. As alterações se aplicam a ambos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Связывает с этим жестом. Изменения затронут оба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关联到此手势。改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "關聯到該手勢。改動將同時影響兩邊。"
+          }
+        }
+      }
+    },
+    "Links to this keybind. Changes apply to both." : {
+      "comment" : "A tooltip on a keybind in the action picker, explaining that picking it links to the keybind, so changes to either change both",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يرتبط بربط المفتاح هذا. تنطبق التغييرات على كليهما."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpft mit dieser Tastenkombination. Änderungen gelten für beide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se vincula a esta combinación. Los cambios se aplican a ambas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lie à ce raccourci. Les modifications s’appliquent aux deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collega a questa scorciatoia. Le modifiche si applicano a entrambe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このキー設定にリンクします。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 키 바인딩에 연결합니다. 변경 사항은 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koppelt aan deze toetscombinatie. Wijzigingen gelden voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Łączy z tym skrótem klawiszowym. Zmiany dotyczą obu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula a este atalho. As alterações se aplicam a ambos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Связывает с этим сочетанием клавиш. Изменения затронут оба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关联到此快捷键。改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "關聯到該按鍵綁定。改動將同時影響兩邊。"
+          }
+        }
+      }
+    },
+    "Links to this radial menu action. Changes apply to both." : {
+      "comment" : "A tooltip on a radial menu action in the action picker, explaining that picking it links to the radial menu action, so changes to either change both",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يرتبط بإجراء القائمة الدائرية هذا. تنطبق التغييرات على كليهما."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpft mit dieser Radialmenü-Aktion. Änderungen gelten für beide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se vincula a esta acción del menú radial. Los cambios se aplican a ambas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lie à cette action du menu radial. Les modifications s’appliquent aux deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Collega a questa azione del menu radiale. Le modifiche si applicano a entrambe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この円形メニューのアクションにリンクします。変更は両方に適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 원형 메뉴 액션에 연결합니다. 변경 사항은 둘 모두에 적용됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Koppelt aan deze radiaalmenu-actie. Wijzigingen gelden voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Łączy z tą akcją menu kołowego. Zmiany dotyczą obu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vincula a esta ação do menu radial. As alterações se aplicam a ambas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Связывает с этим действием радиального меню. Изменения затронут оба."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "关联到此环形菜单操作。改动将同时影响两者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "關聯到該環形菜單操作。改動將同時影響兩邊。"
           }
         }
       }
@@ -19323,7 +20023,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "-"
+            "value" : "ひとつひとつのLoopは謎解き。ロックされたアイコンの秘密に近づいていく。"
           }
         },
         "ko" : {
@@ -22539,7 +23239,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "작업 없음"
+            "value" : "액션 없음"
           }
         },
         "nl-BE" : {
@@ -22893,7 +23593,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키바인드가 설정되지 않음"
+            "value" : "키 바인딩이 설정되지 않음"
           }
         },
         "nl-BE" : {
@@ -25880,7 +26580,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "乞食は…アップデーターになれない。"
+            "value" : "贅沢は言えない…アップデートも。"
           }
         },
         "ko" : {
@@ -27515,16 +28215,82 @@
     "Open Battery Settings" : {
       "comment" : "Button in the tooltip explaining that window animations are off in Low Power Mode, which opens the Battery pane of System Settings",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "فتح إعدادات البطارية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Batterieeinstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir ajustes de Batería"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ouvrir les réglages Batterie"
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Apri impostazioni Batteria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "バッテリー設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "배터리 설정 열기"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Open Batterij-instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz ustawienia baterii"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir Ajustes de Bateria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Открыть настройки аккумулятора"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开电池设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打開「電池」設定"
           }
         }
       }
@@ -27618,8 +28384,88 @@
         }
       }
     },
-    "Other actions link to what you’re removing" : {
-      "comment" : "Title of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"
+    "Other actions link to what you’re removing." : {
+      "comment" : "Title of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "توجد إجراءات أخرى مرتبطة بما تقوم بإزالته."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Andere Aktionen sind mit dem verknüpft, was du entfernst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otras acciones están vinculadas a lo que vas a quitar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "D’autres actions sont liées à ce que vous supprimez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Altre azioni sono collegate a ciò che stai rimuovendo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除しようとしている項目に、ほかのアクションがリンクしています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 액션이 제거하려는 항목에 연결되어 있습니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Andere acties zijn gekoppeld aan wat je verwijdert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Inne akcje są połączone z tym, co usuwasz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Outras ações estão vinculadas ao que você está removendo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Другие действия связаны с тем, что вы удаляете."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其他操作关联了你要移除的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其他操作關聯了你要移除的項目。"
+          }
+        }
+      }
     },
     "Padding" : {
       "localizations" : {
@@ -27976,90 +28822,90 @@
         }
       }
     },
-    "Places windows slightly above center, which can be more comfortable to look at." : {
+    "Places windows slightly above center, at a more comfortable height." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "يضع النوافذ قليلاً فوق المركز المطلق، مما يمكن أن يكون أكثر ملاءمة من الناحية العملية."
+            "value" : "يضع النوافذ فوق المركز قليلاً، على ارتفاع أكثر راحة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Platziert Fenster etwas über der absoluten Mitte, was als ergonomischer empfunden werden kann."
+            "value" : "Platziert Fenster etwas über der Mitte, auf einer angenehmeren Höhe."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Places windows slightly above center, which can be more comfortable to look at."
+            "value" : "Places windows slightly above center, at a more comfortable height."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sitúa la ventana algo por encima del centro absoluto, lo que resulta más ergonómico."
+            "value" : "Sitúa las ventanas algo por encima del centro, a una altura más cómoda."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Place les fenêtres légèrement au-dessus du centre, ce qui peut être plus agréable à regarder."
+            "value" : "Place les fenêtres légèrement au-dessus du centre, à une hauteur plus confortable."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Posiziona la finestra leggermente al di sopra del centro assoluto, risultando più ergonomica per alcuni."
+            "value" : "Posiziona le finestre leggermente sopra il centro, a un’altezza più comoda."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ウインドウを中央よりやや上に配置するため、より使いやすく感じられる場合があります。"
+            "state" : "translated",
+            "value" : "ウインドウを中央よりやや上の、見やすい高さに配置します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "절대 중앙보다 약간 위에 창을 배치하여, 더 인체공학적으로 찾을 수 있습니다."
+            "value" : "창을 중앙보다 약간 위, 더 편안한 높이에 배치합니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Plaatst vensters een beetje boven het center, wat dus meer ergonomisch kan zijn."
+            "value" : "Plaatst vensters iets boven het midden, op een comfortabelere hoogte."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ustawia okna trochę powyżej środka, co może być uznane za bardziej ergonomiczne."
+            "value" : "Ustawia okna nieco powyżej środka, na wygodniejszej wysokości."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Coloca as janelas levemente acima do centro absoluto, o que pode ser mais ergonômico."
+            "value" : "Posiciona as janelas um pouco acima do centro, em uma altura mais confortável."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Устанавливает окна немного выше настоящего центра, это положение является более эргономичным."
+            "value" : "Размещает окна чуть выше центра, на более удобной высоте."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "将窗口放置在稍高于屏幕中心的位置，使其更加人性化。"
+            "value" : "将窗口放置在略高于中心的位置，高度更舒适。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "將視窗放置在稍高於屏幕中心的位置，使其更加人性化。"
+            "value" : "將視窗放置在略高於中心的位置，高度更舒適。"
           }
         }
       }
@@ -28820,7 +29666,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "방사형 메뉴"
+            "value" : "원형 메뉴"
           }
         },
         "nl-BE" : {
@@ -29395,7 +30241,87 @@
       }
     },
     "Remove Them Too" : {
-      "comment" : "Button in the alert shown when removing bindings that other actions link to. Removes those actions as well"
+      "comment" : "Button in the alert shown when removing bindings that other actions link to. Removes those actions as well",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إزالتها أيضًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ebenfalls entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quitarlas también"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les supprimer aussi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rimuovi anche quelle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それらも削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "함께 제거"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ook verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń je też"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remover Também"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Удалить и их"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一并移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一併移除"
+          }
+        }
+      }
     },
     "Repair…" : {
       "comment" : "Button on the command-line tool row in Advanced settings that reinstalls the tool. Opens the administrator password prompt.",
@@ -32279,7 +33205,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키바인드"
+            "value" : "키 바인딩"
           }
         },
         "nl-BE" : {
@@ -35255,13 +36181,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "لها الأولوية على القائمة الدائرية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Hat Vorrang vor dem Radialmenü."
           }
         },
         "en" : {
@@ -35273,7 +36199,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Tiene prioridad sobre el menú radial."
           }
         },
         "fr" : {
@@ -35285,19 +36211,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Ha la precedenza sul menu radiale."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "円形メニューよりも優先されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "원형 메뉴보다 우선합니다."
           }
         },
         "nl-BE" : {
@@ -35309,31 +36235,31 @@
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Ma pierwszeństwo przed menu kołowym."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Tem prioridade sobre o menu radial."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "Имеет приоритет над радиальным меню."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "优先于环形菜单。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Takes priority over the radial menu."
+            "value" : "優先於環形菜單。"
           }
         }
       }
@@ -35739,7 +36665,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해당 키 바인드는 이미 다른 스태시 키 바인드에서 사용 중입니다."
+            "value" : "해당 키 바인딩은 이미 다른 스태시 키 바인딩에서 사용 중입니다."
           }
         },
         "nl-BE" : {
@@ -36762,7 +37688,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "To save power, window animations are unavailable in Low Power Mode."
+            "value" : "لتوفير الطاقة، تكون الرسوم المتحركة للنوافذ غير متاحة في وضع الطاقة المنخفضة."
           }
         },
         "de" : {
@@ -36780,7 +37706,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "To save power, window animations are unavailable in Low Power Mode."
+            "value" : "Para ahorrar energía, las animaciones de ventanas no están disponibles en el modo de bajo consumo."
           }
         },
         "fr" : {
@@ -38181,25 +39107,168 @@
     "Unlink" : {
       "comment" : "Button in the popover of a keybind, gesture or radial menu action that links to another, which unlinks it and keeps its action as its own",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إلغاء الارتباط"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpfung aufheben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desvincular"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Dissocier"
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Scollega"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "リンクを解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결 해제"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ontkoppelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odłącz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desvincular"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Отвязать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消关联"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消關聯"
           }
         }
       }
     },
     "Unlink Them" : {
-      "comment" : "Button in the alert shown when removing bindings that other actions link to. Keeps those actions, running what they ran as actions of their own"
-    },
-    "Unlink them to keep what they run, or remove them too." : {
-      "comment" : "Message of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to"
+      "comment" : "Button in the alert shown when removing bindings that other actions link to. Keeps those actions, running what they ran as actions of their own",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إلغاء ارتباطها"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verknüpfungen aufheben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desvincularlas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les dissocier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scollegale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결 해제"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ontkoppelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odłącz je"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desvincular"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Отвязать их"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消关联"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消關聯"
+          }
+        }
+      }
     },
     "Unlink Trigger Key" : {
       "comment" : "A menu item that removes the trigger key from the keybind.",
@@ -38286,6 +39355,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消關聯觸發鍵"
+          }
+        }
+      }
+    },
+    "Unlinked actions keep running what they run now." : {
+      "comment" : "Message of the alert shown when removing keybinds, gestures or radial menu actions that other actions link to",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ستواصل الإجراءات التي أُلغي ارتباطها تنفيذ ما تنفّذه الآن."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aktionen, deren Verknüpfung aufgehoben wird, führen weiterhin aus, was sie jetzt ausführen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las acciones desvinculadas seguirán ejecutando lo mismo que ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les actions dissociées continueront d’exécuter ce qu’elles exécutent actuellement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le azioni scollegate continueranno a eseguire ciò che eseguono ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを解除したアクションは、現在と同じ動作を引き続き実行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결이 해제된 액션은 지금과 같은 동작을 계속 실행합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ontkoppelde acties blijven uitvoeren wat ze nu uitvoeren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odłączone akcje będą nadal wykonywać to, co teraz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "As ações desvinculadas continuarão executando o que executam agora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Отвязанные действия продолжат выполнять то же, что и сейчас."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消关联后，这些操作仍将执行当前的动作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消關聯後，這些操作仍將執行目前的動作。"
           }
         }
       }
@@ -39626,7 +40778,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "When off, each window’s cycle continues where it left off."
+            "value" : "عند الإيقاف، تستأنف دورة كل نافذة من حيث توقفت."
           }
         },
         "de" : {
@@ -39644,7 +40796,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "When off, each window’s cycle continues where it left off."
+            "value" : "Si está desactivado, la rotación de cada ventana continúa donde se quedó."
           }
         },
         "fr" : {
@@ -39661,7 +40813,7 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "オフのときは、各ウインドウのサイクルが前回の続きから再開します。"
           }
         },
@@ -39845,7 +40997,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "윈도우"
+            "value" : "창"
           }
         },
         "nl-BE" : {
@@ -39934,7 +41086,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "윈도우 갭"
+            "value" : "창 간격"
           }
         },
         "nl-BE" : {
@@ -40687,16 +41839,82 @@
     "Your Gestures" : {
       "comment" : "Section header in the action picker, listing the user’s gestures to link to",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "إيماءاتك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Gesten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus gestos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vos gestes"
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "I tuoi gesti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "自分のジェスチャ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 제스처"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jouw gebaren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Twoje gesty"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seus Gestos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ваши жесты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的手势"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的手勢"
           }
         }
       }
@@ -40704,16 +41922,82 @@
     "Your Keybinds" : {
       "comment" : "Section header in the action picker, listing the user’s keybinds to link to",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "روابط المفاتيح الخاصة بك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deine Tastenbelegungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus combinaciones"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Vos raccourcis"
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Le tue scorciatoie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "自分のキー設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 키 바인딩"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jouw toetscombinaties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Twoje skróty klawiszowe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seus Atalhos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ваши сочетания клавиш"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的快捷键"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的按鍵綁定"
           }
         }
       }
@@ -40721,16 +42005,82 @@
     "Your Radial Menu" : {
       "comment" : "Section header in the action picker, listing the user’s radial menu actions to link to",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "قائمتك الدائرية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dein Radialmenü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu menú radial"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Votre menu radial"
           }
         },
-        "ja" : {
+        "it" : {
           "stringUnit" : {
             "state" : "needs_review",
+            "value" : "Il tuo menu radiale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "自分の円形メニュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 원형 메뉴"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jouw radiaalmenu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Twoje menu kołowe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seu Menu Radial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ваше радиальное меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的环形菜单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "我的環形菜單"
           }
         }
       }
