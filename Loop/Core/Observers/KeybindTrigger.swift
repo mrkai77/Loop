@@ -146,6 +146,12 @@ final class KeybindTrigger {
         eventMonitor?.stop()
         eventMonitor = nil
 
+        // The key release that would close Loop no longer reaches the monitor, and a delayed open shouldn't fire after it
+        triggerDelayTimer.cancel()
+        if checkIfLoopOpen() {
+            closeCallback(true)
+        }
+
         // Reset states
         pressedKeys = []
         effectiveEventFlags = []
