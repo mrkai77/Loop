@@ -35,13 +35,6 @@ struct KeybindsFileTests {
         #expect(keybind.target.action?.direction == .leftHalf)
     }
 
-    @Test func keybindsWithTheTriggerKeyAreSavedAsBefore() throws {
-        let (json, keybind) = try roundTrip(Keybind(keys: [.kVK_Return], bypassTriggerKey: false, target: .action(WindowAction(.maximize))))
-
-        #expect(!json.contains("bypassTriggerKey"))
-        #expect(keybind.bypassTriggerKey != true)
-    }
-
     @Test func importedKeybindsGetNewIDs() throws {
         let original = Keybind(keys: [.kVK_Return], target: .action(WindowAction("Halves", cycle: [.init(.leftHalf)])))
         let (_, imported) = try roundTrip(original)

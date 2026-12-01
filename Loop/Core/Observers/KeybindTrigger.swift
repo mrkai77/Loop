@@ -168,7 +168,7 @@ final class KeybindTrigger {
         isARepeat: Bool,
         flags: CGEventFlags,
         isLoopOpen: Bool
-    ) -> KeybindResolver.ResolvedHandling {
+    ) -> KeybindResolver.Handling {
         let snapshot = WindowActionCache.shared.snapshot
         let decision = KeybindResolver.resolve(
             .init(
@@ -200,7 +200,7 @@ final class KeybindTrigger {
             closeLoop(forceClose: force)
         }
 
-        return decision.handling.resolve(isLoopOpenAfterEffect: checkIfLoopOpen())
+        return decision.handling
     }
 
     private func openLoop(

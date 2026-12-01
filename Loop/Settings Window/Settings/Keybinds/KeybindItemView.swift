@@ -63,13 +63,13 @@ struct KeybindItemView: View {
 
     /// Switches to standard mode (keeps the keybind)
     private func restoreStandardMode() {
-        keybind.keys = keybind.keys.subtracting(triggerKey)
+        keybind.keys = keybind.keys.filter { !triggerKey.baseModifiers.contains($0.baseModifier) }
         keybind.bypassTriggerKey = false
     }
 
     /// Merges trigger key into action key and switches to bypass mode
     private func switchToBypassMode() {
-        keybind.keys = triggerKey.union(keybind.keys)
+        keybind.keys = triggerKey.baseModifiers.union(keybind.keys)
         keybind.bypassTriggerKey = true
     }
 

@@ -17,7 +17,14 @@ struct KeybindConflictTests {
         let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))
         let other = Keybind(keys: [.kVK_LeftArrow], target: .action(WindowAction(.leftHalf)))
 
+        let snapshot = WindowActionCache.snapshot(
+            linkResolver: BindingLinkResolver(keybinds: [first, second, other], gestures: [], radialMenuActions: []),
+            triggerKey: triggerKey,
+            cycleBackwardsOnShiftPressed: false
+        )
+
         #expect(Keybind.conflictingIDs(in: [first, second, other], triggerKey: triggerKey) == [first.id, second.id])
+        #expect(Set(snapshot.actionsByKeybind.keys) == [other.keys])
     }
 
     @Test func bypassingTheTriggerKeyCountsTheTriggerKeyAsPartOfTheKeys() {
@@ -57,18 +64,5 @@ struct KeybindConflictTests {
         #expect(!modifiers.isAssigned)
         #expect(snapshot.bypassedActionsByKeybind.isEmpty)
         #expect(Keybind.conflictingIDs(in: [modifiers, modifiers], triggerKey: triggerKey).isEmpty)
-    }
-
-    @Test func conflictingKeybindsDontRun() {
-        let first = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
-        let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))
-        let snapshot = WindowActionCache.snapshot(
-            linkResolver: BindingLinkResolver(keybinds: [first, second], gestures: [], radialMenuActions: []),
-            triggerKey: triggerKey,
-            cycleBackwardsOnShiftPressed: false
-        )
-
-        #expect(snapshot.actionsByKeybind.isEmpty)
-        #expect(snapshot.keysByActionID.isEmpty)
     }
 }

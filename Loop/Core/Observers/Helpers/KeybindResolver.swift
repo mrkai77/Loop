@@ -47,28 +47,7 @@ enum KeybindResolver {
         )
     }
 
-    enum HandlingIntent: Equatable {
-        case forward
-        case consume
-        case opening
-
-        case consumeIfLoopOpenOtherwiseOpening
-
-        func resolve(isLoopOpenAfterEffect: Bool) -> ResolvedHandling {
-            switch self {
-            case .forward:
-                .forward
-            case .consume:
-                .consume
-            case .opening:
-                .opening
-            case .consumeIfLoopOpenOtherwiseOpening:
-                isLoopOpenAfterEffect ? .consume : .opening
-            }
-        }
-    }
-
-    enum ResolvedHandling: Equatable {
+    enum Handling: Equatable {
         case forward
         case consume
         case opening
@@ -76,7 +55,7 @@ enum KeybindResolver {
 
     struct Decision {
         let effect: Effect
-        let handling: HandlingIntent
+        let handling: Handling
     }
 
     /// Resolves an event using eager, exact key matching.
@@ -116,14 +95,21 @@ enum KeybindResolver {
             return .init(effect: .none, handling: .forward)
         }
 
-        if containsTrigger {
-            if let action = input.actionsByKeybind[actionKeys] {
-                return actionDecision(
-                    action,
-                    isRepeat: input.isRepeat
-                )
-            }
+        if containsTrigger, let action = input.actionsByKeybind[actionKeys] {
+            return actionDecision(
+                action,
+                isRepeat: input.isRepeat
+            )
+        }
 
+        if let action = input.bypassedActionsByKeybind[allPressedKeysBaseModifiers] {
+            return actionDecision(
+                action,
+                isRepeat: input.isRepeat
+            )
+        }
+
+        if containsTrigger {
             if allPressedKeys == triggerKeys {
                 return .init(
                     effect: .open(
@@ -133,11 +119,6 @@ enum KeybindResolver {
                     handling: .opening
                 )
             }
-        } else if let action = input.bypassedActionsByKeybind[allPressedKeysBaseModifiers] {
-            return actionDecision(
-                action,
-                isRepeat: input.isRepeat
-            )
         } else {
             return .init(
                 effect: .close(
@@ -163,7 +144,7 @@ enum KeybindResolver {
             effect: shouldActivate
                 ? .open(action: action, overrideExistingTriggerDelayAction: true)
                 : .none,
-            handling: .consumeIfLoopOpenOtherwiseOpening
+            handling: .consume
         )
     }
 }
