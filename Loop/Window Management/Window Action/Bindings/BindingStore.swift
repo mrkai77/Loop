@@ -102,23 +102,12 @@ enum BindingStore {
         }
 
         // A removed binding keeps its UUID, so a link to it still reads as removed
-        guard let configID = newConfigID(for: identity, in: resolver) else {
+        guard let configID = LoopAutomationIdentity.cliIDs(of: identity.kind, in: resolver)[identity.id] else {
             return identity.id.uuidString
         }
 
         keep(configID, for: identity)
         return configID
-    }
-
-    /// The id the CLI shows for the binding, moved past ids that links or its other bindings already use.
-    /// `nil` once it's removed
-    static func newConfigID(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
-        var ids = LoopAutomationIdentity.cliIDs(of: identity.kind, in: resolver)
-        guard let derived = ids.removeValue(forKey: identity.id) else {
-            return nil
-        }
-
-        return LoopAutomationIdentity.nextFreeID(derived, taken: resolver.linkedIDs(of: identity.kind).union(ids.values))
     }
 
     /// Saves the ID unless the binding already has one or a dangling link reserves it

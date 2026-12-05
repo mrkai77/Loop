@@ -226,12 +226,12 @@ struct BindingLinkTests {
         #expect(slots.first { $0.runs(secondSlot, with: resolver) }?.id == slots[1].id)
     }
 
-    @Test @MainActor func newConfigIDsSkipIDsOtherBindingsUse() {
+    @Test func newConfigIDsSkipIDsOtherBindingsUse() {
         let saved = Keybind(configID: "maximize-2", keys: [.kVK_ANSI_M], target: .action(WindowAction(.maximize)))
         let removedLink = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "maximize")))
         let resolver = resolver(keybinds: [saved, maximize], radialMenuActions: [removedLink])
 
-        #expect(BindingStore.newConfigID(for: maximize.identity, in: resolver) == "maximize-3")
+        #expect(LoopAutomationIdentity.cliIDs(of: .keybind, in: resolver)[maximize.id] == "maximize-3")
     }
 
     @Test func removingABindingFindsLinksFromOutsideWhatsRemoved() {
