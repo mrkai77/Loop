@@ -21,7 +21,9 @@ final class WindowActionCache: @unchecked Sendable {
     struct Snapshot {
         /// The trigger key conflicts were found with, so keypresses match against the same one
         var triggerKey: Set<CGKeyCode> = []
+        var isTriggerSideDependent = false
         var actionsByKeybind: [Set<CGKeyCode>: WindowAction] = [:]
+        var backwardCycleKeys: Set<Set<CGKeyCode>> = []
         var bypassedActionsByKeybind: [Set<CGKeyCode>: WindowAction] = [:]
         var keysByActionID: [UUID: Set<CGKeyCode>] = [:]
         var linkResolver = BindingLinkResolver(keybinds: [], gestures: [], radialMenuActions: [])
@@ -77,6 +79,7 @@ final class WindowActionCache: @unchecked Sendable {
         let next = Self.snapshot(
             linkResolver: .current,
             triggerKey: Defaults[.triggerKey],
+            isTriggerSideDependent: Defaults[.sideDependentTriggerKey],
             cycleBackwardsOnShiftPressed: Defaults[.cycleBackwardsOnShiftPressed]
         )
         state.withLockUnchecked { $0 = next }
@@ -84,14 +87,22 @@ final class WindowActionCache: @unchecked Sendable {
         log.info("Regenerated cache; normal: \(next.actionsByKeybind.count), bypassed: \(next.bypassedActionsByKeybind.count)")
     }
 
-    static func snapshot(linkResolver: BindingLinkResolver, triggerKey: Set<CGKeyCode>, cycleBackwardsOnShiftPressed: Bool) -> Snapshot {
-        var next = Snapshot(triggerKey: triggerKey, linkResolver: linkResolver)
-        let conflictingIDs = Keybind.conflictingIDs(in: linkResolver.keybinds, triggerKey: triggerKey)
+    static func snapshot(
+        linkResolver: BindingLinkResolver,
+        triggerKey: Set<CGKeyCode>,
+        isTriggerSideDependent: Bool = Defaults[.sideDependentTriggerKey],
+        cycleBackwardsOnShiftPressed: Bool
+    ) -> Snapshot {
+        var next = Snapshot(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent, linkResolver: linkResolver)
+        let conflictingIDs = Keybind.conflictingIDs(in: linkResolver.keybinds, triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent)
         if !conflictingIDs.isEmpty {
             log.info("Disabled \(conflictingIDs.count) keybinds that share their keys with another")
         }
         let keybinds = linkResolver.keybinds
-            .filter { $0.isAssigned && !conflictingIDs.contains($0.id) }
+            .filter {
+                !conflictingIDs.contains($0.id)
+                    && $0.isMatchable(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent)
+            }
             .map { (binding: $0, action: $0.resolvedAction(with: linkResolver) ?? WindowAction(.noAction).withID($0.id)) }
 
         let normalActions = keybinds.filter { !$0.binding.bypassTriggerKey }
@@ -103,19 +114,25 @@ final class WindowActionCache: @unchecked Sendable {
             uniquingKeysWith: { first, _ in first }
         )
 
-        if cycleBackwardsOnShiftPressed {
-            next.actionsByKeybind.merge(
-                normalActions
-                    .filter { $0.action.direction == .cycle }
-                    .map { ($0.binding.keys.union([.kVK_Shift]), $0.action) },
-                uniquingKeysWith: { first, _ in first }
-            )
-        }
-
         next.bypassedActionsByKeybind = Dictionary(
             bypassedActions.map { ($0.binding.keys, $0.action) },
             uniquingKeysWith: { first, _ in first }
         )
+
+        if cycleBackwardsOnShiftPressed, !triggerKey.baseModifiers.contains(.kVK_Shift) {
+            let trigger = KeybindResolver.TriggerConfiguration(keys: triggerKey, isSideDependent: isTriggerSideDependent)
+            for (binding, action) in normalActions where action.direction == .cycle {
+                let keys = binding.keys.union([.kVK_Shift])
+                let effectiveKeys = keys.union(trigger.normalizedKeys).baseModifiers
+                // An explicitly assigned keybind takes priority over cycling backward
+                guard trigger.canMatch(keys),
+                      next.actionsByKeybind[keys] == nil,
+                      next.bypassedActionsByKeybind[effectiveKeys] == nil
+                else { continue }
+                next.actionsByKeybind[keys] = action
+                next.backwardCycleKeys.insert(keys)
+            }
+        }
 
         next.keysByActionID = Dictionary(
             keybinds.map { ($0.action.id, $0.binding.keys) },

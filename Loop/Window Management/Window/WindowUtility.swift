@@ -28,7 +28,7 @@ enum WindowUtility {
             return .appExcluded
         }
 
-        if window.fullscreen, Defaults[.ignoreFullscreen] {
+        if Defaults[.ignoreFullscreen], window.fullscreen {
             return .fullscreenWindow
         }
 

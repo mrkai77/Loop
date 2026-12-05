@@ -88,19 +88,40 @@ extension Keybind {
         bypassTriggerKey ? keys : triggerKey.union(keys)
     }
 
+    struct ConflictKey: Hashable {
+        let keys: Set<CGKeyCode>
+        let bypassesSideDependentTrigger: Bool
+    }
+
+    func conflictKey(triggerKey: Set<CGKeyCode>, isTriggerSideDependent: Bool) -> ConflictKey? {
+        guard isMatchable(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent) else { return nil }
+
+        let triggerKey = isTriggerSideDependent ? triggerKey : triggerKey.baseModifiers
+        let hasTwoSidedModifier = triggerKey.contains { [.kVK_Shift, .kVK_Control, .kVK_Option, .kVK_Command].contains($0.baseModifier) }
+        let distinguishesTriggerSide = isTriggerSideDependent && hasTwoSidedModifier
+        return ConflictKey(
+            keys: distinguishesTriggerSide ? keys : effectiveKeys(triggerKey: triggerKey),
+            bypassesSideDependentTrigger: bypassTriggerKey && distinguishesTriggerSide
+        )
+    }
+
+    func isMatchable(triggerKey: Set<CGKeyCode>, isTriggerSideDependent: Bool) -> Bool {
+        guard isAssigned else { return false }
+        if bypassTriggerKey { return keys == keys.baseModifiers }
+        return KeybindResolver.TriggerConfiguration(keys: triggerKey, isSideDependent: isTriggerSideDependent).canMatch(keys)
+    }
+
     /// Keybinds sharing their keys with another. None of them run, so nothing depends on their order
     static func conflictingIDs(
         in keybinds: [Keybind],
         triggerKey: Set<CGKeyCode>,
         isTriggerSideDependent: Bool = Defaults[.sideDependentTriggerKey]
     ) -> Set<UUID> {
-        let triggerKey = isTriggerSideDependent ? triggerKey : triggerKey.baseModifiers
-        // A side-dependent trigger on a key with two sides leaves keybinds that skip it to the other side
-        let bypassedKeybindsRunApart = isTriggerSideDependent && triggerKey.contains { [.kVK_Shift, .kVK_Control, .kVK_Option, .kVK_Command].contains($0.baseModifier) }
-        let idsByKeys = Dictionary(grouping: keybinds.filter(\.isAssigned)) { keybind -> [Set<CGKeyCode>] in
-            [keybind.effectiveKeys(triggerKey: triggerKey), bypassedKeybindsRunApart && keybind.bypassTriggerKey ? [] : triggerKey]
+        let assigned = keybinds.compactMap { keybind in
+            keybind.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent).map { ($0, keybind.id) }
         }
-        return Set(idsByKeys.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })
+        let idsByKeys = Dictionary(grouping: assigned, by: \.0)
+        return Set(idsByKeys.values.filter { $0.count > 1 }.flatMap { $0.map(\.1) })
     }
 }
 

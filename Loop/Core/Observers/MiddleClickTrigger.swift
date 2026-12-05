@@ -23,15 +23,7 @@ final class MiddleClickTrigger {
     private var doubleClickToTrigger: Bool { Defaults[.doubleClickToTrigger] }
 
     private lazy var triggerDelayTimer = TriggerDelayTimer(openCallback: openCallback)
-    private lazy var doubleClickTimer = DoubleClickTimer { [weak self] action in
-        guard let self else { return }
-
-        if useTriggerDelay {
-            triggerDelayTimer.handleTrigger(startingAction: .init(.noSelection))
-        } else {
-            openCallback(action)
-        }
-    }
+    private let doubleClickTimer = DoubleClickTimer()
 
     /// Initializes a ``MiddleClickObserver``.
     /// - Parameters:
@@ -76,9 +68,9 @@ final class MiddleClickTrigger {
 
             if event.type == .otherMouseDown,
                event.getIntegerValueField(.mouseEventButtonNumber) == 2 {
-                if doubleClickToTrigger {
-                    doubleClickTimer.handleKeyDown(startingAction: .init(.noSelection))
-                } else if useTriggerDelay {
+                if doubleClickToTrigger, !doubleClickTimer.handleKeyDown() { return }
+
+                if useTriggerDelay {
                     triggerDelayTimer.handleTrigger(startingAction: .init(.noSelection))
                 } else {
                     openCallback(.init(.noSelection))
