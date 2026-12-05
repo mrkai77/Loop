@@ -100,6 +100,16 @@ struct LoopAutomationCatalog {
         }
     }
 
+    /// Legacy URLs match the name saved on the keybind itself
+    func legacyKeybind(named name: String, scope: AutomationRequest.LegacyNameScope) -> Binding? {
+        let name = name.lowercased()
+        let index = resolver.keybinds.firstIndex { keybind in
+            guard let action = keybind.target.action, action.name?.lowercased() == name else { return false }
+            return scope == .keybinds || action.direction.isCustomizable
+        }
+        return index.map { keybindRows[$0] }
+    }
+
     var radialMenuRows: [Binding] {
         let actions = resolver.radialMenuActions
         return actions.indices.map { index in
@@ -152,6 +162,15 @@ struct LoopAutomationCatalog {
         case .gesture: gestureRows
         case .radialMenu: radialMenuRows
         }
+    }
+
+    func binding(of kind: LoopBindingKind, id: String) -> Binding? {
+        let rows = bindings(of: kind)
+        let id = id.lowercased()
+        if let exact = rows.first(where: { $0.id?.lowercased() == id }) { return exact }
+
+        guard let configID = LoopAutomationIdentity.legacyAliases(of: kind, in: resolver)[id] else { return nil }
+        return rows.first { $0.id == configID }
     }
 
     // MARK: - Ids

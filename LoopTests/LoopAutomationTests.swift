@@ -32,6 +32,13 @@ struct LoopAutomationIdentityTests {
         #expect(LoopAutomationIdentity.ids(for: [halves(), halves(), portrait, halves()]) == ["halves", "halves-2", "portrait", "halves-3"])
     }
 
+    @Test func shippedBindingsKeepTheirLocalizedLegacyIDs() {
+        let shipped = RadialMenuBinding(configID: "top-cycle", target: .action(WindowAction("Rotar arriba", cycle: [WindowAction(.topHalf)])))
+        let renamed = RadialMenuBinding(configID: "top-cycle", target: .action(WindowAction("Top", cycle: [WindowAction(.topHalf)])))
+        #expect(LoopAutomationIdentity.legacyAliases(for: [shipped], in: [renamed]) == ["rotar-arriba": "top-cycle"])
+        #expect(LoopAutomationIdentity.legacyAliases(for: [shipped], in: []) == [:])
+    }
+
     @Test func targetsParseLikeSettingsFileActions() {
         #expect(LoopTarget("left-half") == .action("left-half"))
         #expect(LoopTarget("keybind:portrait") == .binding(.keybind, id: "portrait"))
@@ -251,6 +258,23 @@ struct LoopAutomationCatalogTests {
         )
 
         #expect(catalog.keybindRows.map(\.id) == ["left-half-2", "left-half", "maximize"])
+    }
+
+    @Test func legacyNamesOnlyMatchActionsOwnedByKeybinds() {
+        let gesture = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.custom, name: "Portrait"))))
+        let linked = Keybind(target: .link(BindingLink(.gesture, id: gesture.id.uuidString)))
+        let portrait = Keybind(target: .action(WindowAction(.custom, name: "Portrait")))
+        let catalog = makeCatalog(keybinds: [linked, portrait], gestures: [gesture])
+
+        #expect(catalog.legacyKeybind(named: "portrait", scope: .keybinds)?.identity == portrait.identity)
+        #expect(catalog.legacyKeybind(named: "Portrait", scope: .customOrBuiltIn)?.identity == portrait.identity)
+    }
+
+    @Test func cliLookupUsesTheConfigIDAfterRename() {
+        let portrait = Keybind(configID: "portrait", target: .action(WindowAction(.custom, name: "Landscape")))
+        let catalog = makeCatalog(keybinds: [portrait])
+        #expect(catalog.binding(of: .keybind, id: "portrait")?.identity == portrait.identity)
+        #expect(catalog.binding(of: .keybind, id: "landscape") == nil)
     }
 
     @Test func conflictingKeybindsAreInactive() {

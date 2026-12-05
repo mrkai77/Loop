@@ -402,7 +402,11 @@ extension BindingTarget: Codable {
 
         if container.contains(.keybindReference) {
             let payload = try container.nestedContainer(keyedBy: PayloadKeys.self, forKey: .keybindReference)
-            self = try .link(BindingLink(.keybind, id: payload.decode(UUID.self, forKey: .value).uuidString))
+            let id = try payload.decode(String.self, forKey: .value)
+            guard UUID(uuidString: id) != nil else {
+                throw DecodingError.dataCorruptedError(forKey: .value, in: payload, debugDescription: "Invalid keybind UUID")
+            }
+            self = .link(BindingLink(.keybind, id: id))
             return
         }
 
@@ -416,7 +420,7 @@ extension BindingTarget: Codable {
         switch self {
         case let .link(link) where link.kind == .keybind && UUID(uuidString: link.id) != nil:
             var payload = container.nestedContainer(keyedBy: PayloadKeys.self, forKey: .keybindReference)
-            try payload.encode(UUID(uuidString: link.id), forKey: .value)
+            try payload.encode(link.id, forKey: .value)
         case .link, .action:
             var payload = container.nestedContainer(keyedBy: PayloadKeys.self, forKey: .custom)
             try encodeInline(to: payload.superEncoder(forKey: .value))

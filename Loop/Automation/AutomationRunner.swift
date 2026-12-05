@@ -88,8 +88,7 @@ struct AutomationRunner {
             return await run(WindowAction(direction), target: .action(direction.automationKey), options: options)
 
         case let .binding(kind, id):
-            let bindings = LoopAutomationCatalog().bindings(of: kind)
-            guard let binding = bindings.first(where: { $0.id?.lowercased() == id.lowercased() }) else {
+            guard let binding = LoopAutomationCatalog().binding(of: kind, id: id) else {
                 return .failure(.notFound, message: "Unknown \(kind.noun): \(id)", suggesting: .list(kind.listSubject))
             }
 
@@ -109,11 +108,7 @@ struct AutomationRunner {
     /// Runs the first keybind with this name, like `action/<name>` and `keybind/<name>` did.
     /// `action/` only matched custom and stash actions by name, so a cycle can't take over a built-in action's name.
     private func runKeybind(named name: String, scope: AutomationRequest.LegacyNameScope, options: LoopTargetOptions) async -> LoopAutomationResponse {
-        let bindings = LoopAutomationCatalog().keybindRows.filter { binding in
-            scope == .keybinds || binding.action?.direction.isCustomizable == true
-        }
-        if let binding = bindings.first(where: { $0.action?.name?.lowercased() == name.lowercased() }),
-           let target = binding.target {
+        if let target = LoopAutomationCatalog().legacyKeybind(named: name, scope: scope)?.target {
             return await run(target, options: options)
         }
 

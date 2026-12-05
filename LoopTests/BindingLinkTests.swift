@@ -39,6 +39,20 @@ struct BindingLinkTests {
         #expect(action.stashEdge == .bottom)
     }
 
+    @Test func uuidShapedConfigIDsSurviveEncodingAndLegacyDecoding() throws {
+        let configID = "a0b1c2d3-e4f5-4678-9abc-def012345678"
+        let keybind = Keybind(configID: configID, target: .action(WindowAction(.center)))
+        let resolver = BindingLinkResolver(keybinds: [keybind], gestures: [], radialMenuActions: [])
+        let target = BindingTarget.link(BindingLink(.keybind, id: configID))
+        let encoded = try JSONEncoder().encode(target)
+        let decoded = try JSONDecoder().decode(BindingTarget.self, from: encoded)
+
+        #expect(String(decoding: encoded, as: UTF8.self).contains("keybindReference"))
+        #expect(decoded.link?.id == configID)
+        #expect(decoded.resolvedAction(with: resolver)?.direction == .center)
+        #expect(resolver.identity(of: BindingLink(.keybind, id: configID.uppercased())) == keybind.identity)
+    }
+
     private let maximize = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
     private let swipe = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.topHalf))))
     private let radialGesture = GestureBinding(kind: .radialMenu, action: .radialMenuActions)

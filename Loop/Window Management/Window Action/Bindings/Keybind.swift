@@ -50,16 +50,29 @@ struct Keybind: ActionBinding, Codable, Defaults.Serializable {
 
 /// One object on disk with its action, as before, so older versions still read every keybind
 extension Keybind {
+    private static let requireKeys = CodingUserInfoKey(rawValue: "requireKeybindKeys")!
+
+    static func fileDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.userInfo[requireKeys] = true
+        return decoder
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, keybind, bypassTriggerKey, configID
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let keys = if decoder.userInfo[Self.requireKeys] as? Bool == true {
+            try container.decode(Set<CGKeyCode>.self, forKey: .keybind)
+        } else {
+            try container.decodeIfPresent(Set<CGKeyCode>.self, forKey: .keybind) ?? []
+        }
         try self.init(
             id: container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID(),
             configID: container.decodeIfPresent(String.self, forKey: .configID),
-            keys: container.decodeIfPresent(Set<CGKeyCode>.self, forKey: .keybind) ?? [],
+            keys: keys,
             bypassTriggerKey: container.decodeIfPresent(Bool.self, forKey: .bypassTriggerKey) ?? false,
             target: BindingTarget(inlineFrom: decoder)
         )

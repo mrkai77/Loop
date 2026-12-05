@@ -11,6 +11,29 @@ import Foundation
 import Testing
 
 struct KeybindsFileTests {
+    @Test(arguments: [
+        #"{ "direction": "Center" }"#,
+        #"{ "direction": "Center", "keybind": null }"#
+    ])
+    func malformedFilesMustContainKeysForEveryAction(row: String) {
+        let decoder = Keybind.fileDecoder()
+        #expect(throws: DecodingError.self) {
+            try decoder.decode(SavedKeybindsFormat.self, from: Data(#"{ "actions": [\#(row)] }"#.utf8))
+        }
+        #expect(throws: DecodingError.self) {
+            try decoder.decode([Keybind].self, from: Data("[\(row)]".utf8))
+        }
+    }
+
+    @Test func explicitEmptyKeysStillImport() throws {
+        let row = #"{ "direction": "Center", "keybind": [] }"#
+        let decoder = Keybind.fileDecoder()
+        let current = try decoder.decode(SavedKeybindsFormat.self, from: Data(#"{ "actions": [\#(row)] }"#.utf8))
+        let legacy = try decoder.decode([Keybind].self, from: Data("[\(row)]".utf8))
+        #expect(current.actions.map(\.keys) == [[]])
+        #expect(legacy.map(\.keys) == [[]])
+    }
+
     /// What older versions require of each keybind in a file
     private struct OlderVersionAction: Decodable {
         let direction: String
@@ -65,6 +88,17 @@ struct KeybindsFileTests {
         #expect(file.actions[1].target.action?.cycleActions?.map(\.direction) == [.leftHalf, .topHalf])
     }
 
+    @Test func exportedLinkedKeybindKeepsItsDerivedID() {
+        let source = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.center))))
+        let keybind = Keybind(keys: [.kVK_ANSI_A], target: .link(BindingLink(.gesture, id: source.id.uuidString)))
+        let resolver = BindingLinkResolver(keybinds: [keybind], gestures: [source], radialMenuActions: [])
+        let file = SavedKeybindsFormat.generate(from: [keybind], triggerKey: [.kVK_Function], resolver: resolver)
+        let imported = file.importedKeybinds()
+
+        #expect(imported.first?.target.action?.direction == .center)
+        #expect(imported.first?.configID == "link")
+    }
+
     @Test func importsKeepConfigIDsThatAreValidAndFree() {
         let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
             Keybind(configID: "taken", target: .action(WindowAction(.maximize))),
@@ -81,6 +115,126 @@ struct KeybindsFileTests {
         ]
 
         #expect(file.importedKeybinds(keepingConfigIDsNotIn: existing).map(\.configID) == [nil, "free", nil, nil, "upper", nil])
+    }
+
+    @Test func mergingPreservesExistingChordsAndReservesDanglingLinkIDs() {
+        let existing = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.custom, name: "Portrait")))
+        let slot = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "missing")))
+        let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: [slot])
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
+            Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.custom, name: "Wide"))),
+            Keybind(configID: "missing", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center))),
+            Keybind(keys: [.kVK_ANSI_B], target: .action(WindowAction(.maximize)))
+        ])
+
+        let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
+        #expect(merged.map(\.keys) == [[.kVK_ANSI_B]])
+        #expect(merged.first?.target.action?.direction == .center)
+        #expect(merged.first?.configID == nil)
+    }
+
+    @Test func replacingPreservesLiveLinkIDsAndReservesDanglingOnes() {
+        let existing = Keybind(configID: "live", keys: [.kVK_ANSI_A])
+        let slots = ["live", "missing"].map { RadialMenuBinding(target: .link(BindingLink(.keybind, id: $0))) }
+        let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: slots)
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
+            Keybind(configID: "live", keys: [.kVK_ANSI_A]),
+            Keybind(configID: "missing", keys: [.kVK_ANSI_B])
+        ])
+
+        #expect(file.keybindsToReplace(with: resolver).map(\.configID) == ["live", nil])
+    }
+
+    @Test func mergeDoesNotShadowAnExistingBypassChordOnTheTriggerSide() {
+        let bypass = Keybind(keys: [.kVK_Control, .kVK_ANSI_A], bypassTriggerKey: true, target: .action(WindowAction(.center)))
+        let resolver = BindingLinkResolver(keybinds: [bypass], gestures: [], radialMenuActions: [])
+        let imported = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [imported])
+
+        #expect(file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Control], isTriggerSideDependent: true).isEmpty)
+    }
+
+    @Test func sideDependentKeybindsCanCoexistInEitherImportOrder() {
+        let bypass = Keybind(keys: [.kVK_Control, .kVK_ANSI_A], bypassTriggerKey: true, target: .action(WindowAction(.center)))
+        let normal = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let existing = Keybind(keys: [.kVK_ANSI_B], target: .action(WindowAction(.leftHalf)))
+        let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: [])
+
+        for actions in [[bypass, normal], [normal, bypass]] {
+            let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: actions)
+            let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Control], isTriggerSideDependent: true)
+            #expect(merged.map(\.keys) == actions.map(\.keys))
+        }
+    }
+
+    @Test func mergingACycleKeepsTheExistingShiftShortcut() throws {
+        let bypass = Keybind(keys: [.kVK_Function, .kVK_Shift, .kVK_ANSI_A], bypassTriggerKey: true, target: .action(WindowAction(.center)))
+        let cycle = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction([.init(.leftHalf), .init(.rightHalf)])))
+        let resolver = BindingLinkResolver(keybinds: [bypass], gestures: [], radialMenuActions: [])
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [cycle])
+        let imported = try #require(file.keybindsToMerge(
+            with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false, cycleBackwardsOnShiftPressed: true
+        ).first)
+        let snapshot = WindowActionCache.snapshot(
+            linkResolver: BindingLinkResolver(keybinds: [bypass, imported], gestures: [], radialMenuActions: []),
+            triggerKey: [.kVK_Function], isTriggerSideDependent: false, cycleBackwardsOnShiftPressed: true
+        )
+        #expect(snapshot.actionsByKeybind[cycle.keys]?.direction == .cycle)
+        #expect(snapshot.actionsByKeybind[[.kVK_Shift, .kVK_ANSI_A]] == nil)
+        #expect(snapshot.bypassedActionsByKeybind[bypass.keys]?.id == bypass.id)
+    }
+
+    @Test func mergingAKeybindKeepsTheExistingBackwardCycle() {
+        let cycle = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction([.init(.leftHalf), .init(.rightHalf)])))
+        let bypass = Keybind(keys: [.kVK_Function, .kVK_Shift, .kVK_ANSI_A], bypassTriggerKey: true, target: .action(WindowAction(.center)))
+        let resolver = BindingLinkResolver(keybinds: [cycle], gestures: [], radialMenuActions: [])
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [bypass])
+
+        #expect(file.keybindsToMerge(
+            with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false, cycleBackwardsOnShiftPressed: true
+        ).isEmpty)
+    }
+
+    @Test func importedCycleStepsFollowTheFileWhenAConfigIDIsAlreadyInUse() {
+        let existing = Keybind(configID: "shared", keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let importedAction = Keybind(configID: "Shared", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center)))
+        var cycle = WindowAction(cycle: [])
+        cycle.cycle = [CycleStep(target: .link(BindingLink(.keybind, id: "shared")))]
+        let importedCycle = Keybind(keys: [.kVK_ANSI_C], target: .action(cycle))
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [importedAction, importedCycle])
+        let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: [])
+        let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
+        let mergedResolver = BindingLinkResolver(keybinds: [existing] + merged, gestures: [], radialMenuActions: [])
+
+        #expect(merged.first?.configID == nil)
+        #expect(merged.last?.resolvedAction(with: mergedResolver)?.cycleActions?.map(\.direction) == [.center])
+
+        var existingConflict = existing
+        existingConflict.keys = importedAction.keys
+        let conflictingResolver = BindingLinkResolver(keybinds: [existingConflict], gestures: [], radialMenuActions: [])
+        let withoutConflict = file.keybindsToMerge(
+            with: conflictingResolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false
+        )
+        #expect(withoutConflict.count == 1)
+        #expect(withoutConflict.first?.target.action?.cycleActions?.map(\.direction) == [.center])
+    }
+
+    @Test @MainActor func mergingPreservesAnExistingDerivedID() {
+        let unnamed = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let slot = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "maximize")))
+        let resolver = BindingLinkResolver(keybinds: [unnamed], gestures: [], radialMenuActions: [slot])
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
+            Keybind(configID: "maximize-2", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center))),
+            Keybind(configID: "external", keys: [.kVK_ANSI_C], target: .action(WindowAction(.maximize)))
+        ])
+        let new = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
+        let catalog = LoopAutomationCatalog(
+            resolver: BindingLinkResolver(keybinds: resolver.keybinds + new, gestures: [], radialMenuActions: [slot]),
+            triggerKey: [.kVK_Function]
+        )
+
+        #expect(new.map(\.configID) == [nil, "external"])
+        #expect(catalog.binding(of: .keybind, id: "maximize-2")?.identity == unnamed.identity)
     }
 
     @Test func filesFromOlderVersionsUseTheTriggerKey() throws {

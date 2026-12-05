@@ -19,12 +19,13 @@ struct SavedKeybindsFormat: Codable {
 
     /// Linked keybinds are saved as the action they run, with config IDs so links still find them after an import
     static func generate(from keybinds: [Keybind], triggerKey: Set<CGKeyCode>, resolver: BindingLinkResolver) -> SavedKeybindsFormat {
-        SavedKeybindsFormat(
+        let ids = LoopAutomationIdentity.cliIDs(of: .keybind, in: resolver)
+        return SavedKeybindsFormat(
             version: Bundle.main.appVersion,
             triggerKey: triggerKey,
             actions: keybinds.map { keybind in
                 Keybind(
-                    configID: keybind.configID,
+                    configID: keybind.configID ?? ids[keybind.id],
                     keys: keybind.keys,
                     bypassTriggerKey: keybind.bypassTriggerKey,
                     target: .action(keybind.resolvedAction(with: resolver) ?? WindowAction(.noAction))
@@ -35,16 +36,98 @@ struct SavedKeybindsFormat: Codable {
 
     /// The keybinds under new ids, keeping valid config IDs not already used by `taken` or earlier in the file.
     /// Config IDs are lowercased, as the CLI matches ids in any case
-    func importedKeybinds(keepingConfigIDsNotIn taken: [Keybind] = []) -> [Keybind] {
-        var takenConfigIDs = Set(LoopAutomationIdentity.ids(for: taken))
-        return actions.map { keybind in
-            let configID = keybind.configID.map { $0.lowercased() }.flatMap { LoopAutomationIdentity.isValidID($0) && takenConfigIDs.insert($0).inserted ? $0 : nil }
+    func importedKeybinds(keepingConfigIDsNotIn taken: [Keybind] = [], reservingConfigIDs reserved: Set<String> = []) -> [Keybind] {
+        let heldIDs = reserved.union(LoopAutomationIdentity.ids(for: taken, reserving: reserved))
+        var usedIDs = Set(heldIDs.map { $0.lowercased() })
+        let keybinds = actions.map { keybind in
+            let configID: String? = if let id = keybind.configID?.lowercased(),
+                                       LoopAutomationIdentity.isValidID(id), usedIDs.insert(id).inserted {
+                id
+            } else {
+                nil
+            }
             return Keybind(
                 configID: configID,
                 keys: keybind.keys,
                 bypassTriggerKey: keybind.bypassTriggerKey,
                 target: keybind.target.action.map { .action($0.detached()) } ?? keybind.target
             )
+        }
+
+        let source = BindingLinkResolver(keybinds: actions, gestures: [], radialMenuActions: [])
+        let ids = Dictionary(zip(actions.map(\.id), keybinds.map(\.id))) { first, _ in first }
+        return keybinds.map { keybind in
+            var keybind = keybind
+            keybind.target = remapLinks(in: keybind.target, from: source, to: ids)
+            return keybind
+        }
+    }
+
+    /// Imports keybinds in file order, skipping any that would take over an existing keybind
+    func keybindsToMerge(
+        with resolver: BindingLinkResolver,
+        triggerKey: Set<CGKeyCode>,
+        isTriggerSideDependent: Bool,
+        cycleBackwardsOnShiftPressed: Bool = false
+    ) -> [Keybind] {
+        let existing = resolver.keybinds
+        let reserved = resolver.linkedIDs(of: .keybind).union(LoopAutomationIdentity.legacyAliases(of: .keybind, in: resolver).keys)
+        let imports = importedKeybinds(keepingConfigIDsNotIn: existing, reservingConfigIDs: reserved)
+        var usedConflictKeys = Set(existing.compactMap {
+            $0.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent)
+        })
+        let bypassedKeys = Set(existing.filter { $0.isAssigned && $0.bypassTriggerKey }.map(\.keys))
+        let backwardCycleKeys = WindowActionCache.snapshot(
+            linkResolver: resolver,
+            triggerKey: triggerKey,
+            isTriggerSideDependent: isTriggerSideDependent,
+            cycleBackwardsOnShiftPressed: cycleBackwardsOnShiftPressed
+        ).backwardCycleKeys
+        let backwardCycleKeysWithTrigger = Set(backwardCycleKeys.map { $0.union(triggerKey).baseModifiers })
+        let accepted = imports.filter { keybind in
+            guard let conflictKey = keybind.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent) else { return true }
+            let cycleKeys = keybind.bypassTriggerKey ? backwardCycleKeysWithTrigger : backwardCycleKeys
+            guard !cycleKeys.contains(keybind.keys) else { return false }
+            // Skip a normal keybind if it would take priority over an existing bypass keybind
+            if !keybind.bypassTriggerKey, bypassedKeys.contains(keybind.effectiveKeys(triggerKey: triggerKey).baseModifiers) {
+                return false
+            }
+            return usedConflictKeys.insert(conflictKey).inserted
+        }
+        let skipped = Set(imports.map(\.identity)).subtracting(accepted.map(\.identity))
+        if skipped.isEmpty { return accepted }
+
+        let importResolver = BindingLinkResolver(keybinds: imports, gestures: resolver.gestures, radialMenuActions: resolver.radialMenuActions)
+        return accepted.compactMap { keybind in
+            guard let target = keybind.target.removingLinks(to: skipped, .unlink, with: importResolver) else { return nil }
+            var keybind = keybind
+            keybind.target = target
+            return keybind
+        }
+    }
+
+    func keybindsToReplace(with resolver: BindingLinkResolver) -> [Keybind] {
+        let danglingIDs = resolver.linkedIDs(of: .keybind).filter {
+            resolver.identity(of: BindingLink(.keybind, id: $0)) == nil
+        }
+        return importedKeybinds(reservingConfigIDs: danglingIDs)
+    }
+
+    /// Links within the file follow the imported keybind even if its config ID changes
+    private func remapLinks(in target: BindingTarget, from source: BindingLinkResolver, to ids: [UUID: UUID]) -> BindingTarget {
+        switch target {
+        case let .link(link):
+            guard link.kind == .keybind else { return target }
+            let identity = source.identity(of: link) ?? source.keybinds.first {
+                $0.configID?.lowercased() == link.id.lowercased()
+            }?.identity
+            guard let identity, let id = ids[identity.id] else { return target }
+            return .link(BindingLink(link.kind, id: id.uuidString))
+        case var .action(action):
+            action.cycle = action.cycle?.map { step in
+                CycleStep(id: step.id, target: remapLinks(in: step.target, from: source, to: ids))
+            }
+            return .action(action)
         }
     }
 }
@@ -316,14 +399,14 @@ private extension Migrator {
 
     /// Tries to import Loop's keybinds format.
     static func importLoopKeybinds(from data: Data) throws -> SavedKeybindsFormat {
-        let decoder = JSONDecoder()
+        let decoder = Keybind.fileDecoder()
         let keybinds = try decoder.decode(SavedKeybindsFormat.self, from: data)
         return keybinds
     }
 
     /// Tries to import Loop's old (pre 1.2.0) keybinds format.
     static func importLoopLegacyKeybinds(from data: Data) throws -> SavedKeybindsFormat {
-        let decoder = JSONDecoder()
+        let decoder = Keybind.fileDecoder()
         let keybinds = try decoder.decode([Keybind].self, from: data)
         return SavedKeybindsFormat(version: nil, triggerKey: nil, actions: keybinds)
     }
@@ -337,39 +420,62 @@ private extension Migrator {
     // MARK: Saving Imports
 
     /// Updates the app's defaults with the imported keybinds.
+    @MainActor
     static func updateDefaults(with savedData: SavedKeybindsFormat, onSuccess: () -> ()) async {
-        if let triggerKey = savedData.triggerKey {
-            Defaults[.triggerKey] = triggerKey
-        }
-
         if Defaults[.keybinds].isEmpty {
-            Defaults[.keybinds] = savedData.importedKeybinds()
+            replaceKeybinds(with: savedData)
             onSuccess()
         } else {
             let result = await showAlertForImportDecision()
 
             switch result {
             case .merge:
-                let resolver = BindingLinkResolver.current
-                let newKeybinds = savedData.importedKeybinds(keepingConfigIDsNotIn: Defaults[.keybinds])
-                    .filter { newKeybind in
-                        !Defaults[.keybinds].contains {
-                            $0.keys == newKeybind.keys
-                                && $0.bypassTriggerKey == newKeybind.bypassTriggerKey
-                                && $0.resolvedAction(with: resolver)?.name == newKeybind.target.action?.name
-                        }
-                    }
-
-                Defaults[.keybinds].append(contentsOf: newKeybinds)
+                mergeKeybinds(with: savedData)
                 onSuccess()
             case .erase:
-                Defaults[.keybinds] = savedData.importedKeybinds()
+                replaceKeybinds(with: savedData)
                 onSuccess()
             case .cancel:
                 // No action needed, no notification should be posted
                 break
             }
         }
+    }
+
+    @MainActor
+    private static func mergeKeybinds(with savedData: SavedKeybindsFormat) {
+        let resolver = BindingLinkResolver.current
+        let newKeybinds = savedData.keybindsToMerge(
+            with: resolver,
+            triggerKey: Defaults[.triggerKey],
+            isTriggerSideDependent: Defaults[.sideDependentTriggerKey],
+            cycleBackwardsOnShiftPressed: Defaults[.cycleBackwardsOnShiftPressed]
+        )
+        guard !newKeybinds.isEmpty else { return }
+
+        let merged = BindingLinkResolver(
+            keybinds: resolver.keybinds + newKeybinds,
+            gestures: resolver.gestures,
+            radialMenuActions: resolver.radialMenuActions,
+            savedRadialMenuActions: resolver.savedRadialMenuActions
+        )
+        let mergedIDs = LoopAutomationIdentity.cliIDs(of: .keybind, in: merged)
+        let linkedIDs = merged.linkedIDs(of: .keybind)
+        // Saving a derived ID must not give a dangling link a target
+        let changedIDs = LoopAutomationIdentity.cliIDs(of: .keybind, in: resolver)
+            .filter { mergedIDs[$0.key] != $0.value && !linkedIDs.contains($0.value) }
+        let existing = LoopAutomationIdentity.keepingConfigIDs(changedIDs, in: resolver.keybinds)
+        Defaults[.keybinds] = existing + newKeybinds
+    }
+
+    @MainActor
+    static func replaceKeybinds(with savedData: SavedKeybindsFormat) {
+        let keybinds = savedData.keybindsToReplace(with: .current)
+        BindingStore.unlinkBeforeReplacing(with: keybinds)
+        if let triggerKey = savedData.triggerKey {
+            Defaults[.triggerKey] = triggerKey
+        }
+        Defaults[.keybinds] = keybinds
     }
 
     /// Presents a decision alert for how to handle imported keybinds.
