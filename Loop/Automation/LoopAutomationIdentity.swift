@@ -42,6 +42,11 @@ enum LoopAutomationIdentity {
         return words.joined(separator: "-")
     }
 
+    /// ASCII letters, digits, `-` and `_`, as Loop's settings file allows
+    static func isValidID(_ id: String) -> Bool {
+        !id.isEmpty && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
+    }
+
     /// A repeated `halves` becomes `halves-2`
     static func nextFreeID(_ id: String, taken: Set<String>) -> String {
         guard taken.contains(id) else {
@@ -55,13 +60,46 @@ enum LoopAutomationIdentity {
         return "\(id)-\(suffix)"
     }
 
-    /// Gives each stem the first free id, in order, so earlier rows keep the plain stem
-    static func uniqueIDs(for stems: [String]) -> [String] {
-        var taken: Set<String> = []
-        return stems.map { stem in
-            let id = nextFreeID(stem, taken: taken)
+    /// The id the CLI shows for each of `kind`'s bindings. Gestures that open the radial menu can't be run, so they have none
+    static func cliIDs(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [UUID: String] {
+        switch kind {
+        case .keybind: cliIDs(for: resolver.keybinds)
+        case .gesture: cliIDs(for: resolver.gestures.filter { $0.bindingTarget != nil })
+        case .radialMenu: cliIDs(for: resolver.radialMenuActions)
+        }
+    }
+
+    private static func cliIDs(for bindings: [some ActionBinding]) -> [UUID: String] {
+        Dictionary(zip(bindings.map(\.id), ids(for: bindings))) { first, _ in first }
+    }
+
+    /// Each binding's config ID, or else the first id from its action that's still free
+    static func ids(for bindings: [some ActionBinding]) -> [String] {
+        var taken = Set(bindings.compactMap(\.configID))
+        return bindings.map { binding in
+            if let configID = binding.configID {
+                return configID
+            }
+
+            let id = nextFreeID(idStem(binding.bindingTarget), taken: taken)
             taken.insert(id)
             return id
         }
+    }
+
+    /// A custom, stash or cycle action's name, else its action's key, like the settings file
+    private static func idStem(_ target: BindingTarget?) -> String {
+        guard let action = target?.action else {
+            return "link"
+        }
+
+        if [.custom, .stash, .cycle].contains(action.direction), let name = action.name {
+            let stem = kebabCase(name)
+            if !stem.isEmpty {
+                return stem
+            }
+        }
+
+        return action.direction.automationKey
     }
 }

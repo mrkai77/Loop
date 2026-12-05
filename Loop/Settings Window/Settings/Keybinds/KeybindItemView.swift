@@ -11,236 +11,101 @@ import SwiftUI
 
 struct KeybindItemView: View {
     @Default(.triggerKey) private var triggerKey
+    @Default(.sideDependentTriggerKey) private var sideDependentTriggerKey
     @Default(.keybinds) private var keybinds
 
-    @State private var action: WindowAction
-    @Binding private var externalAction: WindowAction
-    private let cycleIndex: Int?
+    @State private var keybind: Keybind
+    @Binding private var externalKeybind: Keybind
 
-    @State private var isActionPickerPresented = false
-    @State private var isConfiguringCustom = false
-    @State private var isConfiguringCycle = false
-
-    init(_ action: Binding<WindowAction>, cycleIndex: Int? = nil) {
-        self.action = action.wrappedValue
-        self._externalAction = action
-        self.cycleIndex = cycleIndex
+    init(_ keybind: Binding<Keybind>) {
+        self.keybind = keybind.wrappedValue
+        self._externalKeybind = keybind
     }
 
-    /// Checks if there are any existing keybinds with the same key combination
     private var hasDuplicateKeybinds: Bool {
-        guard !action.keybind.isEmpty else {
-            return false
-        }
-
-        let effectiveKeybind = action.bypassTriggerKey == true
-            ? action.keybind
-            : triggerKey.union(action.keybind)
-
-        return keybinds.contains { otherAction in
-            guard otherAction.id != action.id else { return false }
-            let otherEffectiveKeybind = otherAction.bypassTriggerKey == true
-                ? otherAction.keybind
-                : triggerKey.union(otherAction.keybind)
-            return effectiveKeybind == otherEffectiveKeybind
-        }
+        let others = keybinds.filter { $0.id != keybind.id }
+        return Keybind.conflictingIDs(in: others + [keybind], triggerKey: triggerKey, isTriggerSideDependent: sideDependentTriggerKey).contains(keybind.id)
     }
 
     var body: some View {
-        ZStack {
-            actionSelection
-                .frame(maxWidth: .infinity, alignment: .leading)
+        // The row's 8 points of spacing and the action button's 4 points of padding make 12, as between the controls
+        BindingRow(trailingSpacing: 6) {
+            BindingActionSelection(
+                target: $keybind.target,
+                owner: keybind.identity,
+                help: "Customize this keybind’s action."
+            )
+        } trailing: {
+            if hasDuplicateKeybinds {
+                LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("Another keybind uses this key combination."), trigger: .click)
+            }
 
-            keybindCombination
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            // The trigger key is the same on every keybind, so a long name may cover it
+            if !keybind.bypassTriggerKey {
+                triggerKeyIndicator
+                    .fadesWhenCrowded()
+            }
+
+            Keycorder($keybind)
+                .opacity(hasDuplicateKeybinds || !keybind.isAssigned ? 0.5 : 1)
+                .contextMenu { keybindMenu }
+                .luminareTint(overridingWith: .red)
+                .luminareCornerRadius(8)
+                .fixedSize()
         }
         .padding(.horizontal, 12)
-        .onChange(of: action.direction) { _ in
-            if action.direction.isCustomizable {
-                isConfiguringCustom = true
-            }
-            if action.direction == .cycle {
-                isConfiguringCycle = true
-            }
-        }
-        .onChange(of: action) { externalAction = $0 }
-    }
-
-    private var actionSelection: some View {
-        actionIndicator
-            .luminarePopover(
-                isPresented: $isActionPickerPresented,
-                arrowEdge: .top,
-                attachmentAnchor: .topLeading,
-                shouldHideAnchor: true,
-                shouldAnimate: false
-            ) {
-                DirectionPickerView(
-                    direction: $action.direction,
-                    isInCycle: cycleIndex != nil
-                )
-                .frame(width: 300, height: 300)
-            }
-            .onChange(of: isActionPickerPresented) { _ in
-                if !isActionPickerPresented {
-                    PickerListEventMonitorManager.shared.removeAllMonitors()
-                }
-            }
-    }
-
-    private var actionIndicator: some View {
-        HStack(spacing: 2) {
-            Button {
-                isActionPickerPresented.toggle()
-            } label: {
-                HStack(spacing: 8) {
-                    IconView(action: action)
-
-                    if let info = action.direction.infoText {
-                        Text(action.getName())
-                            .fontWeight(.regular)
-                            .lineLimit(1)
-                            .padding(.trailing, 4)
-                            .luminareToolTip(attachedTo: .topTrailing) {
-                                Text(info)
-                                    .padding(6)
-                            }
-                    } else {
-                        Text(action.getName())
-                            .fontWeight(.regular)
-                            .lineLimit(1)
-                    }
-                }
-                .padding(.horizontal, 4)
-            }
-            .luminareContentSize(contentMode: .fit, hasFixedHeight: true)
-            .luminareRoundingBehavior(top: true, bottom: true)
-            .luminareFilledStates([.hovering, .pressed])
-            .luminareBorderedStates(.hovering)
-            .luminareMinHeight(24)
-            .help("Customize this keybind’s action.")
-            .padding(.leading, -4)
-
-            Group {
-                if action.direction.isCustomizable {
-                    Button {
-                        isConfiguringCustom = true
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                    }
-                    .buttonStyle(.plain)
-                    .luminareModal(isPresented: $isConfiguringCustom) {
-                        if action.direction == .custom {
-                            CustomActionConfigurationView(
-                                action: $action,
-                                isPresented: $isConfiguringCustom
-                            )
-                            .frame(width: 400)
-                        } else {
-                            StashActionConfigurationView(
-                                action: $action,
-                                isPresented: $isConfiguringCustom
-                            )
-                            .frame(width: 400)
-                        }
-                    }
-                    .luminareModalCornerRadius(24)
-                    .help("Customize this action’s custom frame.")
-                }
-
-                if action.direction == .cycle {
-                    Button {
-                        isConfiguringCycle = true
-                    } label: {
-                        Image(systemName: "repeat")
-                    }
-                    .buttonStyle(.plain)
-                    .luminareModal(isPresented: $isConfiguringCycle) {
-                        CycleActionConfigurationView(
-                            action: $action,
-                            isPresented: $isConfiguringCycle
-                        )
-                        .frame(width: 400)
-                    }
-                    .luminareModalCornerRadius(24)
-                    .help("Customize what this action cycles through.")
-                }
-            }
-            .font(.title3)
-            .foregroundStyle(.secondary)
-        }
-    }
-
-    private var keybindCombination: some View {
-        HStack {
-            if let cycleIndex {
-                Text("\(cycleIndex)")
-                    .frame(width: 27, height: 27)
-                    .luminareSurface()
-            } else {
-                HStack(spacing: 6) {
-                    keycorderSection()
-                        .padding(.leading, 4)
-                        .luminareToolTip(attachedTo: .topLeading, hidden: !hasDuplicateKeybinds) {
-                            Text("Another keybind uses this key combination.")
-                                .padding(6)
-                        }
-                        .luminareTint(overridingWith: .red)
-                }
-                .fixedSize()
-            }
-        }
-        .luminareCornerRadius(8)
+        .onChange(of: keybind) { externalKeybind = $0 }
+        // Edits through a link from another row change this binding directly
+        .onChange(of: externalKeybind) { if $0 != keybind { keybind = $0 } }
     }
 
     // MARK: - Helper Methods
 
     /// Switches to standard mode (keeps the keybind)
     private func restoreStandardMode() {
-        action.keybind = action.keybind.subtracting(triggerKey)
-        action.bypassTriggerKey = false
+        keybind.keys = keybind.keys.filter { !triggerKey.baseModifiers.contains($0.baseModifier) }
+        keybind.bypassTriggerKey = false
     }
 
     /// Merges trigger key into action key and switches to bypass mode
     private func switchToBypassMode() {
-        action.keybind = triggerKey.union(action.keybind)
-        action.bypassTriggerKey = true
+        keybind.keys = triggerKey.baseModifiers.union(keybind.keys)
+        keybind.bypassTriggerKey = true
     }
 
     /// Clears the keybind and switches to standard mode
     private func clearKeybind() {
-        action.keybind = []
-        action.bypassTriggerKey = false
+        keybind.keys = []
+        keybind.bypassTriggerKey = false
     }
 
-    private func keycorderSection() -> some View {
+    private var triggerKeyIndicator: some View {
         HStack(spacing: 6) {
-            if action.bypassTriggerKey != true {
-                HStack(spacing: 6) {
-                    ForEach(triggerKey.sorted().compactMap(\.modifierSystemImage), id: \.self) { image in
-                        Text("\(Image(systemName: image))")
-                    }
+            HStack(spacing: 6) {
+                ForEach(triggerKey.sorted().compactMap(\.modifierSystemImage), id: \.self) { image in
+                    Text("\(Image(systemName: image))")
                 }
-                .font(.callout)
-                .padding(6)
-                .frame(height: 27)
-                .luminareSurface()
-
-                Image(systemName: "plus")
-                    .foregroundStyle(.secondary)
             }
+            .font(.callout)
+            .padding(6)
+            .frame(height: 27)
+            .luminareSurface()
+            .luminareCornerRadius(8)
 
-            Keycorder($action)
-                .opacity(hasDuplicateKeybinds || action.keybind.isEmpty ? 0.5 : 1)
+            Image(systemName: "plus")
+                .foregroundStyle(.secondary)
         }
-        .contextMenu {
-            if action.bypassTriggerKey == true {
-                Button("Link Trigger Key", action: restoreStandardMode)
-            } else {
-                Button("Unlink Trigger Key", action: switchToBypassMode)
-            }
+        .contextMenu { keybindMenu }
+    }
 
-            Button("Clear Keybind", action: clearKeybind)
+    @ViewBuilder
+    private var keybindMenu: some View {
+        if keybind.bypassTriggerKey {
+            Button("Link Trigger Key", action: restoreStandardMode)
+        } else {
+            Button("Unlink Trigger Key", action: switchToBypassMode)
         }
+
+        Button("Clear Keybind", action: clearKeybind)
     }
 }

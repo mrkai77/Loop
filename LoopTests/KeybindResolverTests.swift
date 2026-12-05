@@ -69,7 +69,7 @@ struct KeybindResolverTests {
         )
 
         #expect(decision.effect == .none)
-        #expect(decision.handling == .consumeIfLoopOpenOtherwiseOpening)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func nonRepeatableActionAutorepeatIsSuppressed() {
@@ -82,7 +82,7 @@ struct KeybindResolverTests {
         )
 
         #expect(decision.effect == .none)
-        #expect(decision.handling == .consumeIfLoopOpenOtherwiseOpening)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func repeatableActionActivatesOnAutorepeat() throws {
@@ -95,7 +95,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consumeIfLoopOpenOtherwiseOpening)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func bypassActionActivatesWithoutTheTriggerKey() throws {
@@ -109,7 +109,20 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consumeIfLoopOpenOtherwiseOpening)
+        #expect(decision.handling == .consumeIfLoopOpens)
+    }
+
+    @Test func bypassActionHoldingTheTriggerKeyActivates() throws {
+        let action = WindowAction(.rightHalf)
+        let decision = resolve(
+            eventType: .keyDown,
+            pressedKeys: [keyA],
+            isLoopOpen: false,
+            bypassedActions: [triggerKey.union([keyA]): action]
+        )
+
+        try expectOpen(decision.effect, action: action, overridesDelayAction: true)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func sideIndependentTriggerAcceptsTheOppositeModifierSide() throws {
@@ -123,7 +136,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consumeIfLoopOpenOtherwiseOpening)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func sideDependentTriggerRejectsTheOppositeModifierSide() {

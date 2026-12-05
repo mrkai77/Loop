@@ -40,7 +40,7 @@ struct SettingsContentView: View {
                 LuminareSidebarSection("Settings", selection: $model.currentTab, items: SettingsTab.settingsTabs)
                 LuminareSidebarSection("\(Bundle.main.appName)", selection: $model.currentTab, items: SettingsTab.loopTabs)
             }
-            .frame(width: 230)
+            .frame(width: 215)
             .padding(.top, titleBarHeight)
 
             LuminarePane {
@@ -81,7 +81,7 @@ struct SettingsContentView: View {
                     }
                 }
             }
-            .frame(width: 390)
+            .frame(width: 410)
 
             if model.showInspector {
                 // We use an overlay instead of a ZStack so the inspector’s contents

@@ -96,29 +96,7 @@ struct CustomActionConfigurationView: View {
         }
         .animation(luminareAnimation, value: action.unit)
         .onAppear {
-            if action.unit == nil {
-                action.unit = .percentage
-            }
-
-            if action.sizeMode == nil {
-                action.sizeMode = .custom
-            }
-
-            if action.width == nil {
-                action.width = 80
-            }
-
-            if action.height == nil {
-                action.height = 80
-            }
-
-            if action.positionMode == nil {
-                action.positionMode = .generic
-            }
-
-            if action.anchor == nil {
-                action.anchor = .center
-            }
+            action.fillDefaults()
         }
     }
 
@@ -235,12 +213,10 @@ struct CustomActionConfigurationView: View {
                     )
                 ) {
                     if let infoText = action.direction.infoText {
-                        Text("Use macOS center", comment: "Toggle to enable macOS-style centering in custom actions")
-                            .padding(.trailing, 4)
-                            .luminareToolTip(attachedTo: .topTrailing) {
-                                Text(infoText)
-                                    .padding(6)
-                            }
+                        HStack(spacing: 6) {
+                            Text("Use macOS center", comment: "Toggle to enable macOS-style centering in custom actions")
+                            LuminareToolTip(systemImage: "info.circle.fill", text: infoText)
+                        }
                     } else {
                         Text("Use macOS center", comment: "Toggle to enable macOS-style centering in custom actions")
                     }

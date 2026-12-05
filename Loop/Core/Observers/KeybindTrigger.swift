@@ -14,7 +14,6 @@ import Scribe
 @Loggable
 final class KeybindTrigger {
     // Parameters
-    private let windowActionCache: WindowActionCache
     private let openCallback: (WindowAction) -> ()
     private let closeCallback: (Bool) -> ()
     private let checkIfLoopOpen: () -> Bool
@@ -53,17 +52,15 @@ final class KeybindTrigger {
         }
     }
 
-    /// Initializes a ``KeybindObserver``.
+    /// Initializes a ``KeybindTrigger``.
     /// - Parameters:
     ///   - openCallback: what to do when the trigger key is pressed, and Loop should be activated.
     ///   - closeCallback: what to do when the trigger key is released, and Loop should be closed.
     init(
-        windowActionCache: WindowActionCache,
         openCallback: @escaping (WindowAction) -> (),
         closeCallback: @escaping (Bool) -> (),
         checkIfLoopOpen: @escaping () -> Bool
     ) {
-        self.windowActionCache = windowActionCache
         self.openCallback = openCallback
         self.closeCallback = closeCallback
         self.checkIfLoopOpen = checkIfLoopOpen
@@ -146,6 +143,12 @@ final class KeybindTrigger {
         eventMonitor?.stop()
         eventMonitor = nil
 
+        // The key release that would close Loop no longer reaches the monitor, and a delayed open shouldn't fire after it
+        triggerDelayTimer.cancel()
+        if checkIfLoopOpen() {
+            closeCallback(true)
+        }
+
         // Reset states
         pressedKeys = []
         effectiveEventFlags = []
@@ -165,7 +168,8 @@ final class KeybindTrigger {
         isARepeat: Bool,
         flags: CGEventFlags,
         isLoopOpen: Bool
-    ) -> KeybindResolver.ResolvedHandling {
+    ) -> KeybindResolver.Handling {
+        let snapshot = WindowActionCache.shared.snapshot
         let decision = KeybindResolver.resolve(
             .init(
                 eventType: type,
@@ -173,19 +177,20 @@ final class KeybindTrigger {
                 pressedKeys: pressedKeys,
                 modifierKeys: flags.keyCodes,
                 trigger: .init(
-                    keys: Defaults[.triggerKey],
+                    keys: snapshot.triggerKey,
                     isSideDependent: sideDependentTriggerKey
                 ),
                 isLoopOpen: isLoopOpen,
-                actionsByKeybind: windowActionCache.actionsByKeybind,
-                bypassedActionsByKeybind: windowActionCache.bypassedActionsByKeybind
+                actionsByKeybind: snapshot.actionsByKeybind,
+                bypassedActionsByKeybind: snapshot.bypassedActionsByKeybind
             )
         )
+        var opensLoop = false
         switch decision.effect {
         case .none:
             break
         case let .open(action, overrideExistingTriggerDelayAction):
-            openLoop(
+            opensLoop = openLoop(
                 startingAction: action,
                 overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayAction
             )
@@ -196,24 +201,34 @@ final class KeybindTrigger {
             closeLoop(forceClose: force)
         }
 
-        return decision.handling.resolve(isLoopOpenAfterEffect: checkIfLoopOpen())
+        guard decision.handling == .consumeIfLoopOpens else {
+            return decision.handling
+        }
+
+        // Loop opens asynchronously, so it isn't open yet when it opens on this key
+        return opensLoop || checkIfLoopOpen() ? .consume : .opening
     }
 
+    /// Whether Loop is open now, rather than after a trigger delay or double-click
+    @discardableResult
     private func openLoop(
         startingAction: WindowAction,
         overrideExistingTriggerDelayTimerAction: Bool
-    ) {
+    ) -> Bool {
         if checkIfLoopOpen() {
             openCallback(startingAction) // Only update Loop to the latest WindowAction
+            return true
         } else if doubleClickToTrigger {
-            doubleClickTimer.handleKeyDown(startingAction: startingAction)
+            return doubleClickTimer.handleKeyDown(startingAction: startingAction)
         } else if useTriggerDelay {
             startTriggerDelayTimer(
                 startingAction: startingAction,
                 overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayTimerAction
             )
+            return false
         } else {
             openCallback(startingAction)
+            return true
         }
     }
 

@@ -15,7 +15,6 @@ final class MouseInteractionObserver {
     private static let noActionDistance: CGFloat = 10
 
     // Parameters
-    private let windowActionCache: WindowActionCache
     private let changeAction: (WindowAction) -> ()
     private let advanceSelectedAction: (WindowAction?) -> ()
     private let canSelectNextCycleitem: () -> Bool
@@ -34,20 +33,18 @@ final class MouseInteractionObserver {
     private var initialMousePosition: CGPoint = .zero
     private var latestMousePosition: CGPoint = .zero
 
-    private var radialMenuActions: [RadialMenuAction] {
-        RadialMenuAction.userConfiguredActions
+    private var radialMenuActions: [RadialMenuBinding] {
+        WindowActionCache.shared.linkResolver.radialMenuActions
     }
 
-    private static let failedToResolveKeybindAction: WindowAction = .init(.noAction) // This helps to keep a stable ID
+    private static let unresolvedLinkAction: WindowAction = .init(.noAction) // This helps to keep a stable ID
 
     init(
-        windowActionCache: WindowActionCache,
         changeAction: @escaping (WindowAction) -> (),
         advanceSelectedAction: @escaping (WindowAction?) -> (),
         canSelectNextCycleitem: @escaping () -> Bool,
         checkIfLoopOpen: @escaping () -> Bool
     ) {
-        self.windowActionCache = windowActionCache
         self.changeAction = changeAction
         self.advanceSelectedAction = advanceSelectedAction
         self.canSelectNextCycleitem = canSelectNextCycleitem
@@ -135,7 +132,7 @@ final class MouseInteractionObserver {
             previousAngleToMouse = angleToMouse
             previousDistanceToMouse = distanceToMouse
 
-            var newAction: RadialMenuAction? = nil
+            var newAction: RadialMenuBinding? = nil
 
             // If mouse over 50 points away, select half or quarter positions
             if distanceToMouse > Self.directionalActionDistance - Defaults[.radialMenuThickness] {
@@ -153,12 +150,9 @@ final class MouseInteractionObserver {
                 newAction = radialMenuActions.last
             }
 
-            let resolvedAction: WindowAction? = switch newAction?.type {
-            case let .custom(windowAction):
-                windowAction
-            case let .keybindReference(id):
-                windowActionCache.actionsByIdentifier[id] ?? Self.failedToResolveKeybindAction
-            case nil:
+            let resolvedAction: WindowAction? = if let newAction {
+                newAction.resolvedAction(with: WindowActionCache.shared.linkResolver) ?? Self.unresolvedLinkAction
+            } else {
                 .init(.noSelection)
             }
 
