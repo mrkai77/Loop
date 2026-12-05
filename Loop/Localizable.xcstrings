@@ -1506,6 +1506,89 @@
         }
       }
     },
+    "A cycle step links to the action you’re changing." : {
+      "comment" : "Title of the alert shown before changing an action in a way that unlinks one or more cycle steps",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ترتبط خطوة في الدورة بالإجراء الذي تغيّره."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ein Schritt im Zyklus ist mit der Aktion verknüpft, die du änderst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un paso de la secuencia está vinculado a la acción que vas a cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étape de la séquence est liée à l’action que vous modifiez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un passaggio del ciclo è collegato all’azione che stai modificando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更しようとしているアクションに、サイクル内のステップがリンクしています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "변경하려는 액션에 순환 단계가 연결되어 있습니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Een stap in de cyclus is gekoppeld aan de actie die je wijzigt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krok cyklu jest połączony z akcją, którą zmieniasz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uma etapa do ciclo está vinculada à ação que você está alterando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "С изменяемым действием связан шаг цикла."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "循环中的一个步骤关联了你要更改的操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "循環中的一個步驟關聯了你要變更的操作。"
+          }
+        }
+      }
+    },
     "Accent opacity" : {
       "comment" : "Label for the slider that controls the opacity of the accent color in the background of the preview.",
       "localizations" : {
@@ -39438,6 +39521,89 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "取消關聯後，這些操作仍將執行目前的動作。"
+          }
+        }
+      }
+    },
+    "Unlinking keeps the current action in each affected step." : {
+      "comment" : "Message of the alert shown before a change that unlinks cycle steps",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "بعد إلغاء الارتباط، ستواصل كل خطوة متأثرة تنفيذ إجرائها الحالي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nach dem Aufheben der Verknüpfung führt jeder betroffene Schritt seine bisherige Aktion weiter aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada paso afectado seguirá ejecutando su acción actual al desvincularlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après dissociation, chaque étape concernée conserve son action actuelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ogni passaggio interessato continuerà a eseguire l’azione attuale anche dopo lo scollegamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを解除しても、該当する各ステップは現在のアクションを引き続き実行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결을 해제해도 해당 단계는 각각 현재 액션을 계속 실행합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na het ontkoppelen blijft elke betrokken stap zijn huidige actie uitvoeren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Po odłączeniu każdy taki krok nadal wykonuje swoją dotychczasową akcję."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ao desvincular, cada etapa afetada continuará executando sua ação atual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "После отвязки каждый затронутый шаг продолжит выполнять своё текущее действие."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消关联后，每个受影响的步骤仍会执行原来的操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消關聯後，每個受影響的步驟仍會執行原本的操作。"
           }
         }
       }

@@ -121,6 +121,23 @@ struct BindingLinkTests {
         #expect(toCycle?.action?.cycle?.last?.target.action?.direction == .maximize)
     }
 
+    @Test func changingACycleStepSourceRequiresConfirmation() throws {
+        let linked = GestureBinding(kind: .swipeUp, action: .singleAction(.link(link(to: maximize))))
+        let normalLinkResolver = resolver(keybinds: [maximize], gestures: [linked])
+        #expect(!normalLinkResolver.wouldUnlinkCycleSteps(picking: .cycle, for: maximize.target, owner: maximize.identity))
+
+        var action = WindowAction(cycle: [])
+        action.cycle = [CycleStep(target: .link(link(to: maximize)))]
+        let cycle = Keybind(target: .action(action))
+        let cycleLinkResolver = resolver(keybinds: [maximize, cycle], gestures: [linked])
+        #expect(cycleLinkResolver.wouldUnlinkCycleSteps(picking: .cycle, for: maximize.target, owner: maximize.identity))
+        #expect(cycleLinkResolver.wouldUnlinkCycleSteps(picking: .moveLeft, for: maximize.target, owner: maximize.identity))
+        #expect(!cycleLinkResolver.wouldUnlinkCycleSteps(picking: .center, for: maximize.target, owner: maximize.identity))
+
+        let target = try #require(linked.bindingTarget)
+        #expect(cycleLinkResolver.wouldUnlinkCycleSteps(picking: .cycle, for: target, owner: linked.identity))
+    }
+
     @Test func dormantCycleStepsCannotBeRetargetedToTheirOwner() {
         var action = WindowAction(cycle: [WindowAction(.center)])
         action.cycle?.append(CycleStep(target: .link(link(to: maximize))))

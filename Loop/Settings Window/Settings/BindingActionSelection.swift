@@ -21,6 +21,7 @@ struct BindingActionSelection: View {
     var opensRadialMenu = false
 
     @State private var isActionPickerPresented = false
+    @State private var directionToConfirm: WindowDirection?
     @State private var isConfiguringCustom = false
     @State private var isConfiguringCycle = false
 
@@ -46,11 +47,27 @@ struct BindingActionSelection: View {
         Binding(
             get: { target.pickerItem(with: linkResolver) },
             set: { item in
-                guard let direction = target.pick(item, owner: owner) else { return }
-                isConfiguringCustom = direction.isCustomizable
-                isConfiguringCycle = direction == .cycle
+                if case let .direction(direction) = item,
+                   BindingLinkResolver.current.wouldUnlinkCycleSteps(picking: direction, for: target, owner: owner) {
+                    directionToConfirm = direction
+                } else {
+                    pick(item)
+                }
             }
         )
+    }
+
+    private var isConfirmingUnlink: Binding<Bool> {
+        Binding(
+            get: { directionToConfirm != nil },
+            set: { if !$0 { directionToConfirm = nil } }
+        )
+    }
+
+    private func pick(_ item: ActionPickerView.Item) {
+        guard let direction = target.pick(item, owner: owner) else { return }
+        isConfiguringCustom = direction.isCustomizable
+        isConfiguringCycle = direction == .cycle
     }
 
     var body: some View {
@@ -64,6 +81,18 @@ struct BindingActionSelection: View {
             ) {
                 ActionPickerView(selection: pickerSelection, owner: owner)
                     .frame(width: 300, height: 300)
+            }
+            .alert(
+                String(localized: "A cycle step links to the action you’re changing.", comment: "Title of the alert shown before changing an action in a way that unlinks one or more cycle steps"),
+                isPresented: isConfirmingUnlink,
+                presenting: directionToConfirm
+            ) { direction in
+                Button("Unlink") { pick(.direction(direction)) }
+                    .keyboardShortcut(.defaultAction)
+
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("Unlinking keeps the current action in each affected step.", comment: "Message of the alert shown before a change that unlinks cycle steps")
             }
             .onChange(of: isActionPickerPresented) { _ in
                 if !isActionPickerPresented {

@@ -361,6 +361,21 @@ struct BindingLinkResolver {
         }
     }
 
+    func wouldUnlinkCycleSteps(picking direction: WindowDirection, for target: BindingTarget, owner: BindingIdentity?) -> Bool {
+        guard !Self.canUseAsCycleStep(WindowAction(direction)) else { return false }
+
+        let source = if let link = target.link, editableAction(for: link) != nil {
+            identity(of: link)
+        } else {
+            owner
+        }
+        guard let source else { return false }
+
+        return savedBindings.contains { binding in
+            binding.bindingTarget?.action?.cycle?.contains { $0.target.isLink(toAny: [source], with: self) } == true
+        }
+    }
+
     /// The ids links to `kind` refer to, including ones that lead nowhere
     func linkedIDs(of kind: LoopBindingKind) -> Set<String> {
         let targets = savedBindings.compactMap(\.bindingTarget)
