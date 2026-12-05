@@ -350,12 +350,13 @@ private extension Migrator {
 
             switch result {
             case .merge:
+                let resolver = BindingLinkResolver.current
                 let newKeybinds = savedData.importedKeybinds(keepingConfigIDsNotIn: Defaults[.keybinds])
                     .filter { newKeybind in
                         !Defaults[.keybinds].contains {
                             $0.keys == newKeybind.keys
                                 && $0.bypassTriggerKey == newKeybind.bypassTriggerKey
-                                && $0.target.action?.name == newKeybind.target.action?.name
+                                && $0.resolvedAction(with: resolver)?.name == newKeybind.target.action?.name
                         }
                     }
 

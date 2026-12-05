@@ -69,7 +69,7 @@ struct KeybindResolverTests {
         )
 
         #expect(decision.effect == .none)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func nonRepeatableActionAutorepeatIsSuppressed() {
@@ -82,7 +82,7 @@ struct KeybindResolverTests {
         )
 
         #expect(decision.effect == .none)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func repeatableActionActivatesOnAutorepeat() throws {
@@ -95,7 +95,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func bypassActionActivatesWithoutTheTriggerKey() throws {
@@ -109,7 +109,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func bypassActionHoldingTheTriggerKeyActivates() throws {
@@ -122,7 +122,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func sideIndependentTriggerAcceptsTheOppositeModifierSide() throws {
@@ -136,7 +136,7 @@ struct KeybindResolverTests {
         )
 
         try expectOpen(decision.effect, action: action, overridesDelayAction: true)
-        #expect(decision.handling == .consume)
+        #expect(decision.handling == .consumeIfLoopOpens)
     }
 
     @Test func sideDependentTriggerRejectsTheOppositeModifierSide() {

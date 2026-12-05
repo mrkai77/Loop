@@ -42,9 +42,7 @@ struct CycleActionCoordinator {
         restartAtBeginningWhenInterrupted: Bool,
         mode: SelectionMode
     ) -> Proposal? {
-        let currentActionBelongsToCycle = cycleAction.cycleActions?.contains {
-            $0.id == currentAction.id
-        } == true
+        let currentActionBelongsToCycle = Self.belongs(currentAction, from: currentParentAction, to: cycleAction)
         let isInsideCycle = currentActionBelongsToCycle || Self.isRepeatingLongerKeybind(
             currentAction: currentAction,
             currentParentAction: currentParentAction,
@@ -140,9 +138,14 @@ struct CycleActionCoordinator {
         return isEnabled && (
             !isRepeatingLongerKeybind && (
                 currentAction.direction == .noSelection ||
-                    cycleAction.cycleActions?.contains { $0.id == currentAction.id } != true
+                    !belongs(currentAction, from: currentParentAction, to: cycleAction)
             )
         )
+    }
+
+    /// Cycles linking to one stash share its id, so an action only belongs to the cycle it was run from
+    private static func belongs(_ action: WindowAction, from parentAction: WindowAction?, to cycleAction: WindowAction) -> Bool {
+        parentAction?.id == cycleAction.id && cycleAction.cycleActions?.contains { $0.id == action.id } == true
     }
 
     /// Holding a shorter keybind while repeating the cycle's longer one briefly selects the shorter action first

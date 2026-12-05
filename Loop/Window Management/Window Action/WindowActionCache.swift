@@ -57,8 +57,7 @@ final class WindowActionCache: @unchecked Sendable {
                 .cycleBackwardsOnShiftPressed,
                 .gestures,
                 .radialMenuActions,
-                .enableRadialMenuCustomization,
-                initial: false
+                .enableRadialMenuCustomization
             )
 
             for await _ in updates {

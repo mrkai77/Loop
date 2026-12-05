@@ -185,11 +185,12 @@ final class KeybindTrigger {
                 bypassedActionsByKeybind: snapshot.bypassedActionsByKeybind
             )
         )
+        var opensLoop = false
         switch decision.effect {
         case .none:
             break
         case let .open(action, overrideExistingTriggerDelayAction):
-            openLoop(
+            opensLoop = openLoop(
                 startingAction: action,
                 overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayAction
             )
@@ -200,24 +201,34 @@ final class KeybindTrigger {
             closeLoop(forceClose: force)
         }
 
-        return decision.handling
+        guard decision.handling == .consumeIfLoopOpens else {
+            return decision.handling
+        }
+
+        // Loop opens asynchronously, so it isn't open yet when it opens on this key
+        return opensLoop || checkIfLoopOpen() ? .consume : .opening
     }
 
+    /// Whether Loop is open now, rather than after a trigger delay or double-click
+    @discardableResult
     private func openLoop(
         startingAction: WindowAction,
         overrideExistingTriggerDelayTimerAction: Bool
-    ) {
+    ) -> Bool {
         if checkIfLoopOpen() {
             openCallback(startingAction) // Only update Loop to the latest WindowAction
+            return true
         } else if doubleClickToTrigger {
-            doubleClickTimer.handleKeyDown(startingAction: startingAction)
+            return doubleClickTimer.handleKeyDown(startingAction: startingAction)
         } else if useTriggerDelay {
             startTriggerDelayTimer(
                 startingAction: startingAction,
                 overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayTimerAction
             )
+            return false
         } else {
             openCallback(startingAction)
+            return true
         }
     }
 

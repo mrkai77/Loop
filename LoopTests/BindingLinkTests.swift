@@ -105,6 +105,10 @@ struct BindingLinkTests {
         let resolver = resolver(keybinds: [stash], radialMenuActions: [linked])
 
         #expect(linked.resolvedAction(with: resolver)?.id == stash.id)
+
+        var cycle = WindowAction(cycle: [WindowAction(.center)])
+        cycle.cycle?.append(CycleStep(target: .link(link(to: stash))))
+        #expect(resolver.resolvingCycle(of: cycle).cycleActions?.last?.id == stash.id)
     }
 
     @Test func linksToACycleKeepItsStashStepsIDs() {
@@ -157,6 +161,23 @@ struct BindingLinkTests {
 
         let trimmedCycle = BindingTarget.action(cycle).removingLinks(to: removed, .remove, with: resolver)
         #expect(trimmedCycle?.action?.cycleActions?.map(\.direction) == [.center])
+
+        let cycleKeybind = Keybind(keys: [.kVK_ANSI_C], target: .action(cycle))
+        let toCycle = BindingTarget.link(link(to: cycleKeybind))
+        let both = self.resolver(keybinds: [maximize, cycleKeybind])
+        let unlinkedBoth = toCycle.removingLinks(to: [maximize.identity, cycleKeybind.identity], .unlink, with: both)
+        #expect(unlinkedBoth?.action?.cycle?.map(\.target.link) == [nil, nil])
+        #expect(unlinkedBoth?.action?.cycle?.last?.target.action?.direction == .maximize)
+    }
+
+    @Test func cycleStepsKeepWhatTheyRanWhenTheirLinkCantBeLinkedFromACycle() {
+        var cycle = WindowAction(cycle: [WindowAction(.center)])
+        cycle.cycle?.append(CycleStep(target: .link(link(to: maximize))))
+        let detached = BindingTarget.action(cycle).detachingCycleSteps(linkingTo: maximize.identity, with: resolver(keybinds: [maximize]))
+
+        #expect(detached?.action?.cycle?.map(\.target.link) == [nil, nil])
+        #expect(detached?.action?.cycle?.last?.target.action?.direction == .maximize)
+        #expect(BindingTarget.action(WindowAction(.center)).detachingCycleSteps(linkingTo: maximize.identity, with: resolver(keybinds: [maximize])) == nil)
     }
 
     @Test func idsLinksReferToIncludeLinksThatLeadNowhereAndCycleSteps() {

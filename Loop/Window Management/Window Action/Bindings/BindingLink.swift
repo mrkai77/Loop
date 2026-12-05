@@ -108,7 +108,7 @@ enum BindingTarget: Hashable {
 
             var unlinked = self
             unlinked.unlink(with: resolver)
-            return unlinked
+            return unlinked.removingLinks(to: identities, links, with: resolver)
         }
 
         guard var action, let cycle = action.cycle else {
@@ -122,6 +122,24 @@ enum BindingTarget: Hashable {
 
             guard links == .unlink else {
                 return nil
+            }
+
+            var target = step.target
+            target.unlink(with: resolver)
+            return CycleStep(id: step.id, target: target)
+        }
+        return .action(action)
+    }
+
+    func detachingCycleSteps(linkingTo identity: BindingIdentity, with resolver: BindingLinkResolver) -> BindingTarget? {
+        guard var action, let cycle = action.cycle,
+              cycle.contains(where: { $0.target.isLink(toAny: [identity], with: resolver) }) else {
+            return nil
+        }
+
+        action.cycle = cycle.map { step in
+            guard step.target.isLink(toAny: [identity], with: resolver) else {
+                return step
             }
 
             var target = step.target
@@ -283,7 +301,8 @@ struct BindingLinkResolver {
                 return nil
             }
 
-            return CycleStep(id: step.id, target: .action(linked))
+            // A stash keeps its id, as that's how the window it stashed is found
+            return CycleStep(id: linked.direction == .stash ? linked.id : step.id, target: .action(linked))
         }
         return resolved
     }

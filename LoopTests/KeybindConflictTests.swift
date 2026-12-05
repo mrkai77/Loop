@@ -44,6 +44,7 @@ struct KeybindConflictTests {
 
         #expect(Keybind.conflictingIDs(in: [normal, bypassed], triggerKey: [.kVK_Control], isTriggerSideDependent: true).isEmpty)
         #expect(Keybind.conflictingIDs(in: [normal, bypassed], triggerKey: [.kVK_Control], isTriggerSideDependent: false) == [normal.id, bypassed.id])
+        #expect(Keybind.conflictingIDs(in: [normal, bypassed], triggerKey: [.kVK_RightControl], isTriggerSideDependent: false) == [normal.id, bypassed.id])
     }
 
     @Test func keybindsWithoutKeysDontConflict() {

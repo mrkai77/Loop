@@ -31,15 +31,18 @@ final class DoubleClickTimer {
     /// Handles a key down event.
     /// Triggers the callback if this qualifies as a double-press, otherwise records the press time.
     /// - Parameter action: The `WindowAction` associated with this key down.
-    func handleKeyDown(startingAction: WindowAction) {
+    @discardableResult
+    func handleKeyDown(startingAction: WindowAction) -> Bool {
         let now = Date()
+        let isDoublePress = lastTriggerKeyReleaseTime.map { now.timeIntervalSince($0) < doubleClickInterval } ?? false
 
-        if let last = lastTriggerKeyReleaseTime, now.timeIntervalSince(last) < doubleClickInterval {
+        if isDoublePress {
             openCallback(startingAction)
         }
 
         lastTriggerKeyPressTime = now
         lastTriggerKeyReleaseTime = nil
+        return isDoublePress
     }
 
     /// Handles a key up event.

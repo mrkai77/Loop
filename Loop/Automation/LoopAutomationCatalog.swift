@@ -180,7 +180,8 @@ struct LoopAutomationCatalog {
     }
 
     private func linkedTarget(_ link: BindingLink?) -> LoopTarget? {
-        guard let link, let identity = resolver.identity(of: link) else {
+        guard let link, let identity = resolver.identity(of: link),
+              identity.kind != .radialMenu || resolver.radialMenuActions == resolver.savedRadialMenuActions else {
             return nil
         }
 

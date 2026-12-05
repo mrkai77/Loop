@@ -36,9 +36,17 @@ enum BindingStore {
     /// Points the links to `identity` at what it now links to, as links don't chain
     static func relink(linksTo identity: BindingIdentity, to link: BindingLink) {
         let resolver = BindingLinkResolver.current
-        relink(.keybinds, linksTo: identity, to: link, with: resolver)
-        relink(.gestures, linksTo: identity, to: link, with: resolver)
-        relink(.radialMenuActions, linksTo: identity, to: link, with: resolver)
+        rewriteTargets { $0.relinking(identity, to: link, from: $1, with: resolver) }
+    }
+
+    /// Cycle steps can't link to a cycle or a repeating action, so steps linking to `identity` keep what it ran
+    static func detachCycleSteps(linkingTo identity: BindingIdentity, before action: WindowAction) {
+        guard action.direction == .cycle || action.allowsRapidRepeat else {
+            return
+        }
+
+        let resolver = BindingLinkResolver.current
+        rewriteTargets { target, _ in target.detachingCycleSteps(linkingTo: identity, with: resolver) }
     }
 
     /// Removes the bindings, with links to them handled as `links` says, so none are left leading nowhere
@@ -100,16 +108,20 @@ enum BindingStore {
         }
     }
 
-    private static func relink(
+    private static func rewriteTargets(_ transform: (BindingTarget, LoopBindingKind) -> BindingTarget?) {
+        rewriteTargets(.keybinds, transform)
+        rewriteTargets(.gestures, transform)
+        rewriteTargets(.radialMenuActions, transform)
+    }
+
+    private static func rewriteTargets(
         _ key: Defaults.Key<[some ActionBinding & Defaults.Serializable]>,
-        linksTo identity: BindingIdentity,
-        to link: BindingLink,
-        with resolver: BindingLinkResolver
+        _ transform: (BindingTarget, LoopBindingKind) -> BindingTarget?
     ) {
         var bindings = Defaults[key]
         for index in bindings.indices {
             let kind = type(of: bindings[index]).bindingKind
-            if let target = bindings[index].bindingTarget?.relinking(identity, to: link, from: kind, with: resolver) {
+            if let target = bindings[index].bindingTarget.flatMap({ transform($0, kind) }) {
                 _ = bindings[index].setTarget(target)
             }
         }
@@ -196,14 +208,19 @@ extension BindingTarget {
             self = .link(link)
             return nil
         case let .direction(direction):
-            if let link, var linked = BindingLinkResolver.current.editableAction(for: link) {
+            let resolver = BindingLinkResolver.current
+            if let link, let linkedIdentity = resolver.identity(of: link), var linked = resolver.editableAction(for: link) {
                 linked.pick(direction)
+                BindingStore.detachCycleSteps(linkingTo: linkedIdentity, before: linked)
                 BindingStore.save(linked, through: link)
                 return direction
             }
 
             var action = action ?? WindowAction(.noAction)
             action.pick(direction)
+            if let owner {
+                BindingStore.detachCycleSteps(linkingTo: owner, before: action)
+            }
             self = .action(action)
             return direction
         }

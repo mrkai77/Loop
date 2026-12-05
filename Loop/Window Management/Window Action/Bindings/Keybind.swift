@@ -94,6 +94,7 @@ extension Keybind {
         triggerKey: Set<CGKeyCode>,
         isTriggerSideDependent: Bool = Defaults[.sideDependentTriggerKey]
     ) -> Set<UUID> {
+        let triggerKey = isTriggerSideDependent ? triggerKey : triggerKey.baseModifiers
         // A side-dependent trigger on a key with two sides leaves keybinds that skip it to the other side
         let bypassedKeybindsRunApart = isTriggerSideDependent && triggerKey.contains { [.kVK_Shift, .kVK_Control, .kVK_Option, .kVK_Command].contains($0.baseModifier) }
         let idsByKeys = Dictionary(grouping: keybinds.filter(\.isAssigned)) { keybind -> [Set<CGKeyCode>] in

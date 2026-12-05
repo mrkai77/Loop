@@ -51,6 +51,8 @@ enum KeybindResolver {
         case forward
         case consume
         case opening
+        /// Consumed once Loop is open. Until a trigger delay or double-click opens it, the key is typed as usual
+        case consumeIfLoopOpens
     }
 
     struct Decision {
@@ -144,7 +146,7 @@ enum KeybindResolver {
             effect: shouldActivate
                 ? .open(action: action, overrideExistingTriggerDelayAction: true)
                 : .none,
-            handling: .consume
+            handling: .consumeIfLoopOpens
         )
     }
 }

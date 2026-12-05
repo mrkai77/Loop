@@ -214,13 +214,10 @@ struct Keycorder: View {
             return false
         }
 
-        let effectiveSelection = bypassTriggerKey
-            ? selectionKeybind
-            : triggerKey.union(selectionKeybind)
-
+        let selection = Keybind(keys: selectionKeybind, bypassTriggerKey: bypassTriggerKey)
         let resolver = BindingLinkResolver.current
         for keybind in Defaults[.keybinds] {
-            guard effectiveSelection == keybind.effectiveKeys(triggerKey: triggerKey) else { continue }
+            guard !Keybind.conflictingIDs(in: [keybind, selection], triggerKey: triggerKey).isEmpty else { continue }
 
             let action = keybind.resolvedAction(with: resolver) ?? WindowAction(.noAction)
             if let name = action.name, !name.isEmpty {
