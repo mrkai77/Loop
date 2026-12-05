@@ -324,7 +324,7 @@ extension WindowFrameResolver {
                 }
             }
         } else { // positionMode would be generic
-            switch action.anchor {
+            switch action.direction == .stash ? action.stashAnchor : action.anchor {
             case .top:
                 result.origin.x = bounds.midX - result.width / 2
             case .topRight:

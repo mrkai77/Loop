@@ -101,14 +101,20 @@ enum BindingTarget: Hashable {
 
     /// Its links to `identities`, including in its cycle, handled as they're removed. `nil` when it's removed too
     func removingLinks(to identities: Set<BindingIdentity>, _ links: LinksToRemovedBindings, with resolver: BindingLinkResolver) -> BindingTarget? {
-        if isLink(toAny: identities, with: resolver) {
+        removingLinks(links, with: resolver) { link, _ in
+            resolver.identity(of: link).map(identities.contains) ?? false
+        }
+    }
+
+    func removingLinks(_ links: LinksToRemovedBindings, with resolver: BindingLinkResolver, matching removes: (BindingLink, _ isCycleStep: Bool) -> Bool) -> BindingTarget? {
+        if let link, removes(link, false) {
             guard links == .unlink else {
                 return nil
             }
 
             var unlinked = self
             unlinked.unlink(with: resolver)
-            return unlinked.removingLinks(to: identities, links, with: resolver)
+            return unlinked.removingLinks(links, with: resolver, matching: removes)
         }
 
         guard var action, let cycle = action.cycle else {
@@ -116,7 +122,7 @@ enum BindingTarget: Hashable {
         }
 
         action.cycle = cycle.compactMap { step in
-            guard step.target.isLink(toAny: identities, with: resolver) else {
+            guard let link = step.target.link, removes(link, true) else {
                 return step
             }
 
@@ -155,7 +161,7 @@ enum BindingTarget: Hashable {
 
     /// Its links to `identity`, including in its cycle, pointing at `link` instead. `nil` when it has none.
     /// Links that can't point at `link`, like a binding of `link`'s own kind or a cycle step linking to a cycle, keep what `identity` ran instead
-    func relinking(_ identity: BindingIdentity, to link: BindingLink, from kind: LoopBindingKind, with resolver: BindingLinkResolver) -> BindingTarget? {
+    func relinking(_ identity: BindingIdentity, to link: BindingLink, from owner: BindingIdentity, with resolver: BindingLinkResolver) -> BindingTarget? {
         func linksToIdentity(_ target: BindingTarget) -> Bool {
             target.link.flatMap(resolver.identity(of:)) == identity
         }
@@ -170,13 +176,15 @@ enum BindingTarget: Hashable {
                 return nil
             }
 
-            return link.kind == kind ? .action(actionIdentityRan()) : .link(link)
+            return link.kind == owner.kind ? .action(actionIdentityRan()) : .link(link)
         case var .action(action):
             guard let cycle = action.cycle, cycle.contains(where: { linksToIdentity($0.target) }) else {
                 return nil
             }
 
-            let canLinkFromCycle = resolver.identity(of: link).map(resolver.canBeLinked(fromCycle:)) ?? false
+            let canLinkFromCycle = resolver.identity(of: link).map {
+                $0 != owner && resolver.canBeLinked(fromCycle: $0)
+            } ?? false
             action.cycle = cycle.map { step in
                 guard linksToIdentity(step.target) else {
                     return step
@@ -232,12 +240,18 @@ extension ActionBinding {
         return identity.id == action.id || resolver.target(of: identity)?.action?.id == action.id
     }
 
+    func isSource(of action: WindowAction) -> Bool {
+        id == action.id || bindingTarget?.action?.id == action.id
+    }
+
     func isLinked(by link: BindingLink) -> Bool {
         guard link.kind == Self.bindingKind else {
             return false
         }
 
-        return link.id == configID || UUID(uuidString: link.id) == id
+        if link.id == configID { return true }
+        guard let uuid = UUID(uuidString: link.id) else { return false }
+        return uuid == id || configID.flatMap(UUID.init(uuidString:)) == uuid
     }
 }
 
@@ -270,7 +284,11 @@ struct BindingLinkResolver {
     }
 
     func identity(of link: BindingLink) -> BindingIdentity? {
-        bindings(of: link.kind).first { $0.isLinked(by: link) }?.identity
+        let bindings = bindings(of: link.kind)
+        if let binding = bindings.first(where: { $0.configID == link.id }) { return binding.identity }
+        if let uuid = UUID(uuidString: link.id),
+           let binding = bindings.first(where: { $0.id == uuid }) { return binding.identity }
+        return bindings.first { $0.isLinked(by: link) }?.identity
     }
 
     /// The action `link` runs, with its cycle's links resolved.
@@ -297,12 +315,11 @@ struct BindingLinkResolver {
                 return step
             }
 
-            guard let linked = editableAction(for: link), linked.direction != .cycle else {
+            guard let linked = editableAction(for: link), Self.canUseAsCycleStep(linked) else {
                 return nil
             }
 
-            // A stash keeps its id, as that's how the window it stashed is found
-            return CycleStep(id: linked.direction == .stash ? linked.id : step.id, target: .action(linked))
+            return CycleStep(id: step.id, target: .action(linked.linked(as: step.id)))
         }
         return resolved
     }
@@ -313,7 +330,11 @@ struct BindingLinkResolver {
             return false
         }
 
-        return action.direction != .cycle && !action.allowsRapidRepeat
+        return Self.canUseAsCycleStep(action)
+    }
+
+    static func canUseAsCycleStep(_ action: WindowAction) -> Bool {
+        action.direction != .cycle && !action.allowsRapidRepeat
     }
 
     /// Only bindings holding an action can be linked to, so links never chain or loop

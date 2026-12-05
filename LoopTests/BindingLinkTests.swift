@@ -11,6 +11,34 @@ import Foundation
 import Testing
 
 struct BindingLinkTests {
+    @Test func frameEditsKeepChangesFromAnotherEditor() {
+        var original = WindowAction(.custom)
+        original.fillDefaults()
+        var resized = original
+        resized.width = 50
+        var renamed = original
+        renamed.name = "Portrait"
+
+        let saved = resized.applyingFrameEdits(from: original, to: renamed)
+        #expect(saved.width == 50)
+        #expect(saved.name == "Portrait")
+    }
+
+    @Test func switchingToStashUsesAnEdgeWithoutChangingTheCustomAnchor() {
+        var action = WindowAction(.custom)
+        action.fillDefaults()
+        #expect(action.anchor == .center)
+        action.pick(.stash)
+        #expect(action.stashAnchor == .topLeft)
+        #expect(action.stashEdge == .left)
+
+        action.pick(.custom)
+        #expect(action.anchor == .center)
+        action.anchor = .bottom
+        action.pick(.stash)
+        #expect(action.stashEdge == .bottom)
+    }
+
     private let maximize = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.maximize)))
     private let swipe = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.topHalf))))
     private let radialGesture = GestureBinding(kind: .radialMenu, action: .radialMenuActions)
@@ -54,11 +82,11 @@ struct BindingLinkTests {
         cycle.cycle?.append(CycleStep(target: .link(link(to: maximize))))
         let resolver = resolver(keybinds: [maximize], gestures: [swipe], radialMenuActions: [toKeybind])
 
-        let relinked = toKeybind.target.relinking(maximize.identity, to: link(to: swipe), from: .radialMenu, with: resolver)
+        let relinked = toKeybind.target.relinking(maximize.identity, to: link(to: swipe), from: toKeybind.identity, with: resolver)
         #expect(relinked?.link == link(to: swipe))
-        let relinkedCycle = BindingTarget.action(cycle).relinking(maximize.identity, to: link(to: swipe), from: .keybind, with: resolver)
+        let relinkedCycle = BindingTarget.action(cycle).relinking(maximize.identity, to: link(to: swipe), from: BindingIdentity(kind: .keybind, id: cycle.id), with: resolver)
         #expect(relinkedCycle?.action?.cycle?.map(\.target.link) == [nil, link(to: swipe)])
-        #expect(slot.target.relinking(maximize.identity, to: link(to: swipe), from: .radialMenu, with: resolver) == nil)
+        #expect(slot.target.relinking(maximize.identity, to: link(to: swipe), from: slot.identity, with: resolver) == nil)
     }
 
     @Test func linksThatCantFollowKeepWhatTheyRan() {
@@ -69,14 +97,26 @@ struct BindingLinkTests {
         let resolver = resolver(keybinds: [maximize], gestures: [halves], radialMenuActions: [toKeybind, slot])
 
         // Bindings don't link to their own kind
-        let toSlot = toKeybind.target.relinking(maximize.identity, to: link(to: slot), from: .radialMenu, with: resolver)
+        let toSlot = toKeybind.target.relinking(maximize.identity, to: link(to: slot), from: toKeybind.identity, with: resolver)
         #expect(toSlot?.action?.direction == .maximize)
         #expect(toSlot?.action?.id != maximize.id)
 
         // Cycles don't nest
-        let toCycle = BindingTarget.action(cycle).relinking(maximize.identity, to: link(to: halves), from: .keybind, with: resolver)
+        let toCycle = BindingTarget.action(cycle).relinking(maximize.identity, to: link(to: halves), from: BindingIdentity(kind: .keybind, id: cycle.id), with: resolver)
         #expect(toCycle?.action?.cycle?.map(\.target.link) == [nil, nil])
         #expect(toCycle?.action?.cycle?.last?.target.action?.direction == .maximize)
+    }
+
+    @Test func dormantCycleStepsCannotBeRetargetedToTheirOwner() {
+        var action = WindowAction(cycle: [WindowAction(.center)])
+        action.cycle?.append(CycleStep(target: .link(link(to: maximize))))
+        action.pick(.center)
+        var owner = swipe
+        _ = owner.setTarget(.action(action))
+        let resolver = resolver(keybinds: [maximize], gestures: [owner])
+
+        let relinked = owner.bindingTarget?.relinking(maximize.identity, to: link(to: owner), from: owner.identity, with: resolver)
+        #expect(relinked?.action?.cycle?.last?.target.action?.direction == .maximize)
     }
 
     @Test func linksFindTheSavedRadialMenuWhileTheBuiltInOneShows() {
@@ -99,27 +139,60 @@ struct BindingLinkTests {
         #expect(stepIDs[0].isDisjoint(with: stepIDs[1]) && stepIDs[1].isDisjoint(with: stepIDs[2]) && stepIDs[0].isDisjoint(with: stepIDs[2]))
     }
 
-    @Test func linksToAStashKeepItsID() {
+    @Test func linksToAStashShareStorageWithDistinctActionIDs() {
         let stash = Keybind(keys: [.kVK_ANSI_S], target: .action(WindowAction(.stash)))
         let linked = RadialMenuBinding(target: .link(link(to: stash)))
         let resolver = resolver(keybinds: [stash], radialMenuActions: [linked])
 
-        #expect(linked.resolvedAction(with: resolver)?.id == stash.id)
+        let linkedAction = linked.resolvedAction(with: resolver)
+        #expect(linkedAction?.id == linked.id)
+        #expect(linkedAction?.stashID == stash.id)
 
         var cycle = WindowAction(cycle: [WindowAction(.center)])
-        cycle.cycle?.append(CycleStep(target: .link(link(to: stash))))
-        #expect(resolver.resolvingCycle(of: cycle).cycleActions?.last?.id == stash.id)
+        let step = CycleStep(target: .link(link(to: stash)))
+        cycle.cycle?.append(step)
+        let resolvedStep = resolver.resolvingCycle(of: cycle).cycleActions?.last
+        #expect(resolvedStep?.id == step.id)
+        #expect(resolvedStep?.stashID == stash.id)
+
+        var coordinator = CycleActionCoordinator(keys: { _ in [] })
+        cycle.cycle?.reverse()
+        let selection = coordinator.proposeAction(
+            for: 1,
+            in: resolver.resolvingCycle(of: cycle),
+            currentAction: WindowAction(.noSelection),
+            currentParentAction: nil,
+            recordedAction: stash.target.action,
+            restartAtBeginningWhenInterrupted: false,
+            mode: .advance(.forward)
+        )
+        #expect(selection?.action.id == step.id)
     }
 
-    @Test func linksToACycleKeepItsStashStepsIDs() {
+    @Test func linksToACycleShareOnlyTheStashStorageID() {
         let cycle = Keybind(keys: [.kVK_ANSI_C], target: .action(WindowAction(cycle: [WindowAction(.stash), WindowAction(.leftHalf)])))
         let linked = RadialMenuBinding(target: .link(link(to: cycle)))
         let resolver = resolver(keybinds: [cycle], radialMenuActions: [linked])
 
-        let own = cycle.resolvedAction(with: resolver)?.cycleActions?.map(\.id) ?? []
-        let linkedIDs = linked.resolvedAction(with: resolver)?.cycleActions?.map(\.id) ?? []
-        #expect(linkedIDs.first == own.first)
-        #expect(linkedIDs.last != own.last)
+        let own = cycle.resolvedAction(with: resolver)?.cycleActions ?? []
+        let linkedActions = linked.resolvedAction(with: resolver)?.cycleActions ?? []
+        #expect(linkedActions.map(\.id).allSatisfy { id in !own.map(\.id).contains(id) })
+        #expect(linkedActions.first?.stashID == own.first?.id)
+    }
+
+    @Test func stashAliasesKeepTheirOwnKeysAndRadialSlots() throws {
+        let stash = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.stash))))
+        let target = BindingTarget.link(link(to: stash))
+        let first = Keybind(keys: [.kVK_ANSI_S], target: target)
+        let second = Keybind(keys: [.kVK_ANSI_K], target: target)
+        let slots = [RadialMenuBinding(target: target), RadialMenuBinding(target: target)]
+        let resolver = resolver(keybinds: [first, second], gestures: [stash], radialMenuActions: slots)
+        let snapshot = WindowActionCache.snapshot(linkResolver: resolver, triggerKey: [.kVK_Function], cycleBackwardsOnShiftPressed: false)
+
+        let secondShortcut = try #require(snapshot.actionsByKeybind[second.keys])
+        #expect(snapshot.keysByActionID[secondShortcut.id] == second.keys)
+        let secondSlot = try #require(slots[1].resolvedAction(with: resolver))
+        #expect(slots.first { $0.runs(secondSlot, with: resolver) }?.id == slots[1].id)
     }
 
     @Test @MainActor func newConfigIDsSkipIDsOtherBindingsUse() {

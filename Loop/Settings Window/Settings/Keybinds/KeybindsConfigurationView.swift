@@ -29,6 +29,12 @@ struct KeybindsConfigurationView: View {
     @Default(.enableTriggerDelayOnMiddleClick) private var enableTriggerDelayOnMiddleClick
     @Default(.hideOnNoSelectionForKeybinds) private var hideOnNoSelectionForKeybinds
     @Default(.keybinds) private var keybinds
+    @BindingLinks private var linkResolver
+
+    private var selectedAction: WindowAction? {
+        guard model.selectedKeybinds.count == 1, let selected = model.selectedKeybinds.first else { return nil }
+        return keybinds.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     /// If the user has "enabled" the trigger delay.
     private var useTriggerDelay: Bool {
@@ -140,8 +146,8 @@ struct KeybindsConfigurationView: View {
                 .padding()
             }
             .luminareRoundingBehavior(bottom: true)
-            .onChange(of: model.selectedKeybinds, initial: true) {
-                if model.selectedKeybinds.count == 1, let action = model.selectedKeybinds.first?.resolvedAction(with: .current) {
+            .onChange(of: selectedAction, initial: true) {
+                if let action = selectedAction {
                     windowModel.isPreviewingUserSelection = true
                     windowModel.setPreviewedAction(to: action)
                 } else {

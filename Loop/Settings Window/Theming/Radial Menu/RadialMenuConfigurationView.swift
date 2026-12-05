@@ -18,7 +18,13 @@ struct RadialMenuConfigurationView: View {
     @Default(.radialMenuThickness) private var radialMenuThickness
     @Default(.enableRadialMenuCustomization) private var enableRadialMenuCustomization
     @Default(.radialMenuActions) private var radialMenuActions
+    @BindingLinks private var linkResolver
     @State private var selectedRadialMenuActions: Set<RadialMenuBinding> = []
+
+    private var selectedAction: WindowAction? {
+        guard selectedRadialMenuActions.count == 1, let selected = selectedRadialMenuActions.first else { return nil }
+        return radialMenuActions.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     var body: some View {
         LuminareForm {
@@ -94,7 +100,7 @@ struct RadialMenuConfigurationView: View {
                         .padding()
                     }
                     .luminareRoundingBehavior(bottom: true)
-                    .onChange(of: selectedRadialMenuActions, perform: userSelectionChanged)
+                    .onChange(of: selectedAction, perform: userSelectionChanged)
                     .onChange(of: windowModel.previewedParentAction ?? windowModel.previewedAction, perform: previewedActionChanged)
                     .onDisappear {
                         windowModel.isPreviewingUserSelection = false
@@ -118,10 +124,10 @@ struct RadialMenuConfigurationView: View {
         )
     }
 
-    private func userSelectionChanged(_ newValue: Set<RadialMenuBinding>) {
-        if newValue.count == 1, let resolved = newValue.first?.resolvedAction(with: .current) {
+    private func userSelectionChanged(_ newValue: WindowAction?) {
+        if let newValue {
             windowModel.isPreviewingUserSelection = true
-            windowModel.setPreviewedAction(to: resolved)
+            windowModel.setPreviewedAction(to: newValue)
         } else {
             windowModel.isPreviewingUserSelection = false
         }
@@ -133,7 +139,8 @@ struct RadialMenuConfigurationView: View {
         }
 
         let resolver = BindingLinkResolver.current
-        if let match = radialMenuActions.first(where: { $0.runs(newAction, with: resolver) }) {
+        if let match = radialMenuActions.first(where: { $0.id == newAction.id })
+            ?? radialMenuActions.first(where: { $0.runs(newAction, with: resolver) }) {
             selectedRadialMenuActions = [match]
         } else {
             selectedRadialMenuActions = []

@@ -35,52 +35,56 @@ final class RadialMenuViewModel: ObservableObject {
         parentAction ?? currentAction
     }
 
-    private var linkResolver: BindingLinkResolver {
-        WindowActionCache.shared.linkResolver
+    private enum BindingPosition {
+        case center
+        case direction(Angle)
     }
 
-    private var radialMenuActions: [RadialMenuBinding] {
-        linkResolver.radialMenuActions
-    }
+    private func position(for action: WindowAction) -> BindingPosition? {
+        let resolver = WindowActionCache.shared.linkResolver
+        let slots = resolver.radialMenuActions
+        let gestures = Defaults[.enableGestures] ? resolver.gestures : []
 
-    private var directionalRadialMenuActions: [RadialMenuBinding] {
-        radialMenuActions.dropLast()
-    }
+        func slotPosition(_ index: Int) -> BindingPosition {
+            let directionalCount = slots.count - 1
+            guard index < directionalCount else { return .center }
+            let actionAngleSpan = 360.0 / CGFloat(directionalCount)
+            return .direction(Angle(degrees: CGFloat(index) * actionAngleSpan - 90))
+        }
 
-    private var centerRadialMenuAction: RadialMenuBinding? {
-        radialMenuActions.last
-    }
+        if let index = slots.firstIndex(where: { $0.isSource(of: action) }) {
+            return slotPosition(index)
+        }
+        // Directional swipe gestures act like slots, pointing the radial menu the way the fingers moved
+        if let origin = gestures.first(where: { $0.isSource(of: action) }),
+           let angle = origin.kind?.radialMenuAngle {
+            return .direction(angle)
+        }
 
-    /// Directional swipe gestures act like slots, pointing the radial menu the way the fingers moved
-    private func directionalGestureAngle(for action: WindowAction) -> Angle? {
-        guard Defaults[.enableGestures] else { return nil }
-
-        return Defaults[.gestures].lazy.compactMap { gesture -> Angle? in
-            guard gesture.runs(action, with: self.linkResolver) else { return nil }
-            return gesture.kind?.radialMenuAngle
-        }.first
+        // Show a slot or gesture that links to the active keybind, filling the menu if the center matches
+        if slots.last?.runs(action, with: resolver) == true {
+            return .center
+        }
+        if let index = slots.firstIndex(where: { $0.runs(action, with: resolver) }) {
+            return slotPosition(index)
+        }
+        return gestures.lazy
+            .filter { $0.runs(action, with: resolver) }
+            .compactMap { $0.kind?.radialMenuAngle }
+            .first.map(BindingPosition.direction)
     }
 
     var shouldFillRadialMenu: Bool {
-        // If the user has the center action selected, then fill the radial menu
-        if centerRadialMenuAction?.runs(effectiveWindowAction, with: linkResolver) == true {
-            return true
+        switch position(for: effectiveWindowAction) {
+        case .center: true
+        case .direction: false
+        case nil: effectiveWindowAction.direction.shouldFillRadialMenu
         }
-
-        guard !directionalRadialMenuActions.contains(where: { $0.runs(effectiveWindowAction, with: linkResolver) }),
-              directionalGestureAngle(for: effectiveWindowAction) == nil
-        else {
-            return false
-        }
-
-        // Otherwise, default to the action's settings
-        return effectiveWindowAction.direction.shouldFillRadialMenu
     }
 
     var shouldHideDirectionSelector: Bool {
         // If the current action is a user-set radial menu or directional gesture action, always show the direction selector
-        if radialMenuActions.contains(where: { $0.runs(effectiveWindowAction, with: linkResolver) }) ||
-            directionalGestureAngle(for: effectiveWindowAction) != nil {
+        if position(for: effectiveWindowAction) != nil {
             return false
         }
 
@@ -143,14 +147,8 @@ final class RadialMenuViewModel: ObservableObject {
     }
 
     private func calculateTargetAngle(context: ResizeContext) -> Angle? {
-        // Check directional radial menu actions first
-        if let index = directionalRadialMenuActions.firstIndex(where: { $0.runs(effectiveWindowAction, with: linkResolver) }) {
-            let actionAngleSpan = 360.0 / CGFloat(directionalRadialMenuActions.count)
-            return Angle(degrees: CGFloat(index) * actionAngleSpan - 90)
-        }
-
-        if let gestureAngle = directionalGestureAngle(for: effectiveWindowAction) {
-            return gestureAngle
+        if case let .direction(direction) = position(for: effectiveWindowAction) {
+            return direction
         }
 
         // Otherwise, default to the current action's radial menu angle
@@ -161,9 +159,8 @@ final class RadialMenuViewModel: ObservableObject {
         guard abs(closestAngle.degrees) < 179 else { return false }
 
         if let previousAction {
-            return directionalRadialMenuActions.contains(where: { $0.runs(previousAction, with: linkResolver) }) ||
-                directionalGestureAngle(for: previousAction) != nil ||
-                previousAction.direction.hasRadialMenuAngle
+            if case .direction = position(for: previousAction) { return true }
+            return previousAction.direction.hasRadialMenuAngle
         }
 
         return false

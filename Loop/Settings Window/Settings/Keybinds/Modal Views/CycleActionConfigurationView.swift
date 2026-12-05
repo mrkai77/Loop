@@ -13,17 +13,14 @@ struct CycleActionConfigurationView: View {
     @Environment(\.luminareAnimation) private var luminareAnimation
     @BindingLinks private var linkResolver
 
-    @Binding private var windowAction: WindowAction
+    @Binding private var action: WindowAction
     @Binding private var isPresented: Bool
-
-    @State private var action: WindowAction // this is so that onChange is called for each property
 
     @State private var selectedSteps = Set<CycleStep>()
 
     init(action: Binding<WindowAction>, isPresented: Binding<Bool>) {
-        self._windowAction = action
+        self._action = action
         self._isPresented = isPresented
-        self._action = State(initialValue: action.wrappedValue)
     }
 
     var body: some View {
@@ -81,7 +78,6 @@ struct CycleActionConfigurationView: View {
                 .luminareListFixedHeight(until: 275)
                 .scrollIndicators(.never)
             }
-            .onChange(of: action) { windowAction = $0 }
 
             Button {
                 isPresented = false

@@ -587,7 +587,7 @@ private extension StashManager {
 
             // Trying to store windowToStash in the same place as stashedWindow.
             // No need for frame comparaison, it will always overlap.
-            if stashedWindow.action.id == windowToStash.action.id, stashedWindow.screen.isSameScreen(windowToStash.screen) {
+            if stashedWindow.action.stashID == windowToStash.action.stashID, stashedWindow.screen.isSameScreen(windowToStash.screen) {
                 log.info("Trying to stash a window in the same place as another one. Replacing…")
                 await unstash(stashedWindow, resetFrame: true, resetFrameAnimated: animate)
             } else {

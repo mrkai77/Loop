@@ -29,6 +29,20 @@ enum BindingStore {
         return update(linked, .target(.action(action)))
     }
 
+    static func saveEdited(_ action: WindowAction, for owner: BindingIdentity) {
+        let resolver = BindingLinkResolver.current
+        guard let target = resolver.target(of: owner),
+              let current = target.editableAction(with: resolver),
+              action.id == current.id, action.direction == current.direction
+        else { return }
+
+        if let link = target.link {
+            save(action, through: link)
+        } else {
+            update(owner, .target(.action(action)))
+        }
+    }
+
     static func link(to identity: BindingIdentity) -> BindingLink {
         BindingLink(identity.kind, id: configID(for: identity))
     }
@@ -41,12 +55,31 @@ enum BindingStore {
 
     /// Cycle steps can't link to a cycle or a repeating action, so steps linking to `identity` keep what it ran
     static func detachCycleSteps(linkingTo identity: BindingIdentity, before action: WindowAction) {
-        guard action.direction == .cycle || action.allowsRapidRepeat else {
+        guard !BindingLinkResolver.canUseAsCycleStep(action) else {
             return
         }
 
         let resolver = BindingLinkResolver.current
         rewriteTargets { target, _ in target.detachingCycleSteps(linkingTo: identity, with: resolver) }
+    }
+
+    /// Keeps what the linked bindings ran before the source stops holding an action
+    static func unlinkBindings(linkingTo identity: BindingIdentity) {
+        let resolver = BindingLinkResolver.current
+        rewriteTargets { target, _ in target.removingLinks(to: [identity], .unlink, with: resolver) }
+    }
+
+    /// Keeps the previous actions of links that can't run a replacement
+    static func unlinkBeforeReplacing<Binding: ActionBinding>(with replacements: [Binding]) {
+        let resolver = BindingLinkResolver.current
+        rewriteTargets { target, owner in
+            guard owner.kind != Binding.bindingKind else { return nil }
+            return target.removingLinks(.unlink, with: resolver) { link, isCycleStep in
+                guard link.kind == Binding.bindingKind, resolver.editableAction(for: link) != nil else { return false }
+                guard let replacement = replacements.first(where: { $0.isLinked(by: link) })?.bindingTarget?.action else { return true }
+                return isCycleStep && !BindingLinkResolver.canUseAsCycleStep(replacement)
+            }
+        }
     }
 
     /// Removes the bindings, with links to them handled as `links` says, so none are left leading nowhere
@@ -73,7 +106,7 @@ enum BindingStore {
             return identity.id.uuidString
         }
 
-        update(identity, .configID(configID))
+        keep(configID, for: identity)
         return configID
     }
 
@@ -88,12 +121,15 @@ enum BindingStore {
         return LoopAutomationIdentity.nextFreeID(derived, taken: resolver.linkedIDs(of: identity.kind).union(ids.values))
     }
 
-    /// Saves `id`, which the CLI found the binding by, unless it already has a config ID or links to a removed binding refer to it
+    /// Saves the ID unless the binding already has one or a dangling link reserves it
     static func keep(_ id: String, for identity: BindingIdentity) {
         let resolver = BindingLinkResolver.current
-        if resolver.configID(of: identity) == nil, !resolver.linkedIDs(of: identity.kind).contains(id) {
-            update(identity, .configID(id))
-        }
+        guard resolver.configID(of: identity) == nil,
+              resolver.target(of: identity) != nil,
+              !resolver.linkedIDs(of: identity.kind).contains(id)
+        else { return }
+
+        update(identity, .configID(id))
     }
 
     // MARK: - Saving
@@ -108,7 +144,7 @@ enum BindingStore {
         }
     }
 
-    private static func rewriteTargets(_ transform: (BindingTarget, LoopBindingKind) -> BindingTarget?) {
+    private static func rewriteTargets(_ transform: (BindingTarget, BindingIdentity) -> BindingTarget?) {
         rewriteTargets(.keybinds, transform)
         rewriteTargets(.gestures, transform)
         rewriteTargets(.radialMenuActions, transform)
@@ -116,12 +152,12 @@ enum BindingStore {
 
     private static func rewriteTargets(
         _ key: Defaults.Key<[some ActionBinding & Defaults.Serializable]>,
-        _ transform: (BindingTarget, LoopBindingKind) -> BindingTarget?
+        _ transform: (BindingTarget, BindingIdentity) -> BindingTarget?
     ) {
         var bindings = Defaults[key]
         for index in bindings.indices {
-            let kind = type(of: bindings[index]).bindingKind
-            if let target = bindings[index].bindingTarget.flatMap({ transform($0, kind) }) {
+            let owner = bindings[index].identity
+            if let target = bindings[index].bindingTarget.flatMap({ transform($0, owner) }) {
                 _ = bindings[index].setTarget(target)
             }
         }

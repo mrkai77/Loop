@@ -14,6 +14,9 @@ import SwiftUI
 /// Common actions, such as right half, or bottom right quarter, are represented by `WindowDirection` enum, while user-made actions, such as custom frames and cycles are speciied by this struct.
 struct WindowAction: Codable, Identifiable, Hashable, Equatable, Defaults.Serializable {
     private(set) var id: UUID
+    /// A linked Stash uses the original stash ID to find its window
+    private var linkedStashID: UUID?
+    var stashID: UUID { linkedStashID ?? id }
     private static var sharedNoSelectionId: UUID = .init()
 
     /// Initializes a `WindowAction` with the specified parameters. Only to be used when decoding from JSON.
@@ -338,6 +341,31 @@ extension WindowAction {
         self.direction = direction
         fillDefaults()
     }
+
+    /// Applies the fields changed in an editor, keeping other edits to the same action
+    func applyingFrameEdits(from previous: WindowAction, to edited: WindowAction) -> WindowAction {
+        guard previous.id == id, edited.id == id,
+              previous.direction == direction, edited.direction == direction
+        else { return self }
+
+        var action = self
+        func apply(_ field: WritableKeyPath<WindowAction, some Equatable>) {
+            if previous[keyPath: field] != edited[keyPath: field] {
+                action[keyPath: field] = edited[keyPath: field]
+            }
+        }
+
+        apply(\.name)
+        apply(\.unit)
+        apply(\.anchor)
+        apply(\.sizeMode)
+        apply(\.width)
+        apply(\.height)
+        apply(\.positionMode)
+        apply(\.xPoint)
+        apply(\.yPoint)
+        return action
+    }
 }
 
 // MARK: - Identity
@@ -350,16 +378,19 @@ extension WindowAction {
         return copy
     }
 
-    /// What a binding linking to this action runs, under its id so its keys and cycle progress stay its own.
-    /// A stash keeps its id, in a cycle too, as that's how the window it stashed is found
+    /// What a binding linking to this action runs, under its own ID for keys, cycle progress, and radial menu selection.
+    /// A stash keeps its original stash ID, in a cycle too, so links find the window it stashed.
     func linked(as id: UUID) -> WindowAction {
-        guard direction != .stash else {
-            return self
-        }
-
         var copy = withID(id)
+        if direction == .stash {
+            copy.linkedStashID = stashID
+        }
         copy.cycle = cycle?.map { step in
-            step.target.action?.direction == .stash ? step : CycleStep(id: step.id.combined(with: id), target: step.target)
+            let stepID = step.id.combined(with: id)
+            if let action = step.target.action {
+                return CycleStep(action.linked(as: stepID))
+            }
+            return CycleStep(id: stepID, target: step.target)
         }
         return copy
     }
@@ -368,6 +399,7 @@ extension WindowAction {
     func detached() -> WindowAction {
         var copy = self
         copy.id = UUID()
+        copy.linkedStashID = nil
         copy.cycle = cycle?.map { $0.detached() }
         return copy
     }

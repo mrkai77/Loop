@@ -16,6 +16,7 @@ struct CustomActionConfigurationView: View {
     @Binding private var isPresented: Bool
 
     @State private var action: WindowAction
+    @State private var savedAction: WindowAction
     @State private var currentTab: Tab = .position
     @State private var isDeferringExternalCommit = false
 
@@ -51,6 +52,7 @@ struct CustomActionConfigurationView: View {
         _windowAction = action
         _isPresented = isPresented
         _action = State(initialValue: action.wrappedValue)
+        _savedAction = State(initialValue: action.wrappedValue)
     }
 
     var body: some View {
@@ -62,9 +64,14 @@ struct CustomActionConfigurationView: View {
             configurationSections()
             actionButtons()
         }
-        .onChange(of: action) { newValue in
+        .onChange(of: action) { _ in
             guard !isDeferringExternalCommit else { return }
-            windowAction = newValue
+            saveFrameEdits()
+        }
+        .onChange(of: windowAction) { current in
+            let updated = current.applyingFrameEdits(from: savedAction, to: action)
+            savedAction = current
+            if updated != action { action = updated }
         }
     }
 
@@ -335,6 +342,14 @@ struct CustomActionConfigurationView: View {
 
     private func commitSliderChanges() {
         isDeferringExternalCommit = false
-        windowAction = action
+        saveFrameEdits()
+    }
+
+    private func saveFrameEdits() {
+        let current = windowAction
+        let updated = current.applyingFrameEdits(from: savedAction, to: action)
+        savedAction = updated
+        if updated != action { action = updated }
+        if updated != current { windowAction = updated }
     }
 }

@@ -31,6 +31,9 @@ struct GestureConfigurationView: View {
             get: { gesture.kind ?? .radialMenu },
             set: { newKind in
                 let oldKind = gesture.kind
+                if newKind == .radialMenu, oldKind != .radialMenu {
+                    BindingStore.unlinkBindings(linkingTo: gesture.identity)
+                }
                 gesture.kind = newKind
 
                 if newKind == .radialMenu {

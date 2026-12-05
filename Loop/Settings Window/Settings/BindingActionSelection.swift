@@ -26,8 +26,19 @@ struct BindingActionSelection: View {
 
     private var editableAction: Binding<WindowAction> {
         Binding(
-            get: { target.editableAction(with: linkResolver) ?? WindowAction(.noAction) },
-            set: { target.saveEdited($0) }
+            get: {
+                let resolver = BindingLinkResolver.current
+                let storedTarget = owner.flatMap(resolver.target(of:)) ?? target
+                return storedTarget.editableAction(with: resolver) ?? WindowAction(.noAction)
+            },
+            set: { action in
+                if let owner {
+                    BindingStore.saveEdited(action, for: owner)
+                } else if let current = target.editableAction(with: linkResolver),
+                          action.id == current.id, action.direction == current.direction {
+                    target.saveEdited(action)
+                }
+            }
         )
     }
 
@@ -63,6 +74,7 @@ struct BindingActionSelection: View {
 
     private var actionIndicator: some View {
         let action = target.resolvedAction(with: linkResolver)
+        let actionToEdit = target.editableAction(with: linkResolver)
 
         return HStack(spacing: 2) {
             Button {
@@ -94,7 +106,7 @@ struct BindingActionSelection: View {
                 }
 
                 Group {
-                    if let action, action.direction.isCustomizable {
+                    if let actionToEdit, actionToEdit.direction.isCustomizable {
                         Button {
                             isConfiguringCustom = true
                         } label: {
@@ -102,20 +114,15 @@ struct BindingActionSelection: View {
                         }
                         .buttonStyle(.luminareIcon(isActive: isConfiguringCustom))
                         .luminareModal(isPresented: $isConfiguringCustom) {
-                            if action.direction == .custom {
-                                CustomActionConfigurationView(action: editableAction, isPresented: $isConfiguringCustom)
-                                    .frame(width: 400)
-                            } else {
-                                StashActionConfigurationView(action: editableAction, isPresented: $isConfiguringCustom)
-                                    .frame(width: 400)
-                            }
+                            BindingActionEditor(action: editableAction, isPresented: $isConfiguringCustom, owner: owner, initialAction: actionToEdit)
+                                .frame(width: 400)
                         }
                         .luminareModalCornerRadius(24)
                         .help("Customize this action’s custom frame.")
                         .transition(.opacity)
                     }
 
-                    if action?.direction == .cycle {
+                    if let actionToEdit, actionToEdit.direction == .cycle {
                         Button {
                             isConfiguringCycle = true
                         } label: {
@@ -123,7 +130,7 @@ struct BindingActionSelection: View {
                         }
                         .buttonStyle(.luminareIcon(isActive: isConfiguringCycle))
                         .luminareModal(isPresented: $isConfiguringCycle) {
-                            CycleActionConfigurationView(action: editableAction, isPresented: $isConfiguringCycle)
+                            BindingActionEditor(action: editableAction, isPresented: $isConfiguringCycle, owner: owner, initialAction: actionToEdit)
                                 .frame(width: 400)
                         }
                         .luminareModalCornerRadius(24)
@@ -136,6 +143,37 @@ struct BindingActionSelection: View {
         }
         .animation(animationFast, value: action?.direction)
         .animation(animationFast, value: target.link)
+    }
+}
+
+private struct BindingActionEditor: View {
+    @BindingLinks private var linkResolver
+    @Binding var action: WindowAction
+    @Binding var isPresented: Bool
+    let owner: BindingIdentity?
+    let initialAction: WindowAction
+
+    private var isCurrent: Bool {
+        let current: WindowAction? = if let owner {
+            linkResolver.target(of: owner)?.editableAction(with: linkResolver)
+        } else {
+            action
+        }
+        return current?.id == initialAction.id && current?.direction == initialAction.direction
+    }
+
+    var body: some View {
+        Group {
+            if isCurrent {
+                switch initialAction.direction {
+                case .custom: CustomActionConfigurationView(action: $action, isPresented: $isPresented)
+                case .stash: StashActionConfigurationView(action: $action, isPresented: $isPresented)
+                case .cycle: CycleActionConfigurationView(action: $action, isPresented: $isPresented)
+                default: EmptyView()
+                }
+            }
+        }
+        .onChange(of: isCurrent) { if !$0 { isPresented = false } }
     }
 }
 
@@ -223,6 +261,11 @@ struct BindingLinks: DynamicProperty {
     init() {}
 
     var wrappedValue: BindingLinkResolver {
-        .current
+        BindingLinkResolver(
+            keybinds: keybinds,
+            gestures: gestures,
+            radialMenuActions: enableRadialMenuCustomization ? radialMenuActions : RadialMenuBinding.defaults,
+            savedRadialMenuActions: radialMenuActions
+        )
     }
 }

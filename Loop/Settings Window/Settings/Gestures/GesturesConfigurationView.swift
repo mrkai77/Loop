@@ -20,6 +20,12 @@ struct GesturesConfigurationView: View {
 
     @Default(.enableGestures) private var enableGestures
     @Default(.gestures) private var gestures
+    @BindingLinks private var linkResolver
+
+    private var selectedAction: WindowAction? {
+        guard model.selectedGestures.count == 1, let selected = model.selectedGestures.first else { return nil }
+        return gestures.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     private var conflictingGestureIDs: Set<UUID> {
         GestureBinding.conflictingIDs(in: gestures)
@@ -81,9 +87,8 @@ struct GesturesConfigurationView: View {
                 .padding()
             }
             .luminareRoundingBehavior(bottom: true)
-            .onChange(of: model.selectedGestures, initial: true) {
-                if model.selectedGestures.count == 1,
-                   let action = model.selectedGestures.first?.resolvedAction(with: .current) {
+            .onChange(of: selectedAction, initial: true) {
+                if let action = selectedAction {
                     windowModel.isPreviewingUserSelection = true
                     windowModel.setPreviewedAction(to: action)
                 } else {

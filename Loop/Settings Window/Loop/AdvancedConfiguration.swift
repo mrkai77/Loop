@@ -103,11 +103,13 @@ final class AdvancedConfigurationModel: ObservableObject {
 
     /// Resets keybinds to default values.
     func resetKeybinds() {
+        BindingStore.unlinkBeforeReplacing(with: Keybind.defaults)
         Defaults.reset(.keybinds)
         showSuccessIndicator(\.showResetKeybindsSuccessIndicator)
     }
 
     func resetRadialMenuActions() {
+        BindingStore.unlinkBeforeReplacing(with: RadialMenuBinding.defaults)
         Defaults.reset(.radialMenuActions)
         showSuccessIndicator(\.showResetRadialMenuActionsSuccessIndicator)
     }
