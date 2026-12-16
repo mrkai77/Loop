@@ -158,10 +158,6 @@ extension CGKeyCode {
     /// This function attempts to try and restore the "original" key.
     /// - Parameter isFnPressed: whether Fn is physically held, as tracked by ``FnKeyState``.
     func baseKey(isFnPressed: Bool) -> CGKeyCode {
-        if self == .kVK_ANSI_KeypadEnter {
-            return .kVK_Return
-        }
-
         if isFnPressed {
             switch self {
             case .kVK_Home: return .kVK_LeftArrow
