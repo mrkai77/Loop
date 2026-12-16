@@ -76,20 +76,22 @@ struct SavedKeybindsFormat: Codable {
         var usedConflictKeys = Set(existing.compactMap {
             $0.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent)
         })
-        let bypassedKeys = Set(existing.filter { $0.isAssigned && $0.bypassTriggerKey }.map(\.keys))
-        let backwardCycleKeys = WindowActionCache.snapshot(
+        let snapshot = WindowActionCache.snapshot(
             linkResolver: resolver,
             triggerKey: triggerKey,
             isTriggerSideDependent: isTriggerSideDependent,
             cycleBackwardsOnShiftPressed: cycleBackwardsOnShiftPressed
-        ).backwardCycleKeys
+        )
+        let backwardCycleKeys = snapshot.backwardCycleKeys
         let backwardCycleKeysWithTrigger = Set(backwardCycleKeys.map { $0.union(triggerKey).baseModifiers })
         let accepted = imports.filter { keybind in
-            guard let conflictKey = keybind.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent) else { return true }
+            guard keybind.isAssigned else { return true }
+            guard let conflictKey = keybind.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent) else { return false }
             let cycleKeys = keybind.bypassTriggerKey ? backwardCycleKeysWithTrigger : backwardCycleKeys
             guard !cycleKeys.contains(keybind.keys) else { return false }
             // Skip a normal keybind if it would take priority over an existing bypass keybind
-            if !keybind.bypassTriggerKey, bypassedKeys.contains(keybind.effectiveKeys(triggerKey: triggerKey).baseModifiers) {
+            let effectiveKeys = keybind.effectiveKeys(triggerKey: triggerKey).baseModifiers
+            if !keybind.bypassTriggerKey, snapshot.bypassedActionsByKeybind[effectiveKeys] != nil {
                 return false
             }
             return usedConflictKeys.insert(conflictKey).inserted

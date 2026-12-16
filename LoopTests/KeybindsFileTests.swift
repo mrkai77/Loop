@@ -154,6 +154,31 @@ struct KeybindsFileTests {
         #expect(file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Control], isTriggerSideDependent: true).isEmpty)
     }
 
+    @Test func disabledBypassKeybindsDoNotBlockAnImport() {
+        let keys: Set<CGKeyCode> = [.kVK_Control, .kVK_ANSI_A]
+        let bypasses = [
+            Keybind(keys: keys, bypassTriggerKey: true, target: .action(WindowAction(.center))),
+            Keybind(keys: keys, bypassTriggerKey: true, target: .action(WindowAction(.leftHalf)))
+        ]
+        let resolver = BindingLinkResolver(keybinds: bypasses, gestures: [], radialMenuActions: [])
+        let imported = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [imported])
+        let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Control], isTriggerSideDependent: true)
+
+        #expect(merged.map(\.keys) == [imported.keys])
+    }
+
+    @Test func mergingSkipsAssignedKeybindsThatCannotMatchTheCurrentTrigger() {
+        let optionA = Keybind(keys: [.kVK_Option, .kVK_ANSI_A], target: .action(WindowAction(.leftHalf)))
+        let commandA = Keybind(keys: [.kVK_Command, .kVK_ANSI_A], target: .action(WindowAction(.rightHalf)))
+        let unassigned = Keybind(target: .action(WindowAction(.center)))
+        let file = SavedKeybindsFormat(version: nil, triggerKey: [.kVK_Function], actions: [optionA, commandA, unassigned])
+        let resolver = BindingLinkResolver(keybinds: [], gestures: [], radialMenuActions: [])
+
+        let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Command], isTriggerSideDependent: false)
+        #expect(merged.map(\.keys) == [optionA.keys, unassigned.keys])
+    }
+
     @Test func sideDependentKeybindsCanCoexistInEitherImportOrder() {
         let bypass = Keybind(keys: [.kVK_Control, .kVK_ANSI_A], bypassTriggerKey: true, target: .action(WindowAction(.center)))
         let normal = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
