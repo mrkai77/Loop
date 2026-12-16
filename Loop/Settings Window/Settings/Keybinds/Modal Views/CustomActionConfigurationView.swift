@@ -124,14 +124,15 @@ struct CustomActionConfigurationView: View {
     }
 
     private func unitToggle() -> some View {
-        LuminareToggle("Use pixels", isOn: Binding(get: { action.unit == .pixels }, set: { action.unit = $0 ? .pixels : .percentage }))
+        LuminareToggle(String(localized: "Use points", comment: "Toggle in the custom action editor that switches its position and size values between points and percentages of the screen"), isOn: Binding(get: { action.unit == .pixels }, set: { action.unit = $0 ? .pixels : .percentage }))
             .onChange(of: actionUnit) { unit in
-                if unit == .percentage {
-                    if let xPoint = action.xPoint { action.xPoint = max(0, min(100, xPoint)) }
-                    if let yPoint = action.yPoint { action.yPoint = max(0, min(100, yPoint)) }
-                    if let width = action.width { action.width = max(0, min(100, width)) }
-                    if let height = action.height { action.height = max(0, min(100, height)) }
+                let conform = { (value: Double) in
+                    unit.setting.rounded(unit == .percentage ? max(0, min(100, value)) : value)
                 }
+                action.xPoint = action.xPoint.map(conform)
+                action.yPoint = action.yPoint.map(conform)
+                action.width = action.width.map(conform)
+                action.height = action.height.map(conform)
             }
     }
 
@@ -237,13 +238,15 @@ struct CustomActionConfigurationView: View {
                         action.xPoint ?? 0
                     },
                     set: {
-                        action.xPoint = actionUnit.roundIfNeeded($0)
+                        action.xPoint = $0
                     }
                 ),
                 in: actionUnit == .percentage ? 0...100 : 0...Double(screenSize.width),
-                format: .number.precision(actionUnit.fractionLength),
+                sliderStep: actionUnit.setting.sliderStep,
+                showSliderTicks: actionUnit.setting.showsSliderTicks,
+                format: actionUnit.setting.format,
                 clampsUpper: false,
-                suffix: Text(action.unit?.suffix ?? CustomWindowActionUnit.percentage.suffix),
+                suffix: actionUnit.setting.symbol,
                 onEditingChanged: handleSliderEditingChanged,
                 onEditingCommit: commitSliderChanges
             )
@@ -255,13 +258,15 @@ struct CustomActionConfigurationView: View {
                         action.yPoint ?? 0
                     },
                     set: {
-                        action.yPoint = actionUnit.roundIfNeeded($0)
+                        action.yPoint = $0
                     }
                 ),
                 in: actionUnit == .percentage ? 0...100 : 0...Double(screenSize.height),
-                format: .number.precision(actionUnit.fractionLength),
+                sliderStep: actionUnit.setting.sliderStep,
+                showSliderTicks: actionUnit.setting.showsSliderTicks,
+                format: actionUnit.setting.format,
                 clampsUpper: false,
-                suffix: Text(action.unit?.suffix ?? CustomWindowActionUnit.percentage.suffix),
+                suffix: actionUnit.setting.symbol,
                 onEditingChanged: handleSliderEditingChanged,
                 onEditingCommit: commitSliderChanges
             )
@@ -305,13 +310,15 @@ struct CustomActionConfigurationView: View {
                         action.width ?? 100
                     },
                     set: {
-                        action.width = actionUnit.roundIfNeeded($0)
+                        action.width = $0
                     }
                 ),
                 in: actionUnit == .percentage ? 0...100 : 0...Double(screenSize.width),
-                format: .number.precision(actionUnit.fractionLength),
+                sliderStep: actionUnit.setting.sliderStep,
+                showSliderTicks: actionUnit.setting.showsSliderTicks,
+                format: actionUnit.setting.format,
                 clampsUpper: false,
-                suffix: .init(action.unit?.suffix ?? CustomWindowActionUnit.percentage.suffix),
+                suffix: actionUnit.setting.symbol,
                 onEditingChanged: handleSliderEditingChanged,
                 onEditingCommit: commitSliderChanges
             )
@@ -323,13 +330,15 @@ struct CustomActionConfigurationView: View {
                         action.height ?? 100
                     },
                     set: {
-                        action.height = actionUnit.roundIfNeeded($0)
+                        action.height = $0
                     }
                 ),
                 in: actionUnit == .percentage ? 0...100 : 0...Double(screenSize.height),
-                format: .number.precision(actionUnit.fractionLength),
+                sliderStep: actionUnit.setting.sliderStep,
+                showSliderTicks: actionUnit.setting.showsSliderTicks,
+                format: actionUnit.setting.format,
                 clampsUpper: false,
-                suffix: .init(action.unit?.suffix ?? CustomWindowActionUnit.percentage.suffix),
+                suffix: actionUnit.setting.symbol,
                 onEditingChanged: handleSliderEditingChanged,
                 onEditingCommit: commitSliderChanges
             )

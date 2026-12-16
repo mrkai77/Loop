@@ -30842,91 +30842,85 @@
         }
       }
     },
-    "px" : {
-      "comment" : "Unit symbol: pixels",
+    "pt" : {
+      "comment" : "Unit symbol: points",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بكسل"
+            "value" : "نقطة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "px"
+            "state" : "translated",
+            "value" : "pt"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "픽셀"
+            "value" : "pt"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "pt"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "пт"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "像素"
+            "value" : "点"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "像素"
+            "value" : "點"
           }
         }
       }
@@ -41932,90 +41926,85 @@
         }
       }
     },
-    "Use pixels" : {
+    "Use points" : {
+      "comment" : "Toggle in the custom action editor that switches its position and size values between points and percentages of the screen",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استخدام البيكسل"
+            "value" : "استخدام النقاط"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixel benutzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use pixels"
+            "value" : "Punkte benutzen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar píxeles"
+            "value" : "Usar puntos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser des pixels"
+            "value" : "Utiliser des points"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa pixel"
+            "value" : "Usa punti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピクセルを使用"
+            "value" : "ポイントを使用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "픽셀 사용"
+            "value" : "포인트 사용"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik pixels"
+            "value" : "Gebruik punten"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj wartości w pikselach"
+            "value" : "Użyj wartości w punktach"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar pixels"
+            "value" : "Usar pontos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использовать пиксели"
+            "value" : "Использовать пункты"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用像素"
+            "value" : "使用点"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用像素"
+            "value" : "使用點"
           }
         }
       }

@@ -43,8 +43,8 @@ final class PermissionGuideManager {
         NSWorkspace.shared.open(SystemSettingsWindowReader.protectionOverridePaneURL)
 
         pollingTask = Task { [weak self] in
-            while !Task.isCancelled, let self, self.isRunning {
-                self.update()
+            while !Task.isCancelled, let self, isRunning {
+                update()
                 try? await Task.sleep(for: .milliseconds(50))
             }
         }
