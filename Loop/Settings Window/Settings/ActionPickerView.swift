@@ -60,8 +60,7 @@ struct ActionPickerView: View {
         func section(_ title: String, _ bindings: [BindingIdentity]) -> PickerSection<Item>? {
             let items = bindings
                 .filter { $0.kind != owner?.kind }
-                .filter { resolver.canBeLinked($0) }
-                .filter { !isInCycle || resolver.canBeLinked(fromCycle: $0) }
+                .filter { isInCycle ? resolver.canBeLinked(fromCycle: $0) : resolver.canBeLinked($0) }
                 .map(Item.binding)
             return items.isEmpty ? nil : PickerSection(title, items)
         }
@@ -81,10 +80,6 @@ struct ActionPickerView: View {
                 enableRadialMenuCustomization ? resolver.radialMenuActions.map(\.identity) : []
             )
         ].compactMap(\.self)
-    }
-
-    private var allSections: [PickerSection<Item>] {
-        directionSections + [moreSection] + linkSections
     }
 
     var body: some View {
@@ -213,9 +208,9 @@ struct ActionPickerView: View {
         let key = searchText.lowercased()
         let resolver = resolver
 
-        let matches = allSections
+        // More stays at the end, whatever the search
+        let matches = (directionSections + linkSections)
             .flatMap(\.items)
-            .filter { !moreSection.items.contains($0) }
             .compactMap { item -> (Item, Int)? in
                 let score: Int?
                 switch item {

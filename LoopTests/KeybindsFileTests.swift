@@ -227,30 +227,6 @@ struct KeybindsFileTests {
         ).isEmpty)
     }
 
-    @Test func importedCycleStepsFollowTheFileWhenAConfigIDIsAlreadyInUse() {
-        let existing = Keybind(configID: "shared", keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
-        let importedAction = Keybind(configID: "Shared", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center)))
-        var cycle = WindowAction(cycle: [])
-        cycle.cycle = [CycleStep(target: .link(BindingLink(.keybind, id: "shared")))]
-        let importedCycle = Keybind(keys: [.kVK_ANSI_C], target: .action(cycle))
-        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [importedAction, importedCycle])
-        let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: [])
-        let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
-        let mergedResolver = BindingLinkResolver(keybinds: [existing] + merged, gestures: [], radialMenuActions: [])
-
-        #expect(merged.first?.configID == nil)
-        #expect(merged.last?.resolvedAction(with: mergedResolver)?.cycleActions?.map(\.direction) == [.center])
-
-        var existingConflict = existing
-        existingConflict.keys = importedAction.keys
-        let conflictingResolver = BindingLinkResolver(keybinds: [existingConflict], gestures: [], radialMenuActions: [])
-        let withoutConflict = file.keybindsToMerge(
-            with: conflictingResolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false
-        )
-        #expect(withoutConflict.count == 1)
-        #expect(withoutConflict.first?.target.action?.cycleActions?.map(\.direction) == [.center])
-    }
-
     @Test func filesFromOlderVersionsUseTheTriggerKey() throws {
         let json = #"{"actions":[{"direction":"Maximize","keybind":[36]}]}"#
         let keybind = try #require(JSONDecoder().decode(SavedKeybindsFormat.self, from: Data(json.utf8)).importedKeybinds().first)

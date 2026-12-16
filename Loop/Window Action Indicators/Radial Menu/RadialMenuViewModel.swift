@@ -65,7 +65,7 @@ final class RadialMenuViewModel: ObservableObject {
         if slots.last?.runs(action, with: resolver) == true {
             return .center
         }
-        if let index = slots.firstIndex(where: { $0.runs(action, with: resolver) }) {
+        if let index = slots.dropLast().firstIndex(where: { $0.runs(action, with: resolver) }) {
             return slotPosition(index)
         }
         return gestures.lazy

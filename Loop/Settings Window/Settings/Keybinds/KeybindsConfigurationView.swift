@@ -121,7 +121,7 @@ struct KeybindsConfigurationView: View {
         LuminareSection(String(localized: "Keybinds", comment: "Section header shown in settings")) {
             LuminareButtonRow {
                 Button(String(localized: "Add", comment: "Used to add items to a list")) {
-                    keybinds.insert(Keybind(target: .action(WindowAction(.noAction))), at: 0)
+                    keybinds.insert(Keybind(), at: 0)
                 }
 
                 BindingRemoveButton(selection: Set(model.selectedKeybinds.map(\.identity)))

@@ -125,8 +125,7 @@ final class WindowActionCache: @unchecked Sendable {
                 let keys = binding.keys.union([.kVK_Shift])
                 let effectiveKeys = keys.union(trigger.normalizedKeys).baseModifiers
                 // An explicitly assigned keybind takes priority over cycling backward
-                guard trigger.canMatch(keys),
-                      next.actionsByKeybind[keys] == nil,
+                guard next.actionsByKeybind[keys] == nil,
                       next.bypassedActionsByKeybind[effectiveKeys] == nil
                 else { continue }
                 next.actionsByKeybind[keys] = action

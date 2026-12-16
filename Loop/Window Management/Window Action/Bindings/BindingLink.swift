@@ -324,13 +324,9 @@ struct BindingLinkResolver {
         return resolved
     }
 
-    /// Cycle steps only link to a single action that doesn't repeat while held
+    /// Cycle steps only link to a binding holding a single action that doesn't repeat while held
     func canBeLinked(fromCycle identity: BindingIdentity) -> Bool {
-        guard let target = target(of: identity), let action = target.editableAction(with: self) else {
-            return false
-        }
-
-        return Self.canUseAsCycleStep(action)
+        target(of: identity)?.action.map(Self.canUseAsCycleStep) ?? false
     }
 
     static func canUseAsCycleStep(_ action: WindowAction) -> Bool {

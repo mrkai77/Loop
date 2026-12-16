@@ -52,12 +52,12 @@ private struct BindingRowLayout: Layout {
     let trailingSpacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
-        guard let leading = subviews.first else {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard let leading = sizes.first else {
             return .zero
         }
 
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let idealWidth = leading.sizeThatFits(.unspecified).width + trailingWidth(of: sizes.dropFirst().map(\.width))
+        let idealWidth = leading.width + trailingWidth(of: sizes.dropFirst().map(\.width))
         return CGSize(width: proposal.width ?? idealWidth, height: sizes.map(\.height).max() ?? 0)
     }
 

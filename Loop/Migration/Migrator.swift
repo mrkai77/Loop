@@ -51,7 +51,7 @@ struct SavedKeybindsFormat: Codable {
     func importedKeybinds(keepingConfigIDsNotIn taken: [Keybind] = [], reservingConfigIDs reserved: Set<String> = []) -> [Keybind] {
         let heldIDs = reserved.union(LoopAutomationIdentity.ids(for: taken, reserving: reserved))
         var usedIDs = Set(heldIDs.map { $0.lowercased() })
-        let keybinds = actions.map { keybind in
+        return actions.map { keybind in
             let configID: String? = if let id = keybind.configID?.lowercased(),
                                        LoopAutomationIdentity.isValidID(id), usedIDs.insert(id).inserted {
                 id
@@ -64,14 +64,6 @@ struct SavedKeybindsFormat: Codable {
                 bypassTriggerKey: keybind.bypassTriggerKey,
                 target: keybind.target.action.map { .action($0.detached()) } ?? keybind.target
             )
-        }
-
-        let source = BindingLinkResolver(keybinds: actions, gestures: [], radialMenuActions: [])
-        let ids = Dictionary(zip(actions.map(\.id), keybinds.map(\.id))) { first, _ in first }
-        return keybinds.map { keybind in
-            var keybind = keybind
-            keybind.target = remapLinks(in: keybind.target, from: source, to: ids)
-            return keybind
         }
     }
 
@@ -96,7 +88,7 @@ struct SavedKeybindsFormat: Codable {
         )
         let backwardCycleKeys = snapshot.backwardCycleKeys
         let backwardCycleKeysWithTrigger = Set(backwardCycleKeys.map { $0.union(triggerKey).baseModifiers })
-        let accepted = imports.filter { keybind in
+        return imports.filter { keybind in
             guard keybind.isAssigned else { return true }
             guard let conflictKey = keybind.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent) else { return false }
             let cycleKeys = keybind.bypassTriggerKey ? backwardCycleKeysWithTrigger : backwardCycleKeys
@@ -108,16 +100,6 @@ struct SavedKeybindsFormat: Codable {
             }
             return usedConflictKeys.insert(conflictKey).inserted
         }
-        let skipped = Set(imports.map(\.identity)).subtracting(accepted.map(\.identity))
-        if skipped.isEmpty { return accepted }
-
-        let importResolver = BindingLinkResolver(keybinds: imports, gestures: resolver.gestures, radialMenuActions: resolver.radialMenuActions)
-        return accepted.compactMap { keybind in
-            guard let target = keybind.target.removingLinks(to: skipped, .unlink, with: importResolver) else { return nil }
-            var keybind = keybind
-            keybind.target = target
-            return keybind
-        }
     }
 
     func keybindsToReplace(with resolver: BindingLinkResolver) -> [Keybind] {
@@ -125,24 +107,6 @@ struct SavedKeybindsFormat: Codable {
             resolver.identity(of: BindingLink(.keybind, id: $0)) == nil
         }
         return importedKeybinds(reservingConfigIDs: danglingIDs)
-    }
-
-    /// Links within the file follow the imported keybind even if its config ID changes
-    private func remapLinks(in target: BindingTarget, from source: BindingLinkResolver, to ids: [UUID: UUID]) -> BindingTarget {
-        switch target {
-        case let .link(link):
-            guard link.kind == .keybind else { return target }
-            let identity = source.identity(of: link) ?? source.keybinds.first {
-                $0.configID?.lowercased() == link.id.lowercased()
-            }?.identity
-            guard let identity, let id = ids[identity.id] else { return target }
-            return .link(BindingLink(link.kind, id: id.uuidString))
-        case var .action(action):
-            action.cycle = action.cycle?.map { step in
-                CycleStep(id: step.id, target: remapLinks(in: step.target, from: source, to: ids))
-            }
-            return .action(action)
-        }
     }
 }
 

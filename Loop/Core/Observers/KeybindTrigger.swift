@@ -318,7 +318,6 @@ final class KeybindTrigger {
             )
             let shouldConsume = openLoop(
                 selection,
-                bypassedKeybindID: decision.isBypassedKeybind ? action.id : nil,
                 isRepeat: isARepeat,
                 overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayAction,
                 waitForAcceptance: shouldConsumeKey
@@ -336,7 +335,6 @@ final class KeybindTrigger {
     /// Opens Loop and returns whether to consume the key
     private func openLoop(
         _ selection: Selection,
-        bypassedKeybindID: UUID?,
         isRepeat: Bool,
         overrideExistingTriggerDelayTimerAction: Bool,
         waitForAcceptance: Bool
@@ -344,7 +342,7 @@ final class KeybindTrigger {
         let isLoopOpen = checkIfLoopOpen()
         if !isLoopOpen {
             if doubleClickToTrigger, !triggerDelayTimer.isActive,
-               !doubleClickTimer.handleKeyDown(keybindID: bypassedKeybindID, isRepeat: isRepeat) {
+               !doubleClickTimer.handleKeyDown(keybindID: selection.bypassedKeys == nil ? nil : selection.action.id, isRepeat: isRepeat) {
                 return false
             }
 

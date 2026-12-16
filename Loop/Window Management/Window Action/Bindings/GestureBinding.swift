@@ -212,7 +212,6 @@ extension GestureBinding {
 extension GestureBinding {
     static let defaults: [GestureBinding] = [
         GestureBinding(
-            configID: "radial-menu",
             fingerCount: 2,
             kind: .radialMenu,
             action: .radialMenuActions,
