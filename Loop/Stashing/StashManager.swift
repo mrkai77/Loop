@@ -86,6 +86,11 @@ final class StashManager {
         }
     }
 
+    /// Every window Loop has stashed, whether it's peeking or revealed
+    var stashedWindowIDs: Set<CGWindowID> {
+        Set(store.stashed.keys)
+    }
+
     func onWindowManipulated(_ id: CGWindowID) {
         unmanage(windowID: id)
     }
