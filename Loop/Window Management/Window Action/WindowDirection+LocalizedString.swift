@@ -39,6 +39,8 @@ extension WindowDirection {
             String(localized: "Initial Frame", comment: "Window action")
         case .hide:
             String(localized: "Hide", comment: "Window action")
+        case .close:
+            String(localized: "Close Window", comment: "Window action")
         case .minimize:
             String(localized: "Minimize", comment: "Window action")
         case .minimizeOthers:

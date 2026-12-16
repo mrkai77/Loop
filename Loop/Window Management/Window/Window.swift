@@ -414,6 +414,26 @@ final class Window {
         minimized = !minimized
     }
 
+    /// Presses the window's close button, so the app can still ask to save changes
+    func close() {
+        if isOwnWindow {
+            Task { @MainActor in
+                ownNSWindow()?.performClose(nil)
+            }
+            return
+        }
+
+        do {
+            guard let closeButton: AXUIElement = try axWindow.getValue(.closeButton) else {
+                log.error("Failed to close \(self): it has no close button")
+                return
+            }
+            try closeButton.performAction(.press)
+        } catch {
+            log.error("Failed to close \(self): \(error.localizedDescription)")
+        }
+    }
+
     var position: CGPoint {
         do {
             guard let result: CGPoint = try axWindow.getValue(.position) else {

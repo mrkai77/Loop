@@ -164,7 +164,7 @@ final class WindowActionEngine {
     private func handleQuickAction(_ action: WindowAction, window: Window?) -> Result? {
         guard let window else {
             // Quick actions require a window
-            if [.hide, .minimize, .fullscreen, .minimizeOthers].contains(action.direction) {
+            if [.hide, .close, .minimize, .fullscreen, .minimizeOthers].contains(action.direction) {
                 log.info("Cannot apply quick action without a target window")
                 return .failed
             }
@@ -174,6 +174,9 @@ final class WindowActionEngine {
         switch action.direction {
         case .hide:
             window.toggleHidden()
+            return .noOp
+        case .close:
+            window.close()
             return .noOp
         case .minimize:
             window.toggleMinimized()

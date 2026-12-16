@@ -25,7 +25,7 @@ enum WindowEngine {
         }
 
         // Quick actions are handled by WindowActionEngine
-        let quickActions: [WindowDirection] = [.hide, .minimize, .fullscreen, .minimizeOthers]
+        let quickActions: [WindowDirection] = [.hide, .close, .minimize, .fullscreen, .minimizeOthers]
         guard !quickActions.contains(context.action.direction) else { return }
 
         if context.resolvedWindowProperties == nil {
