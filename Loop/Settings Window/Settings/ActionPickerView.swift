@@ -89,6 +89,8 @@ struct ActionPickerView: View {
 
     var body: some View {
         let resolver = resolver
+        let linkSections = linkSections
+        let duplicates = duplicateBindings(in: linkSections, with: resolver)
 
         return VStack(spacing: 0) {
             TextField(
@@ -107,7 +109,7 @@ struct ActionPickerView: View {
                         selection: $selection,
                         searchResults: $searchResults,
                         proxy: proxy,
-                        sections: allSections
+                        sections: directionSections + [moreSection] + linkSections
                     ) { item in
                         HStack(spacing: 8) {
                             switch item {
@@ -117,8 +119,16 @@ struct ActionPickerView: View {
                             case let .binding(identity):
                                 if let action = resolver.target(of: identity)?.resolvedAction(with: resolver) {
                                     IconView(action: action)
-                                    Text(action.getName())
-                                        .lineLimit(1)
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text(action.getName())
+
+                                        if duplicates.contains(identity), let subtitle = bindingSubtitle(for: identity, in: resolver) {
+                                            Text(subtitle)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .lineLimit(1)
                                 }
 
                                 Spacer()
@@ -149,6 +159,51 @@ struct ActionPickerView: View {
         }
     }
 
+    private func duplicateBindings(in sections: [PickerSection<Item>], with resolver: BindingLinkResolver) -> Set<BindingIdentity> {
+        Set(sections.flatMap { section in
+            let bindings: [(identity: BindingIdentity, name: String)] = section.items.compactMap { item in
+                guard case let .binding(identity) = item,
+                      let action = resolver.target(of: identity)?.resolvedAction(with: resolver)
+                else { return nil }
+                return (identity, action.getName().lowercased())
+            }
+            return Dictionary(grouping: bindings, by: \.name).values
+                .filter { $0.count > 1 }
+                .flatMap { $0.map(\.identity) }
+        })
+    }
+
+    private func bindingSubtitle(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
+        switch identity.kind {
+        case .keybind:
+            guard let keybind = resolver.keybinds.first(where: { $0.id == identity.id }), keybind.isAssigned else { return nil }
+            let combination = keybind.keyCombinationDescription
+            return keybind.bypassTriggerKey ? combination : String(localized: "Trigger Key + \(combination)", comment: "A keybind's keys in the action picker, such as Trigger Key + ⌃A")
+        case .gesture:
+            guard let index = resolver.gestures.firstIndex(where: { $0.id == identity.id }) else { return nil }
+            let gesture = resolver.gestures[index]
+            if let name = gesture.displayName {
+                guard gesture.effectiveActivationZone == .titlebar else { return name }
+                let zone = gesture.effectiveActivationZone.displayName
+                return String(localized: "\(name) (\(zone))", comment: "A gesture and where it is performed, in the action picker")
+            }
+            let position = String(localized: "Gesture \(index + 1)", comment: "Position of an unassigned gesture in the Gestures settings list, starting at 1")
+            guard let action = gesture.resolvedAction(with: resolver),
+                  action.direction == .cycle, let steps = action.cycleActions, !steps.isEmpty
+            else { return position }
+            let names = steps.map { $0.getName() }
+            let summary = names.dropFirst().reduce(names[0]) {
+                String(localized: "\($0) → \($1)", comment: "Consecutive steps of a cycle in the action picker")
+            }
+            return String(localized: "\(position) · \(summary)", comment: "An unassigned gesture's position and the steps of its cycle, in the action picker")
+        case .radialMenu:
+            let slots = resolver.radialMenuActions
+            guard let index = slots.firstIndex(where: { $0.id == identity.id }) else { return nil }
+            if index == slots.count - 1 { return WindowDirection.center.name }
+            return String(localized: "Slot \(index + 1)", comment: "Numbered radial menu slot in the action picker, starting at 1")
+        }
+    }
+
     private func computeSearchResults() {
         guard !searchText.isEmpty else {
             searchResults = []
@@ -162,12 +217,18 @@ struct ActionPickerView: View {
             .flatMap(\.items)
             .filter { !moreSection.items.contains($0) }
             .compactMap { item -> (Item, Int)? in
-                let name = switch item {
-                case let .direction(direction): direction.name
-                case let .binding(identity): resolver.target(of: identity)?.resolvedAction(with: resolver)?.getName()
+                let score: Int?
+                switch item {
+                case let .direction(direction):
+                    score = Self.fuzzyScore(direction.name, key)
+                case let .binding(identity):
+                    let name = resolver.target(of: identity)?.resolvedAction(with: resolver)?.getName()
+                    let subtitle = bindingSubtitle(for: identity, in: resolver)
+                    let names = [name, subtitle].compactMap(\.self)
+                    score = names.compactMap { Self.fuzzyScore($0, key) }.min()
                 }
 
-                return name.flatMap { Self.fuzzyScore($0, key) }.map { (item, $0) }
+                return score.map { (item, $0) }
             }
             .sorted { $0.1 < $1.1 }
             .map(\.0)

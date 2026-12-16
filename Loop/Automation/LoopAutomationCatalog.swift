@@ -226,40 +226,9 @@ struct LoopAutomationCatalog {
         return "\(name), \(gesture.effectiveActivationZone.displayName)"
     }
 
-    /// Modifiers first, in the order macOS menus use, such as "Trigger + ⌃⇧A"
     private static func keybindDescription(_ keybind: Keybind) -> String {
-        let keys = keybind.keys
-        let modifierOrder: [(CGKeyCode, String)] = [
-            (.kVK_Function, "fn"),
-            (.kVK_Control, "⌃"),
-            (.kVK_Option, "⌥"),
-            (.kVK_Shift, "⇧"),
-            (.kVK_Command, "⌘")
-        ]
-
-        let baseModifiers = Set(keys.filter(\.isModifier).map(\.baseModifier))
-        let modifiers = modifierOrder
-            .filter { baseModifiers.contains($0.0) }
-            .map(\.1)
-            .joined()
-
-        let others = keys
-            .filter { !$0.isModifier }
-            .sorted()
-            .map(keyName)
-            .joined(separator: " ")
-
-        let combination = modifiers + others
+        let combination = keybind.keyCombinationDescription
         return keybind.bypassTriggerKey ? combination : "Trigger + \(combination)"
-    }
-
-    /// The same names and symbols the Keybinds tab shows, such as "↩" and "␣"
-    private static func keyName(_ key: CGKeyCode) -> String {
-        guard let name = key.humanReadable?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
-            return "Key \(key)"
-        }
-
-        return name.uppercased()
     }
 }
 

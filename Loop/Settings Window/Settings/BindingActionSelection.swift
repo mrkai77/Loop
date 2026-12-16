@@ -47,6 +47,7 @@ struct BindingActionSelection: View {
         Binding(
             get: { target.pickerItem(with: linkResolver) },
             set: { item in
+                guard !opensRadialMenu else { return }
                 if case let .direction(direction) = item,
                    BindingLinkResolver.current.wouldUnlinkCycleSteps(picking: direction, for: target, owner: owner) {
                     directionToConfirm = direction
@@ -65,7 +66,7 @@ struct BindingActionSelection: View {
     }
 
     private func pick(_ item: ActionPickerView.Item) {
-        guard let direction = target.pick(item, owner: owner) else { return }
+        guard !opensRadialMenu, let direction = target.pick(item, owner: owner) else { return }
         isConfiguringCustom = direction.isCustomizable
         isConfiguringCycle = direction == .cycle
     }
@@ -99,6 +100,11 @@ struct BindingActionSelection: View {
                     PickerListEventMonitorManager.shared.removeAllMonitors()
                 }
             }
+            .onChange(of: opensRadialMenu) { opens in
+                guard opens else { return }
+                isActionPickerPresented = false
+                directionToConfirm = nil
+            }
     }
 
     private var actionIndicator: some View {
@@ -120,6 +126,7 @@ struct BindingActionSelection: View {
             .luminareBorderedStates(.hovering)
             .luminareMinHeight(24)
             .help(help)
+            .disabled(opensRadialMenu)
             .allowsHitTesting(!opensRadialMenu)
             .padding(.leading, -4)
 

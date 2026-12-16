@@ -124,6 +124,40 @@ extension Keybind {
         return KeybindResolver.TriggerConfiguration(keys: triggerKey, isSideDependent: isTriggerSideDependent).canMatch(keys)
     }
 
+    /// Modifiers first, in the order macOS menus use, such as "⌃⇧A"
+    var keyCombinationDescription: String {
+        let modifierOrder: [(CGKeyCode, String)] = [
+            (.kVK_Function, "fn"),
+            (.kVK_Control, "⌃"),
+            (.kVK_Option, "⌥"),
+            (.kVK_Shift, "⇧"),
+            (.kVK_Command, "⌘")
+        ]
+
+        let baseModifiers = Set(keys.filter(\.isModifier).map(\.baseModifier))
+        let modifiers = modifierOrder
+            .filter { baseModifiers.contains($0.0) }
+            .map(\.1)
+            .joined()
+
+        let others = keys
+            .filter { !$0.isModifier }
+            .sorted()
+            .map(Self.keyName)
+            .joined(separator: " ")
+
+        return modifiers + others
+    }
+
+    /// The same names and symbols the Keybinds tab shows, such as "↩" and "␣"
+    private static func keyName(_ key: CGKeyCode) -> String {
+        guard let name = key.humanReadable?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+            return "Key \(key)"
+        }
+
+        return name.uppercased()
+    }
+
     /// Keybinds sharing their keys with another. None of them run, so nothing depends on their order
     static func conflictingIDs(
         in keybinds: [Keybind],
