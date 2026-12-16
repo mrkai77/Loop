@@ -195,12 +195,25 @@ struct LoopAutomationCatalog {
     }
 
     private func linkedTarget(_ link: BindingLink?) -> LoopTarget? {
-        guard let link, let identity = resolver.identity(of: link),
-              identity.kind != .radialMenu || resolver.radialMenuActions == resolver.savedRadialMenuActions else {
-            return nil
+        guard let link, let identity = resolver.identity(of: link) else { return nil }
+        if identity.kind == .radialMenu {
+            guard let slot = activeRadialMenuSlot(for: identity) else { return nil }
+            return id(of: slot.identity).map { .binding(.radialMenu, id: $0) }
         }
 
         return id(of: identity).map { .binding(identity.kind, id: $0) }
+    }
+
+    private func activeRadialMenuSlot(for identity: BindingIdentity) -> RadialMenuBinding? {
+        guard let saved = resolver.savedRadialMenuActions.first(where: { $0.id == identity.id }) else { return nil }
+        if let active = resolver.radialMenuActions.first(where: { $0 == saved }) { return active }
+
+        // With customization off, an unchanged default slot may have a different runtime UUID.
+        guard let configID = saved.configID, let action = saved.target.action,
+              let active = resolver.radialMenuActions.first(where: { $0.configID == configID }),
+              active.target.action?.semanticKey == action.semanticKey
+        else { return nil }
+        return active
     }
 
     // MARK: - Triggers

@@ -243,6 +243,30 @@ struct LoopAutomationCatalogTests {
         #expect(radial[1].note == "Links to a gesture that was removed")
     }
 
+    @Test(arguments: [false, true])
+    func theCLIShowsUnchangedRadialLinksWhenCustomizationIsOff(newSlotIDs: Bool) throws {
+        let defaults = RadialMenuBinding.defaults
+        var saved = defaults
+        if newSlotIDs {
+            let action = try #require(defaults[0].target.action)
+            saved[0] = RadialMenuBinding(configID: defaults[0].configID, target: .action(action.detached()))
+        }
+        saved[1].target = .action(WindowAction(.maximize))
+        let unchanged = Keybind(target: .link(BindingLink(.radialMenu, id: saved[0].id.uuidString)))
+        let changed = Keybind(target: .link(BindingLink(.radialMenu, id: saved[1].id.uuidString)))
+        let catalog = LoopAutomationCatalog(resolver: BindingLinkResolver(
+            keybinds: [unchanged, changed],
+            gestures: [],
+            radialMenuActions: defaults,
+            savedRadialMenuActions: saved
+        ))
+
+        #expect(catalog.keybindRows[0].linkedTarget == .binding(.radialMenu, id: "top-cycle"))
+        #expect(catalog.binding(of: .radialMenu, id: "top-cycle")?.identity == defaults[0].identity)
+        #expect(catalog.keybindRows[1].linkedTarget == nil)
+        #expect(catalog.keybindRows[1].action?.direction == .maximize)
+    }
+
     @Test func theCLIKeepsConfigIDsAndDerivesTheRest() {
         var named = Keybind(target: .action(WindowAction(.maximize)))
         named.configID = "left-half"
