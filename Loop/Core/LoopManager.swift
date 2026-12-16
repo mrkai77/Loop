@@ -31,6 +31,7 @@ final class LoopManager {
     private struct Opening {
         let id = UUID()
         let window: Window?
+        let openedByKeybind: Bool
         var action: WindowAction
         var reverseCycleWithShift: Bool?
         var didAcceptKeybind: Bool
@@ -43,6 +44,7 @@ final class LoopManager {
     }
 
     private let keybindOpeningStateMirror = OSAllocatedUnfairLock(initialState: KeybindOpeningState.idle)
+    private let keybindSessionIDMirror = OSAllocatedUnfairLock<UUID?>(initialState: nil)
     private var opening: Opening? {
         didSet {
             let status: KeybindOpeningState = if let opening, opening.didAcceptKeybind, !opening.cancelled {
@@ -51,6 +53,12 @@ final class LoopManager {
                 .idle
             }
             keybindOpeningStateMirror.withLock { $0 = status }
+
+            if let opening {
+                keybindSessionIDMirror.withLock { $0 = opening.openedByKeybind && !opening.cancelled ? opening.id : nil }
+            } else if !isLoopActive {
+                keybindSessionIDMirror.withLock { $0 = nil }
+            }
         }
     }
 
@@ -59,14 +67,29 @@ final class LoopManager {
 
     private(set) var isLoopActive: Bool = false {
         didSet {
-            let value = isLoopActive
-            isLoopActiveMirror.withLock { $0 = value }
+            updateActiveWindowState()
+            if !isLoopActive {
+                keybindSessionIDMirror.withLock { $0 = nil }
+            }
         }
     }
 
-    private let isLoopActiveMirror = OSAllocatedUnfairLock<Bool>(initialState: false)
+    private enum ActiveWindowState {
+        case closed, withWindow, withoutWindow
+    }
+
+    private let activeWindowStateMirror = OSAllocatedUnfairLock(initialState: ActiveWindowState.closed)
     nonisolated var isLoopActiveAtomic: Bool {
-        isLoopActiveMirror.withLock { $0 }
+        activeWindowStateMirror.withLock { $0 != .closed }
+    }
+
+    private func updateActiveWindowState() {
+        let state: ActiveWindowState = if isLoopActive {
+            resizeContext.window == nil ? .withoutWindow : .withWindow
+        } else {
+            .closed
+        }
+        activeWindowStateMirror.withLock { $0 = state }
     }
 
     private let hasParentCycleActionMirror = OSAllocatedUnfairLock<Bool>(initialState: false)
@@ -88,6 +111,7 @@ final class LoopManager {
                     startingAction: selection.action,
                     hideIndicatorOnNoSelection: Defaults[.hideOnNoSelectionForKeybinds],
                     reverseCycleWithShift: selection.reverseCycleWithShift,
+                    openedByKeybind: true,
                     keybindOpenRequest: request
                 )
             }
@@ -97,9 +121,19 @@ final class LoopManager {
                 await self?.closeLoop(forceClose: forceClose)
             }
         },
+        inputInterruptedCallback: { [weak self] in
+            guard let sessionID = self?.keybindSessionIDMirror.withLock({ $0 }) else { return }
+            Task { [weak self] in
+                guard let self, keybindSessionIDMirror.withLock({ $0 == sessionID }) else { return }
+                await closeLoop(forceClose: true)
+            }
+        },
         checkIfLoopOpen: { [weak self] in
             guard let self else { return false }
             return isLoopActiveAtomic && keybindOpeningStateMirror.withLock { $0 != .closing }
+        },
+        checkIfLoopHasNoWindow: { [weak self] in
+            self?.activeWindowStateMirror.withLock { $0 == .withoutWindow } ?? false
         },
         checkIfOpeningFromKeybind: { [weak self] in
             self?.keybindOpeningStateMirror.withLock { $0 != .idle } ?? false
@@ -280,6 +314,7 @@ extension LoopManager {
         window: Window? = nil,
         hideIndicatorOnNoSelection: Bool,
         reverseCycleWithShift: Bool? = nil,
+        openedByKeybind: Bool = false,
         keybindOpenRequest: KeybindOpenRequest? = nil
     ) async throws -> LoopOpenResult {
         if let keybindOpenRequest, !keybindOpenRequest.isPending { return .cancelled }
@@ -307,7 +342,15 @@ extension LoopManager {
         }
 
         guard !isLoopActive else {
-            if let keybindOpenRequest, !keybindOpenRequest.accept() { return .cancelled }
+            if let keybindOpenRequest {
+                if resizeContext.window == nil {
+                    let action = startingAction.direction == .cycle
+                        ? proposeCycleAction(startingAction, canAdvance: true, resumeProgress: false, reverse: false, reverseCycleWithShift: reverseCycleWithShift)?.action
+                        : startingAction
+                    guard let action, Self.canRunWithoutWindow(action, on: resizeContext.screen) else { return .cancelled }
+                }
+                guard keybindOpenRequest.accept() else { return .cancelled }
+            }
             // If using Karabiner-Elements, TriggerKeybindObserver may call openLoop twice, as key events arrive in quick succession.
             // This happens because Karabiner-Elements sends modifier keys and other keys as separate, rapid events.
             // As a result, Loop might be opened before the full keybind is pressed.
@@ -330,6 +373,7 @@ extension LoopManager {
         if keybindOpenRequest != nil, window == nil, !Self.canSelectWithoutWindow(startingAction) { return .cancelled }
         let newOpening = Opening(
             window: window,
+            openedByKeybind: openedByKeybind,
             action: startingAction,
             reverseCycleWithShift: reverseCycleWithShift,
             didAcceptKeybind: keybindOpenRequest != nil
@@ -408,13 +452,16 @@ extension LoopManager {
     }
 
     static func canSelectWithoutWindow(_ action: WindowAction) -> Bool {
-        let actions = action.direction == .cycle ? action.cycleActions ?? [] : [action]
-        return actions.contains { action in
-            if action.direction == .stash, let screen = ScreenUtility.screen(for: action, window: nil) {
-                return StashManager.shared.stashedWindow(for: action, on: screen) != nil
-            }
-            return action.direction.willFocusWindow || action.direction.willChangeScreen
+        // A fresh cycle starts at its first step, even when advancing backward.
+        guard let action = action.direction == .cycle ? action.cycleActions?.first : action else { return false }
+        return canRunWithoutWindow(action)
+    }
+
+    private static func canRunWithoutWindow(_ action: WindowAction, on sessionScreen: NSScreen? = nil) -> Bool {
+        if action.direction == .stash, let screen = sessionScreen ?? ScreenUtility.screen(for: action, window: nil) {
+            return StashManager.shared.stashedWindow(for: action, on: screen) != nil
         }
+        return action.direction.willFocusWindow || action.direction.willChangeScreen
     }
 
     private func closeLoop(forceClose: Bool) async {
@@ -584,6 +631,7 @@ extension LoopManager {
             }
 
             originatingContext.commitWindowTarget(preparedTarget)
+            updateActiveWindowState()
         }
 
         if newAction.direction.willChangeScreen {
@@ -650,6 +698,7 @@ extension LoopManager {
                         }
 
                         originatingContext.commitWindowTarget(preparedTarget)
+                        updateActiveWindowState()
                         log.info("Focusing window: \(newTargetWindow)")
                         await newTargetWindow.focus()
                     }

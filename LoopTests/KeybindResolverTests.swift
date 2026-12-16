@@ -57,27 +57,59 @@ struct KeybindResolverTests {
         #expect(!timer.handleKeyDown(keybindID: keybindID, now: repeatTime))
     }
 
-    @Test @MainActor func triggerDelayKeepsTheStartingCycleDirection() async {
-        let cycle = WindowAction([.init(.leftHalf), .init(.rightHalf)])
-        let (selections, continuation) = AsyncStream<KeybindTrigger.Selection>.makeStream()
-        let timer = TriggerDelayTimer<KeybindTrigger.Selection> { selection in
-            continuation.yield(selection)
-            continuation.finish()
-        }
-        timer.handleTrigger(startingAction: .init(action: cycle, reverseCycleWithShift: true), delay: .zero)
-        var iterator = selections.makeAsyncIterator()
-        let selection = await iterator.next()
-
-        #expect(selection?.action.id == cycle.id)
-        #expect(selection?.reverseCycleWithShift == true)
-        #expect(!timer.isActive)
-    }
-
-    @Test @MainActor func aCycleCanReachDirectionalFocusWithoutAWindow() {
+    @Test @MainActor func aCycleCanOpenWithoutAWindowWhenItsFirstStepCanRun() {
         let resize = WindowAction(.leftHalf)
         let focus = WindowAction(.focusRight)
         #expect(!LoopManager.canSelectWithoutWindow(WindowAction([resize])))
-        #expect(LoopManager.canSelectWithoutWindow(WindowAction([resize, focus])))
+        #expect(!LoopManager.canSelectWithoutWindow(WindowAction([resize, focus])))
+        #expect(LoopManager.canSelectWithoutWindow(WindowAction([focus, resize])))
+    }
+
+    @Test @MainActor func releasingABareBypassKeyCancelsItsDelay() {
+        let timer = TriggerDelayTimer<KeybindTrigger.DelayedSelection> { _ in
+            Issue.record("A cancelled trigger delay must not open Loop")
+        }
+        let selection = KeybindTrigger.Selection(
+            action: WindowAction(.center),
+            reverseCycleWithShift: false,
+            bypassedKeys: [.kVK_Return]
+        )
+        timer.handleTrigger(startingAction: .init(selection: selection), delay: .seconds(10))
+        timer.updateStartingAction { $0.afterRelease(pressedKeys: [.kVK_Return], triggerIsHeld: false) }
+        #expect(timer.isActive)
+        timer.updateStartingAction { $0.afterRelease(pressedKeys: [], triggerIsHeld: false) }
+        #expect(!timer.isActive)
+    }
+
+    @Test @MainActor func releasingABypassChordRestoresTheHeldNormalTrigger() async throws {
+        let cycle = WindowAction([.init(.leftHalf), .init(.rightHalf)])
+        let normal = KeybindTrigger.Selection(action: cycle, reverseCycleWithShift: true)
+        let bypass = KeybindTrigger.Selection(
+            action: WindowAction(.maximize),
+            reverseCycleWithShift: false,
+            bypassedKeys: [.kVK_Control, .kVK_Return]
+        )
+        let (selections, continuation) = AsyncStream<KeybindTrigger.DelayedSelection>.makeStream()
+        let timeout = Task {
+            try? await Task.sleep(for: .seconds(1))
+            continuation.finish()
+        }
+        defer { timeout.cancel() }
+        let timer = TriggerDelayTimer<KeybindTrigger.DelayedSelection> { selection in
+            continuation.yield(selection)
+            continuation.finish()
+        }
+        timer.handleTrigger(startingAction: .init(selection: normal), delay: .milliseconds(20))
+        timer.updateStartingAction { $0.replacing(with: bypass) }
+        timer.updateStartingAction { $0.afterRelease(pressedKeys: [.kVK_Control], triggerIsHeld: true) }
+        var iterator = selections.makeAsyncIterator()
+        let accepted = try #require(await iterator.next())
+
+        #expect(accepted.selection.action.id == normal.action.id)
+        #expect(accepted.selection.reverseCycleWithShift)
+        #expect(!timer.isActive)
+        let replaced = KeybindTrigger.DelayedSelection(selection: normal).replacing(with: bypass)
+        #expect(replaced.afterRelease(pressedKeys: [], triggerIsHeld: false) == nil)
     }
 
     @Test func overlappingChordReactivatesWithoutMatchingItsSubsetOnKeyUp() throws {
@@ -295,6 +327,19 @@ struct KeybindResolverTests {
         pressed.press(.kVK_LeftArrow, as: .kVK_LeftArrow, isRepeat: true)
         pressed.release(.kVK_LeftArrow)
         #expect(pressed.keys.isEmpty)
+    }
+
+    @Test func autorepeatsFollowTheConsumedPhysicalPressUntilRelease() {
+        var pressed = KeybindTrigger.PressedKeys()
+        pressed.press(.kVK_Home, as: .kVK_LeftArrow, isRepeat: false)
+        #expect(!pressed.wasConsumed(.kVK_Home))
+        pressed.markConsumed(.kVK_Home)
+        #expect(pressed.wasConsumed(.kVK_LeftArrow))
+        #expect(!pressed.wasConsumed(.kVK_RightArrow))
+
+        pressed.release(.kVK_LeftArrow)
+        pressed.press(.kVK_Home, as: .kVK_Home, isRepeat: false)
+        #expect(!pressed.wasConsumed(.kVK_Home))
     }
 
     @Test func releasingAnExtraModifierDoesNotRunTheRemainingBypassChord() {

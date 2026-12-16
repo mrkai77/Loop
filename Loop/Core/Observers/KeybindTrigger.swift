@@ -54,6 +54,7 @@ final class KeybindOpenRequest: Sendable {
 final class KeybindTrigger {
     struct PressedKeys {
         private var keysByCode: [CGKeyCode: CGKeyCode] = [:]
+        private var consumedCodes: Set<CGKeyCode> = []
 
         var keys: Set<CGKeyCode> { Set(keysByCode.values) }
 
@@ -64,7 +65,19 @@ final class KeybindTrigger {
 
         mutating func release(_ code: CGKeyCode) {
             // Fn can change the reported code before the matching key-up
-            if let code = matchingCode(for: code) { keysByCode[code] = nil }
+            guard let code = matchingCode(for: code) else { return }
+            keysByCode[code] = nil
+            consumedCodes.remove(code)
+        }
+
+        mutating func markConsumed(_ code: CGKeyCode) {
+            if let code = matchingCode(for: code) {
+                consumedCodes.insert(code)
+            }
+        }
+
+        func wasConsumed(_ code: CGKeyCode) -> Bool {
+            matchingCode(for: code).map(consumedCodes.contains) ?? false
         }
 
         private func matchingCode(for code: CGKeyCode) -> CGKeyCode? {
@@ -77,12 +90,36 @@ final class KeybindTrigger {
     struct Selection {
         let action: WindowAction
         let reverseCycleWithShift: Bool
+        var bypassedKeys: Set<CGKeyCode>?
+
+        func hasReleasedBypassKeys(pressedKeys: Set<CGKeyCode>) -> Bool {
+            bypassedKeys.map { !$0.isSubset(of: pressedKeys) } ?? false
+        }
+    }
+
+    struct DelayedSelection {
+        let selection: Selection
+        var normalFallback: Selection?
+
+        func replacing(with selection: Selection) -> DelayedSelection {
+            guard selection.bypassedKeys != nil else { return DelayedSelection(selection: selection) }
+            let fallback = self.selection.bypassedKeys == nil ? self.selection : normalFallback
+            return DelayedSelection(selection: selection, normalFallback: fallback)
+        }
+
+        func afterRelease(pressedKeys: Set<CGKeyCode>, triggerIsHeld: Bool) -> DelayedSelection? {
+            guard selection.hasReleasedBypassKeys(pressedKeys: pressedKeys) else { return self }
+            guard triggerIsHeld, let normalFallback else { return nil }
+            return DelayedSelection(selection: normalFallback)
+        }
     }
 
     // Parameters
     private let openCallback: (Selection, KeybindOpenRequest?) -> ()
     private let closeCallback: (Bool) -> ()
+    private let inputInterruptedCallback: () -> ()
     private let checkIfLoopOpen: () -> Bool
+    private let checkIfLoopHasNoWindow: () -> Bool
     private let checkIfOpeningFromKeybind: () -> Bool
 
     // State-tracking
@@ -103,8 +140,8 @@ final class KeybindTrigger {
 
     private var useTriggerDelay: Bool { Defaults[.triggerDelay] > 0.1 }
     private var doubleClickToTrigger: Bool { Defaults[.doubleClickToTrigger] }
-    private lazy var triggerDelayTimer = TriggerDelayTimer<Selection> { [openCallback] selection in
-        openCallback(selection, nil)
+    private lazy var triggerDelayTimer = TriggerDelayTimer<DelayedSelection> { [openCallback] pending in
+        openCallback(pending.selection, nil)
     }
 
     private let doubleClickTimer = DoubleClickTimer()
@@ -113,15 +150,20 @@ final class KeybindTrigger {
     /// - Parameters:
     ///   - openCallback: what to do when the trigger key is pressed, and Loop should be activated.
     ///   - closeCallback: what to do when the trigger key is released, and Loop should be closed.
+    ///   - inputInterruptedCallback: what to do when the keyboard tap stops reporting events.
     init(
         openCallback: @escaping (Selection, KeybindOpenRequest?) -> (),
         closeCallback: @escaping (Bool) -> (),
+        inputInterruptedCallback: @escaping () -> (),
         checkIfLoopOpen: @escaping () -> Bool,
+        checkIfLoopHasNoWindow: @escaping () -> Bool,
         checkIfOpeningFromKeybind: @escaping () -> Bool
     ) {
         self.openCallback = openCallback
         self.closeCallback = closeCallback
+        self.inputInterruptedCallback = inputInterruptedCallback
         self.checkIfLoopOpen = checkIfLoopOpen
+        self.checkIfLoopHasNoWindow = checkIfLoopHasNoWindow
         self.checkIfOpeningFromKeybind = checkIfOpeningFromKeybind
     }
 
@@ -134,7 +176,8 @@ final class KeybindTrigger {
 
         let eventMonitor = ActiveEventMonitor(
             "keybind_trigger",
-            events: [.keyDown, .keyUp, .flagsChanged]
+            events: [.keyDown, .keyUp, .flagsChanged],
+            onTapDisabled: { [weak self] in self?.resetInputState() }
         ) { [weak self] event -> ActiveEventMonitor.EventHandling in
             guard let self else { return .forward }
 
@@ -188,7 +231,8 @@ final class KeybindTrigger {
             isLoopOpen: isLoopOpen
         )
 
-        if result == .consume {
+        if result == .consume || (event.type == .keyDown && isARepeat && pressedKeys.wasConsumed(rawKeyCode)) {
+            if event.type == .keyDown { pressedKeys.markConsumed(rawKeyCode) }
             log.debug("Blocked event")
             return .ignore
         }
@@ -206,13 +250,14 @@ final class KeybindTrigger {
     func stop() {
         eventMonitor?.stop()
         eventMonitor = nil
+        resetInputState()
+    }
 
+    private func resetInputState() {
         // The key release that would close Loop no longer reaches the monitor, and a delayed open shouldn't fire after it
         triggerDelayTimer.cancel()
         doubleClickTimer.reset()
-        if checkIfLoopOpen() || checkIfOpeningFromKeybind() {
-            closeCallback(true)
-        }
+        inputInterruptedCallback()
 
         // Reset states
         pressedKeys = PressedKeys()
@@ -238,6 +283,14 @@ final class KeybindTrigger {
     ) -> KeybindResolver.Handling {
         let snapshot = WindowActionCache.shared.snapshot
         let trigger = KeybindResolver.TriggerConfiguration(keys: snapshot.triggerKey, isSideDependent: snapshot.isTriggerSideDependent)
+        let allPressedKeys = trigger.pressedKeys(pressedKeys, modifiers: flags.keyCodes)
+        if type == .keyUp || type == .modifierUp {
+            let triggerKeys = trigger.normalizedKeys
+            let triggerIsHeld = !triggerKeys.isEmpty && triggerKeys.isSubset(of: allPressedKeys)
+            triggerDelayTimer.updateStartingAction { pending in
+                pending.afterRelease(pressedKeys: allPressedKeys.baseModifiers, triggerIsHeld: triggerIsHeld)
+            }
+        }
         let decision = KeybindResolver.resolve(
             .init(
                 eventType: type,
@@ -258,14 +311,14 @@ final class KeybindTrigger {
         switch decision.effect {
         case .none:
             if shouldConsumeKey {
-                return checkIfLoopOpen() ? .consume : .opening
+                return checkIfLoopOpen() && !checkIfLoopHasNoWindow() ? .consume : .opening
             }
         case let .open(action, overrideExistingTriggerDelayAction):
-            let actionKeys = trigger.pressedKeys(pressedKeys, modifiers: flags.keyCodes)
-                .subtracting(trigger.normalizedKeys).baseModifiers
+            let actionKeys = allPressedKeys.subtracting(trigger.normalizedKeys).baseModifiers
             let selection = Selection(
                 action: action,
-                reverseCycleWithShift: !decision.isBypassedKeybind && snapshot.backwardCycleKeys.contains(actionKeys)
+                reverseCycleWithShift: !decision.isBypassedKeybind && snapshot.backwardCycleKeys.contains(actionKeys),
+                bypassedKeys: decision.isBypassedKeybind ? allPressedKeys.baseModifiers : nil
             )
             let shouldConsume = openLoop(
                 selection,
@@ -292,27 +345,25 @@ final class KeybindTrigger {
         overrideExistingTriggerDelayTimerAction: Bool,
         waitForAcceptance: Bool
     ) -> Bool {
-        if checkIfLoopOpen() {
-            openCallback(selection, nil) // Only update Loop to the latest action
-            return true
+        let isLoopOpen = checkIfLoopOpen()
+        if !isLoopOpen {
+            if doubleClickToTrigger, !triggerDelayTimer.isActive,
+               !doubleClickTimer.handleKeyDown(keybindID: bypassedKeybindID, isRepeat: isRepeat) {
+                return false
+            }
+
+            if useTriggerDelay {
+                startTriggerDelayTimer(
+                    startingAction: selection,
+                    overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayTimerAction
+                )
+                return false
+            }
         }
 
-        if doubleClickToTrigger, !triggerDelayTimer.isActive,
-           !doubleClickTimer.handleKeyDown(keybindID: bypassedKeybindID, isRepeat: isRepeat) {
-            return false
-        }
-
-        if useTriggerDelay {
-            startTriggerDelayTimer(
-                startingAction: selection,
-                overrideExistingTriggerDelayTimerAction: overrideExistingTriggerDelayTimerAction
-            )
-            return false
-        }
-
-        let request = waitForAcceptance ? KeybindOpenRequest() : nil
+        let request = waitForAcceptance && (!isLoopOpen || checkIfLoopHasNoWindow()) ? KeybindOpenRequest() : nil
         openCallback(selection, request)
-        return request?.waitForAcceptance() ?? false
+        return request?.waitForAcceptance() ?? isLoopOpen
     }
 
     private func closeLoop(forceClose: Bool) {
@@ -332,11 +383,11 @@ final class KeybindTrigger {
         // timer and its startingAction.
         if triggerDelayTimer.isActive {
             if overrideExistingTriggerDelayTimerAction {
-                triggerDelayTimer.updateStartingAction(with: startingAction)
+                triggerDelayTimer.updateStartingAction { $0.replacing(with: startingAction) }
             }
         } else {
             // No active timer, create one with the provided startingAction.
-            triggerDelayTimer.handleTrigger(startingAction: startingAction)
+            triggerDelayTimer.handleTrigger(startingAction: DelayedSelection(selection: startingAction))
         }
     }
 

@@ -63,17 +63,22 @@ final class TriggerDelayTimer<Action> {
         }
     }
 
-    /// Updates the stored `startingAction` value without restarting the timer. To be used with keybinds.
-    /// - Parameter newAction: The new action to associate with the current trigger delay.
-    func updateStartingAction(with newAction: Action) {
-        pending.withLockUnchecked { $0?.action = newAction }
+    /// Updates the starting action without restarting the timer. Returning nil cancels the delay.
+    func updateStartingAction(_ update: (Action) -> Action?) {
+        pending.withLockUnchecked {
+            guard var current = $0 else { return }
+            if let action = update(current.action) {
+                current.action = action
+                $0 = current
+            } else {
+                current.task.cancel()
+                $0 = nil
+            }
+        }
     }
 
     /// Cancels any active delay timer and clears the stored action.
     func cancel() {
-        pending.withLockUnchecked {
-            $0?.task.cancel()
-            $0 = nil
-        }
+        updateStartingAction { _ in nil }
     }
 }
