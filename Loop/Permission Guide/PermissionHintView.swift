@@ -160,7 +160,7 @@ extension PermissionGuideStage {
             )
         case .selectApp:
             return PermissionHintCard(
-                title: LocalizedStringResource("Permission Guide: Select App Title", defaultValue: "Choose \(app), then click Open", comment: "Permission guide hint shown while System Settings' app picker is open"),
+                title: LocalizedStringResource("Permission Guide: Select App Title", defaultValue: "Choose \(app), then click Add", comment: "Permission guide hint shown while System Settings' app picker is open. Use the button name exactly as macOS shows it"),
                 subtitle: LocalizedStringResource("Permission Guide: Select App Subtitle", defaultValue: "In your Applications folder", comment: "Permission guide hint: where to find the app in the app picker"),
                 width: 420,
                 thumbnail: .appRow,

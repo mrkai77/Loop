@@ -15,11 +15,7 @@ import SwiftUI
 final class PermissionHintController {
     private let viewModel = PermissionHintViewModel()
     private var controller: NSWindowController?
-    private let measuringView = NSHostingView(rootView: PermissionHintCard(title: "", width: 0))
-
-    init() {
-        measuringView.sizingOptions = [.intrinsicContentSize]
-    }
+    private var measuringView: NSHostingView<PermissionHintCard>?
 
     func open(stage: PermissionGuideStage) {
         guard
@@ -36,9 +32,7 @@ final class PermissionHintController {
             panel.setFrame(screen.frame, display: true)
         }
 
-        measuringView.rootView = card
-        measuringView.layoutSubtreeIfNeeded()
-        let size = measuringView.fittingSize
+        let size = measuredSize(of: card)
 
         let bounds = screen.displayBounds
         let origin = PermissionHintLayout.origin(
@@ -64,6 +58,19 @@ final class PermissionHintController {
         controller?.close()
         controller = nil
         log.ui("Controller closed")
+    }
+
+    /// The card's size, measured off-screen so the layout can place it before it's shown.
+    private func measuredSize(of card: PermissionHintCard) -> CGSize {
+        let view = measuringView ?? NSHostingView(rootView: card)
+        if measuringView == nil {
+            view.sizingOptions = [.intrinsicContentSize]
+            measuringView = view
+        }
+
+        view.rootView = card
+        view.layoutSubtreeIfNeeded()
+        return view.fittingSize
     }
 
     private func makePanel() -> NSWindow {
@@ -148,7 +155,8 @@ enum PermissionHintLayout {
             let x = stage.detection.isRTL ? mainWindow.minX : mainWindow.maxX - width
             return .below(CGRect(x: x, y: mainWindow.minY, width: width, height: mainWindow.height))
         case .selectApp:
-            return .below(mainWindow)
+            // The app picker is its own window, usually away from the main window
+            return .below(anchor)
         case .override:
             // Under the Override System Protections button, at the sheet's bottom leading corner
             return .belowLeading(anchor)
