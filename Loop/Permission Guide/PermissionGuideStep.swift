@@ -32,6 +32,7 @@ struct PermissionGuideDetection: Equatable {
     var anchor: CGRect
     var anchorID: CGWindowID
     var mainWindow: CGRect
+    var isRTL = false
 }
 
 /// What the guide shows: the detected step, and which half of the review sheet the user is on.

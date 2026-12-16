@@ -7,8 +7,9 @@
 
 import SwiftUI
 
-/// A 1:1 crop of the bottom-left corner of System Settings' app list, so the user knows what to look for
-/// wherever the list ends. The + pulses to draw the eye.
+/// A 1:1 crop of the bottom leading corner of System Settings' app list, so the user knows what to look for
+/// wherever the list ends. The + pulses to draw the eye. Every shape in it is symmetric, so it's mirrored
+/// as a whole in RTL layouts.
 struct PermissionHintListThumbnail: View {
     private let size = PermissionHintCard.thumbnailSize
     private let rowInset: CGFloat = 7
@@ -51,6 +52,7 @@ struct PermissionHintListThumbnail: View {
                 .offset(x: 28.5, y: 34)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .flipsForRightToLeftLayoutDirection(true)
         .background(.white.opacity(0.07))
         .clipShape(shape)
         .overlay(shape.strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
@@ -96,7 +98,7 @@ struct PermissionHintAppRowThumbnail: View {
                     .resizable()
                     .frame(width: 14, height: 14)
                 Text(Bundle.main.appName)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                     .foregroundStyle(.white)
                 Spacer(minLength: 0)

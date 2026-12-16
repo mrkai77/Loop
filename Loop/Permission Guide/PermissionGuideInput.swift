@@ -111,11 +111,11 @@ struct PermissionReviewTracker {
         firstOKClick = nil
     }
 
-    mutating func register(_ event: GlobalInputPoller.Event, sheet: CGRect) {
+    mutating func register(_ event: GlobalInputPoller.Event, in detection: PermissionGuideDetection) {
         guard
             event.kind == .click,
-            sheet.contains(event.location),
-            SystemSettingsWindowReader.isInOKColumn(event.location, sheet: sheet)
+            detection.anchor.contains(event.location),
+            SystemSettingsWindowReader.isInOKColumn(event.location, sheet: detection.anchor, isRTL: detection.isRTL)
         else {
             return
         }

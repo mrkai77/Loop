@@ -50,17 +50,24 @@ struct PermissionHintView: View {
 }
 
 /// A hint for the current step: a title, a subtitle, and optionally a thumbnail of what to look for.
-struct PermissionHintCard: View {
+struct PermissionHintCard: View, Equatable {
+    enum Thumbnail {
+        case list
+        case appRow
+    }
+
     static let padding: CGFloat = 12
     static let thumbnailSize = CGSize(width: 80, height: 56)
     static let thumbnailCornerRadius: CGFloat = 12
     /// How far `PermissionHintShadow` reaches past a card.
     static let shadowReach: CGFloat = 40
 
-    var title: String
-    var subtitle: String?
+    var title: LocalizedStringResource
+    var subtitle: LocalizedStringResource?
     var width: CGFloat
-    var thumbnail: AnyView?
+    var thumbnail: Thumbnail?
+    /// System Settings' layout direction, which thumbnails mirror. The text follows Loop's.
+    var settingsLayoutDirection: LayoutDirection = .leftToRight
 
     /// Concentric with the thumbnail when there is one.
     var cornerRadius: CGFloat {
@@ -69,18 +76,25 @@ struct PermissionHintCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            if let thumbnail {
-                thumbnail
+            switch thumbnail {
+            case .list:
+                PermissionHintListThumbnail()
+                    .environment(\.layoutDirection, settingsLayoutDirection)
+            case .appRow:
+                PermissionHintAppRowThumbnail()
+                    .environment(\.layoutDirection, settingsLayoutDirection)
+            case nil:
+                EmptyView()
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 12))
+                        .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -125,53 +139,57 @@ extension PermissionGuideStage {
     /// The hint card for this stage, if it has one.
     var hintCard: PermissionHintCard? {
         let app = Bundle.main.appName
+        let layoutDirection: LayoutDirection = detection.isRTL ? .rightToLeft : .leftToRight
 
         switch step {
         case .add:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Add Title", defaultValue: "Click the Add button (+) below the list", comment: "Permission guide hint shown under System Settings, telling the user to click the + button below the app list"),
-                subtitle: String(localized: "Permission Guide: Add Subtitle", defaultValue: "Then choose \(app) from the menu.", comment: "Permission guide hint under the title telling the user to click +"),
+                title: LocalizedStringResource("Permission Guide: Add Title", defaultValue: "Click the Add button (+) below the list", comment: "Permission guide hint shown under System Settings, telling the user to click the + button below the app list"),
+                subtitle: LocalizedStringResource("Permission Guide: Add Subtitle", defaultValue: "Then choose \(app) from the menu.", comment: "Permission guide hint under the title telling the user to click +"),
                 width: 420,
-                thumbnail: AnyView(PermissionHintListThumbnail())
+                thumbnail: .list,
+                settingsLayoutDirection: layoutDirection
             )
         case .chooseFromMenu:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Choose From Menu Title", defaultValue: "Choose \(app)", comment: "Permission guide hint shown while System Settings' + menu is open"),
-                subtitle: String(localized: "Permission Guide: Choose From Menu Subtitle", defaultValue: "Under Recently Requested", comment: "Permission guide hint: where the app is in System Settings' + menu"),
+                title: LocalizedStringResource("Permission Guide: Choose From Menu Title", defaultValue: "Choose \(app)", comment: "Permission guide hint shown while System Settings' + menu is open"),
+                subtitle: LocalizedStringResource("Permission Guide: Choose From Menu Subtitle", defaultValue: "Under Recently Requested", comment: "Permission guide hint: where the app is in System Settings' + menu"),
                 width: 420,
-                thumbnail: AnyView(PermissionHintAppRowThumbnail())
+                thumbnail: .appRow,
+                settingsLayoutDirection: layoutDirection
             )
         case .selectApp:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Select App Title", defaultValue: "Choose \(app), then click Open", comment: "Permission guide hint shown while System Settings' app picker is open"),
-                subtitle: String(localized: "Permission Guide: Select App Subtitle", defaultValue: "In your Applications folder", comment: "Permission guide hint: where to find the app in the app picker"),
+                title: LocalizedStringResource("Permission Guide: Select App Title", defaultValue: "Choose \(app), then click Open", comment: "Permission guide hint shown while System Settings' app picker is open"),
+                subtitle: LocalizedStringResource("Permission Guide: Select App Subtitle", defaultValue: "In your Applications folder", comment: "Permission guide hint: where to find the app in the app picker"),
                 width: 420,
-                thumbnail: AnyView(PermissionHintAppRowThumbnail())
+                thumbnail: .appRow,
+                settingsLayoutDirection: layoutDirection
             )
         case .override:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Override Title", defaultValue: "Click Override System Protections", comment: "Permission guide hint for the sheet that offers Override System Protections or Choose Apps. Use the button name exactly as macOS shows it"),
-                subtitle: String(localized: "Permission Guide: Override Subtitle", defaultValue: "\(app) moves windows in every app, so it needs access to all of them.", comment: "Permission guide hint explaining why the app needs every app rather than chosen apps"),
+                title: LocalizedStringResource("Permission Guide: Override Title", defaultValue: "Click Override System Protections", comment: "Permission guide hint for the sheet that offers Override System Protections or Choose Apps. Use the button name exactly as macOS shows it"),
+                subtitle: LocalizedStringResource("Permission Guide: Override Subtitle", defaultValue: "\(app) moves windows in every app, so it needs access to all of them.", comment: "Permission guide hint explaining why the app needs every app rather than chosen apps"),
                 width: 300
             )
         case .review where isAllowPhase:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Allow Title", defaultValue: "Then click Allow System & App Protection Override", comment: "Permission guide hint shown beside the Allow button of the permission review sheet. Use the button name exactly as macOS shows it"),
-                subtitle: String(localized: "Permission Guide: Allow Subtitle", defaultValue: "macOS then asks for your password or Touch ID.", comment: "Permission guide hint: what happens after clicking Allow"),
+                title: LocalizedStringResource("Permission Guide: Allow Title", defaultValue: "Then click Allow System & App Protection Override", comment: "Permission guide hint shown beside the Allow button of the permission review sheet. Use the button name exactly as macOS shows it"),
+                subtitle: LocalizedStringResource("Permission Guide: Allow Subtitle", defaultValue: "macOS then asks for your password or Touch ID.", comment: "Permission guide hint: what happens after clicking Allow"),
                 width: 300
             )
         case .review:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Review Title", defaultValue: "Click OK on each permission", comment: "Permission guide hint for the sheet that lists every permission with an OK button"),
-                subtitle: String(localized: "Permission Guide: Review Subtitle", defaultValue: "macOS lists everything this permission could allow, but \(app) only uses it to manage your windows and respond to your shortcuts.", comment: "Permission guide hint reassuring the user about the permission review sheet"),
+                title: LocalizedStringResource("Permission Guide: Review Title", defaultValue: "Click OK on each permission", comment: "Permission guide hint for the sheet that lists every permission with an OK button"),
+                subtitle: LocalizedStringResource("Permission Guide: Review Subtitle", defaultValue: "macOS lists everything this permission could allow, but \(app) only uses it to manage your windows and respond to your shortcuts.", comment: "Permission guide hint reassuring the user about the permission review sheet"),
                 width: 300
             )
         case .authenticate:
             return nil
         case .chooseApps:
             return PermissionHintCard(
-                title: String(localized: "Permission Guide: Choose Apps Title", defaultValue: "Click Cancel", comment: "Permission guide hint when the user picked Choose Apps instead of Override System Protections"),
-                subtitle: String(localized: "Permission Guide: Choose Apps Subtitle", defaultValue: "\(app) needs access to every app, not just a few. Then click Override System Protections.", comment: "Permission guide hint explaining how to get back on track from the Choose Apps list"),
+                title: LocalizedStringResource("Permission Guide: Choose Apps Title", defaultValue: "Click Cancel", comment: "Permission guide hint when the user picked Choose Apps instead of Override System Protections"),
+                subtitle: LocalizedStringResource("Permission Guide: Choose Apps Subtitle", defaultValue: "\(app) needs access to every app, not just a few. Then click Override System Protections.", comment: "Permission guide hint explaining how to get back on track from the Choose Apps list"),
                 width: 300
             )
         }

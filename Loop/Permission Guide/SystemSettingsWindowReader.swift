@@ -19,6 +19,8 @@ enum SystemSettingsWindowReader {
     struct Snapshot: Equatable {
         var pid: pid_t
         var isFrontmost: Bool
+        /// Whether System Settings is mirrored, which moves its buttons and the + below the list to the other side.
+        var isRTL: Bool
         var windows: [Window]
     }
 
@@ -53,8 +55,23 @@ enum SystemSettingsWindowReader {
         return Snapshot(
             pid: pid,
             isFrontmost: NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,
+            isRTL: isRTL(app),
             windows: windows
         )
+    }
+
+    /// System Settings follows its own language, which can differ from Loop's.
+    private static func isRTL(_ app: NSRunningApplication) -> Bool {
+        guard
+            let url = app.bundleURL,
+            let bundle = Bundle(url: url),
+            let languages = CFPreferencesCopyAppValue("AppleLanguages" as CFString, bundleIdentifier as CFString) as? [String],
+            let language = Bundle.preferredLocalizations(from: bundle.localizations, forPreferences: languages).first
+        else {
+            return false
+        }
+
+        return Locale.Language(identifier: language).characterDirection == .rightToLeft
     }
 }
 
@@ -73,9 +90,10 @@ extension SystemSettingsWindowReader {
         )
     }
 
-    /// Whether a point is on the review sheet's column of OK and Undo buttons.
-    static func isInOKColumn(_ point: CGPoint, sheet: CGRect) -> Bool {
-        abs(point.x - (sheet.maxX - 57)) <= 40
+    /// Whether a point is on the review sheet's column of OK and Undo buttons, at its trailing edge.
+    static func isInOKColumn(_ point: CGPoint, sheet: CGRect, isRTL: Bool) -> Bool {
+        let columnX = isRTL ? sheet.minX + 57 : sheet.maxX - 57
+        return abs(point.x - columnX) <= 40
             && point.y > sheet.minY + 150
             && point.y < sheet.maxY - 70
     }

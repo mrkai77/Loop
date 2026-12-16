@@ -78,7 +78,7 @@ struct PermissionReviewTrackerTests {
         #expect(tracker.phase(for: review, now: start) == .confirmPermissions)
 
         for row in 0 ..< 5 {
-            tracker.register(okClick(row: row, at: start), sheet: review.anchor)
+            tracker.register(okClick(row: row, at: start), in: review)
         }
         #expect(tracker.phase(for: review, now: start) == .allow)
     }
@@ -87,7 +87,7 @@ struct PermissionReviewTrackerTests {
         var tracker = PermissionReviewTracker()
         let start = Date()
         _ = tracker.phase(for: review, now: start)
-        tracker.register(okClick(row: 0, at: start), sheet: review.anchor)
+        tracker.register(okClick(row: 0, at: start), in: review)
         #expect(tracker.phase(for: review, now: start.addingTimeInterval(7.9)) == .confirmPermissions)
         #expect(tracker.phase(for: review, now: start.addingTimeInterval(8)) == .allow)
     }
@@ -99,11 +99,22 @@ struct PermissionReviewTrackerTests {
         #expect(tracker.phase(for: review, now: start.addingTimeInterval(60)) == .confirmPermissions)
     }
 
+    @Test func okColumnIsOnTheLeadingSideWhenSettingsIsRTL() {
+        var mirrored = review
+        mirrored.isRTL = true
+        var tracker = PermissionReviewTracker()
+        let start = Date()
+        _ = tracker.phase(for: mirrored, now: start)
+        tracker.register(GlobalInputPoller.Event(kind: .click, location: CGPoint(x: mirrored.anchor.minX + 57, y: mirrored.anchor.minY + 250), date: start), in: mirrored)
+        tracker.register(okClick(row: 1, at: start), in: mirrored)
+        #expect(tracker.okClicks == 1)
+    }
+
     @Test func clicksOutsideTheOKColumnDontCount() {
         var tracker = PermissionReviewTracker()
         let start = Date()
         _ = tracker.phase(for: review, now: start)
-        tracker.register(GlobalInputPoller.Event(kind: .click, location: CGPoint(x: review.anchor.minX + 100, y: review.anchor.minY + 250), date: start), sheet: review.anchor)
+        tracker.register(GlobalInputPoller.Event(kind: .click, location: CGPoint(x: review.anchor.minX + 100, y: review.anchor.minY + 250), date: start), in: review)
         #expect(tracker.okClicks == 0)
     }
 }
@@ -114,9 +125,21 @@ struct PermissionHintLayoutTests {
 
     @Test func cardBesideTheAllowButtonFallsBackToTheOtherSide() {
         let sheet = CGRect(x: 40, y: 150, width: 540, height: 712)
-        let origin = PermissionHintLayout.origin(for: .leftAlignedBottom(sheet), card: card, in: bounds)
+        let origin = PermissionHintLayout.origin(for: .leadingAlignedBottom(sheet), card: card, in: bounds)
         #expect(origin.x == sheet.maxX + PermissionHintLayout.gap)
         #expect(origin.y == sheet.maxY - card.height)
+    }
+
+    @Test func cardBesideTheAllowButtonPrefersTheRightWhenRTL() {
+        let sheet = CGRect(x: 400, y: 150, width: 540, height: 712)
+        let origin = PermissionHintLayout.origin(for: .leadingAlignedBottom(sheet), card: card, in: bounds, isRTL: true)
+        #expect(origin.x == sheet.maxX + PermissionHintLayout.gap)
+    }
+
+    @Test func cardUnderTheOverrideButtonAlignsToTheTrailingEdgeWhenRTL() {
+        let sheet = CGRect(x: 400, y: 150, width: 540, height: 338)
+        let origin = PermissionHintLayout.origin(for: .belowLeading(sheet), card: card, in: bounds, isRTL: true)
+        #expect(origin.x == sheet.maxX - card.width)
     }
 
     @Test func cardUnderAWindowOverlapsItBeforeFlippingAbove() {

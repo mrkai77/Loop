@@ -79,6 +79,8 @@ final class PermissionGuideManager {
             return
         }
 
+        detection.isRTL = snapshot.isRTL
+
         // The + menu isn't a window, so it's only known through menu tracking
         if detection.step == .add, menuTrackingObserver.isTracking, menuTrackingObserver.frontmostPID == snapshot.pid {
             detection.step = .chooseFromMenu
@@ -87,7 +89,7 @@ final class PermissionGuideManager {
         var reviewPhase: PermissionReviewTracker.Phase?
         if detection.step == .review {
             for event in events {
-                reviewTracker.register(event, sheet: detection.anchor)
+                reviewTracker.register(event, in: detection)
             }
             reviewPhase = reviewTracker.phase(for: detection, now: now)
         } else {
