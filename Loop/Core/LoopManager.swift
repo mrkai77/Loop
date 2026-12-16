@@ -317,7 +317,6 @@ extension LoopManager {
         openedByKeybind: Bool = false,
         keybindOpenRequest: KeybindOpenRequest? = nil
     ) async throws -> LoopOpenResult {
-        if let keybindOpenRequest, !keybindOpenRequest.isPending { return .cancelled }
         if opening?.closeAfterOpening == true { return .cancelled }
 
         guard AccessibilityManager.shared.isGranted else {
@@ -336,9 +335,9 @@ extension LoopManager {
             if startingAction.direction != .noSelection {
                 opening.action = startingAction
                 opening.reverseCycleWithShift = reverseCycleWithShift
-                opening.didAcceptKeybind = opening.didAcceptKeybind || keybindOpenRequest != nil
             }
-            return setOpening(opening, accepting: keybindOpenRequest) ? .alreadyOpening : .cancelled
+            setOpening(opening, accepting: keybindOpenRequest)
+            return .alreadyOpening
         }
 
         guard !isLoopActive else {
@@ -349,7 +348,7 @@ extension LoopManager {
                         : startingAction
                     guard let action, Self.canRunWithoutWindow(action, on: resizeContext.screen) else { return .cancelled }
                 }
-                guard keybindOpenRequest.accept() else { return .cancelled }
+                _ = keybindOpenRequest.accept()
             }
             // If using Karabiner-Elements, TriggerKeybindObserver may call openLoop twice, as key events arrive in quick succession.
             // This happens because Karabiner-Elements sends modifier keys and other keys as separate, rapid events.
@@ -376,9 +375,9 @@ extension LoopManager {
             openedByKeybind: openedByKeybind,
             action: startingAction,
             reverseCycleWithShift: reverseCycleWithShift,
-            didAcceptKeybind: keybindOpenRequest != nil
+            didAcceptKeybind: false
         )
-        guard setOpening(newOpening, accepting: keybindOpenRequest) else { return .cancelled }
+        setOpening(newOpening, accepting: keybindOpenRequest)
 
         actionRevision += 1
         self.hideIndicatorOnNoSelection = hideIndicatorOnNoSelection
@@ -439,15 +438,15 @@ extension LoopManager {
         return .opened
     }
 
-    private func setOpening(_ opening: Opening, accepting request: KeybindOpenRequest?) -> Bool {
-        guard let request else {
-            self.opening = opening
-            return true
-        }
+    private func setOpening(_ opening: Opening, accepting request: KeybindOpenRequest?) {
+        var accepted = opening
+        accepted.didAcceptKeybind = true
 
         // The event tap must see the opening before it can handle the matching key-up.
-        return request.accept {
+        // Once it stops waiting, the key has reached the app, but its action still runs
+        guard let request, request.accept(beforeSignaling: { self.opening = accepted }) else {
             self.opening = opening
+            return
         }
     }
 

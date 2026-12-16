@@ -19,10 +19,6 @@ final class KeybindOpenRequest: Sendable {
     private let state = OSAllocatedUnfairLock(initialState: State.pending)
     private let resolved = DispatchSemaphore(value: 0)
 
-    var isPending: Bool {
-        state.withLock { $0 == .pending }
-    }
-
     func accept(beforeSignaling: () -> () = {}) -> Bool {
         resolve(.accepted, beforeSignaling: beforeSignaling)
     }
