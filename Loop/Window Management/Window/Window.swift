@@ -415,22 +415,33 @@ final class Window {
     }
 
     /// Presses the window's close button, so the app can still ask to save changes
-    func close() {
+    /// - Returns: whether the close was requested.
+    @discardableResult
+    func close() async -> Bool {
         if isOwnWindow {
-            Task { @MainActor in
-                ownNSWindow()?.performClose(nil)
+            let windowID = cgWindowID
+            let closed = await MainActor.run {
+                // Only this exact window, never the key window that `ownNSWindow` falls back to
+                guard let window = NSApp.windows.first(where: { $0.windowNumber == windowID }) else { return false }
+                window.performClose(nil)
+                return true
             }
-            return
+            if !closed {
+                log.error("Failed to close \(self): its window no longer exists")
+            }
+            return closed
         }
 
         do {
             guard let closeButton: AXUIElement = try axWindow.getValue(.closeButton) else {
                 log.error("Failed to close \(self): it has no close button")
-                return
+                return false
             }
             try closeButton.performAction(.press)
+            return true
         } catch {
             log.error("Failed to close \(self): \(error.localizedDescription)")
+            return false
         }
     }
 

@@ -176,8 +176,7 @@ final class WindowActionEngine {
             window.toggleHidden()
             return .noOp
         case .close:
-            window.close()
-            return .noOp
+            return await window.close() ? .noOp : .failed
         case .minimize:
             window.toggleMinimized()
             return .noOp
