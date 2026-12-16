@@ -32,13 +32,6 @@ struct LoopAutomationIdentityTests {
         #expect(LoopAutomationIdentity.ids(for: [halves(), halves(), portrait, halves()]) == ["halves", "halves-2", "portrait", "halves-3"])
     }
 
-    @Test func shippedBindingsKeepTheirLocalizedLegacyIDs() {
-        let shipped = RadialMenuBinding(configID: "top-cycle", target: .action(WindowAction("Rotar arriba", cycle: [WindowAction(.topHalf)])))
-        let renamed = RadialMenuBinding(configID: "top-cycle", target: .action(WindowAction("Top", cycle: [WindowAction(.topHalf)])))
-        #expect(LoopAutomationIdentity.legacyAliases(for: [shipped], in: [renamed]) == ["rotar-arriba": "top-cycle"])
-        #expect(LoopAutomationIdentity.legacyAliases(for: [shipped], in: []) == [:])
-    }
-
     @Test func targetsParseLikeSettingsFileActions() {
         #expect(LoopTarget("left-half") == .action("left-half"))
         #expect(LoopTarget("keybind:portrait") == .binding(.keybind, id: "portrait"))
@@ -282,6 +275,7 @@ struct LoopAutomationCatalogTests {
         let second = Keybind(keys: [.kVK_Return], target: .action(WindowAction(.center)))
         let catalog = makeCatalog(keybinds: [first, second])
 
+        #expect(catalog.keybindRows.map(\.id) == ["maximize", "center"])
         #expect(catalog.keybindRows.allSatisfy { !$0.isActive && $0.note == "Conflicts with another keybind" })
     }
 }

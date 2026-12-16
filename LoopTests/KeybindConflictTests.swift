@@ -61,12 +61,6 @@ struct KeybindConflictTests {
         #expect(snapshot.actionsByKeybind[second.keys]?.id == second.id)
     }
 
-    @Test func keybindsWithoutKeysDontConflict() {
-        let keybinds = [Keybind(target: .action(WindowAction(.maximize))), Keybind(target: .action(WindowAction(.center)))]
-
-        #expect(Keybind.conflictingIDs(in: keybinds, triggerKey: triggerKey).isEmpty)
-    }
-
     @Test func changingTheTriggerKeepsTheShortcutThatStillMatches() {
         let plain = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.center)))
         let shifted = Keybind(keys: [.kVK_Shift, .kVK_ANSI_A], target: .action(WindowAction(.maximize)))
@@ -80,17 +74,19 @@ struct KeybindConflictTests {
         #expect(Keybind.conflictingIDs(in: [plain, shifted], triggerKey: [.kVK_Shift], isTriggerSideDependent: false).isEmpty)
     }
 
-    @Test func keybindsOfOnlyModifiersArentSetAndDontRun() {
-        var modifiers = Keybind(keys: [.kVK_Command, .kVK_Shift], target: .action(WindowAction(.maximize)))
-        modifiers.bypassTriggerKey = true
+    @Test(arguments: [Set<CGKeyCode>(), [.kVK_Command, .kVK_Shift]])
+    func keybindsWithoutActionKeysAreUnassigned(keys: Set<CGKeyCode>) {
+        let first = Keybind(keys: keys, bypassTriggerKey: true, target: .action(WindowAction(.maximize)))
+        let second = Keybind(keys: keys, bypassTriggerKey: true, target: .action(WindowAction(.center)))
+        let keybinds = [first, second]
         let snapshot = WindowActionCache.snapshot(
-            linkResolver: BindingLinkResolver(keybinds: [modifiers, modifiers], gestures: [], radialMenuActions: []),
+            linkResolver: BindingLinkResolver(keybinds: keybinds, gestures: [], radialMenuActions: []),
             triggerKey: triggerKey,
             cycleBackwardsOnShiftPressed: false
         )
 
-        #expect(!modifiers.isAssigned)
+        #expect(!first.isAssigned)
         #expect(snapshot.bypassedActionsByKeybind.isEmpty)
-        #expect(Keybind.conflictingIDs(in: [modifiers, modifiers], triggerKey: triggerKey).isEmpty)
+        #expect(Keybind.conflictingIDs(in: keybinds, triggerKey: triggerKey).isEmpty)
     }
 }

@@ -62,34 +62,12 @@ enum LoopAutomationIdentity {
 
     /// The id the CLI shows for each of `kind`'s bindings. Gestures that open the radial menu can't be run, so they have none
     static func cliIDs(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [UUID: String] {
-        let reserved = resolver.linkedIDs(of: kind).union(legacyAliases(of: kind, in: resolver).keys)
+        let reserved = resolver.linkedIDs(of: kind)
         return switch kind {
         case .keybind: cliIDs(for: resolver.keybinds, reserving: reserved)
         case .gesture: cliIDs(for: resolver.gestures.filter { $0.bindingTarget != nil }, reserving: reserved)
         case .radialMenu: cliIDs(for: resolver.radialMenuActions, reserving: reserved)
         }
-    }
-
-    /// Localized IDs older versions published for the shipped bindings
-    static func legacyAliases(of kind: LoopBindingKind, in resolver: BindingLinkResolver) -> [String: String] {
-        switch kind {
-        case .keybind: legacyAliases(for: Keybind.defaults, in: resolver.keybinds)
-        case .gesture: [:]
-        case .radialMenu: legacyAliases(for: RadialMenuBinding.defaults, in: resolver.radialMenuActions)
-        }
-    }
-
-    static func legacyAliases<Binding: ActionBinding>(for defaults: [Binding], in bindings: [Binding]) -> [String: String] {
-        let configIDs = Set(bindings.compactMap(\.configID))
-        let oldIDs = ids(for: defaults.map { binding in
-            var binding = binding
-            binding.configID = nil
-            return binding
-        })
-        return Dictionary(uniqueKeysWithValues: zip(oldIDs, defaults).compactMap { oldID, binding in
-            guard let configID = binding.configID, configID != oldID, configIDs.contains(configID) else { return nil }
-            return (oldID, configID)
-        })
     }
 
     private static func cliIDs(for bindings: [some ActionBinding], reserving reserved: Set<String>) -> [UUID: String] {

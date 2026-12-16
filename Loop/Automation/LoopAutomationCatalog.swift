@@ -165,12 +165,8 @@ struct LoopAutomationCatalog {
     }
 
     func binding(of kind: LoopBindingKind, id: String) -> Binding? {
-        let rows = bindings(of: kind)
         let id = id.lowercased()
-        if let exact = rows.first(where: { $0.id?.lowercased() == id }) { return exact }
-
-        guard let configID = LoopAutomationIdentity.legacyAliases(of: kind, in: resolver)[id] else { return nil }
-        return rows.first { $0.id == configID }
+        return bindings(of: kind).first { $0.id?.lowercased() == id }
     }
 
     // MARK: - Ids

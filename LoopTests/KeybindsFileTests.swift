@@ -61,9 +61,11 @@ struct KeybindsFileTests {
     @Test func importedKeybindsGetNewIDs() throws {
         let original = Keybind(keys: [.kVK_Return], target: .action(WindowAction("Halves", cycle: [.init(.leftHalf)])))
         let (_, imported) = try roundTrip(original)
+        let originalStep = try #require(original.target.action?.cycle?.first)
+        let importedStep = try #require(imported.target.action?.cycle?.first)
 
         #expect(imported.id != original.id)
-        #expect(imported.target.action?.cycle?.first?.id != original.target.action?.cycle?.first?.id)
+        #expect(importedStep.id != originalStep.id)
     }
 
     @Test func linksAreExportedAsTheActionsTheyRun() {
@@ -117,20 +119,21 @@ struct KeybindsFileTests {
         #expect(file.importedKeybinds(keepingConfigIDsNotIn: existing).map(\.configID) == [nil, "free", nil, nil, "upper", nil])
     }
 
-    @Test func mergingPreservesExistingChordsAndReservesDanglingLinkIDs() {
-        let existing = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.custom, name: "Portrait")))
-        let slot = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "missing")))
+    @Test func mergingPreservesExistingChordsAndIDs() {
+        let existing = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
+        let slot = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "maximize")))
         let resolver = BindingLinkResolver(keybinds: [existing], gestures: [], radialMenuActions: [slot])
         let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
             Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.custom, name: "Wide"))),
-            Keybind(configID: "missing", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center))),
-            Keybind(keys: [.kVK_ANSI_B], target: .action(WindowAction(.maximize)))
+            Keybind(configID: "maximize", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center))),
+            Keybind(keys: [.kVK_ANSI_B], target: .action(WindowAction(.maximize))),
+            Keybind(configID: "maximize-2", keys: [.kVK_ANSI_C], target: .action(WindowAction(.leftHalf)))
         ])
 
         let merged = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
-        #expect(merged.map(\.keys) == [[.kVK_ANSI_B]])
-        #expect(merged.first?.target.action?.direction == .center)
-        #expect(merged.first?.configID == nil)
+        #expect(merged.map(\.keys) == [[.kVK_ANSI_B], [.kVK_ANSI_C]])
+        #expect(merged.map { $0.target.action?.direction } == [.center, .leftHalf])
+        #expect(merged.map(\.configID) == [nil, nil])
     }
 
     @Test func replacingPreservesLiveLinkIDsAndReservesDanglingOnes() {
@@ -242,24 +245,6 @@ struct KeybindsFileTests {
         )
         #expect(withoutConflict.count == 1)
         #expect(withoutConflict.first?.target.action?.cycleActions?.map(\.direction) == [.center])
-    }
-
-    @Test @MainActor func mergingPreservesAnExistingDerivedID() {
-        let unnamed = Keybind(keys: [.kVK_ANSI_A], target: .action(WindowAction(.maximize)))
-        let slot = RadialMenuBinding(target: .link(BindingLink(.keybind, id: "maximize")))
-        let resolver = BindingLinkResolver(keybinds: [unnamed], gestures: [], radialMenuActions: [slot])
-        let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [
-            Keybind(configID: "maximize-2", keys: [.kVK_ANSI_B], target: .action(WindowAction(.center))),
-            Keybind(configID: "external", keys: [.kVK_ANSI_C], target: .action(WindowAction(.maximize)))
-        ])
-        let new = file.keybindsToMerge(with: resolver, triggerKey: [.kVK_Function], isTriggerSideDependent: false)
-        let catalog = LoopAutomationCatalog(
-            resolver: BindingLinkResolver(keybinds: resolver.keybinds + new, gestures: [], radialMenuActions: [slot]),
-            triggerKey: [.kVK_Function]
-        )
-
-        #expect(new.map(\.configID) == [nil, "external"])
-        #expect(catalog.binding(of: .keybind, id: "maximize-2")?.identity == unnamed.identity)
     }
 
     @Test func filesFromOlderVersionsUseTheTriggerKey() throws {

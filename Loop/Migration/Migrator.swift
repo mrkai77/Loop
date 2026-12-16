@@ -71,7 +71,7 @@ struct SavedKeybindsFormat: Codable {
         cycleBackwardsOnShiftPressed: Bool = false
     ) -> [Keybind] {
         let existing = resolver.keybinds
-        let reserved = resolver.linkedIDs(of: .keybind).union(LoopAutomationIdentity.legacyAliases(of: .keybind, in: resolver).keys)
+        let reserved = resolver.linkedIDs(of: .keybind)
         let imports = importedKeybinds(keepingConfigIDsNotIn: existing, reservingConfigIDs: reserved)
         var usedConflictKeys = Set(existing.compactMap {
             $0.conflictKey(triggerKey: triggerKey, isTriggerSideDependent: isTriggerSideDependent)

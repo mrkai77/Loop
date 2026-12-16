@@ -200,15 +200,17 @@ struct BindingLinkTests {
         #expect(selection?.action.id == step.id)
     }
 
-    @Test func linksToACycleShareOnlyTheStashStorageID() {
+    @Test func linksToACycleShareOnlyTheStashStorageID() throws {
         let cycle = Keybind(keys: [.kVK_ANSI_C], target: .action(WindowAction(cycle: [WindowAction(.stash), WindowAction(.leftHalf)])))
         let linked = RadialMenuBinding(target: .link(link(to: cycle)))
         let resolver = resolver(keybinds: [cycle], radialMenuActions: [linked])
 
-        let own = cycle.resolvedAction(with: resolver)?.cycleActions ?? []
-        let linkedActions = linked.resolvedAction(with: resolver)?.cycleActions ?? []
-        #expect(linkedActions.map(\.id).allSatisfy { id in !own.map(\.id).contains(id) })
-        #expect(linkedActions.first?.stashID == own.first?.id)
+        let own = try #require(cycle.resolvedAction(with: resolver)?.cycleActions)
+        let linkedActions = try #require(linked.resolvedAction(with: resolver)?.cycleActions)
+        let stash = try #require(own.first)
+        #expect(linkedActions.map(\.direction) == [.stash, .leftHalf])
+        #expect(Set(linkedActions.map(\.id)).isDisjoint(with: own.map(\.id)))
+        #expect(linkedActions.first?.stashID == stash.id)
     }
 
     @Test func stashAliasesKeepTheirOwnKeysAndRadialSlots() throws {
@@ -303,20 +305,17 @@ struct BindingLinkTests {
         #expect(!resolver.canBeLinked(radialGesture.identity))
     }
 
-    @Test func aKeybindsActionSharesItsID() {
-        var keybind = Keybind(target: .action(WindowAction(.center)))
-        keybind.target = .action(WindowAction(.maximize))
-
-        #expect(keybind.target.action?.id == keybind.id)
-    }
-
     @Test func slotsRunWhatTheBindingTheyLinkToRan() {
         let linkedSlot = RadialMenuBinding(target: .link(link(to: maximize)))
-        let resolver = resolver(keybinds: [maximize], radialMenuActions: [linkedSlot, slot])
-        let fromKeybind = maximize.resolvedAction(with: resolver)
+        var edited = maximize
+        edited.target = .action(WindowAction(.center))
+        let resolver = resolver(keybinds: [edited], radialMenuActions: [linkedSlot, slot])
+        let fromKeybind = edited.resolvedAction(with: resolver)
         let fromSlot = linkedSlot.resolvedAction(with: resolver)
 
+        #expect(fromKeybind?.id == maximize.id)
         #expect(fromSlot?.id == linkedSlot.id)
+        #expect(fromSlot?.direction == .center)
         #expect(fromKeybind.map { linkedSlot.runs($0, with: resolver) } == true)
         #expect(fromSlot.map { linkedSlot.runs($0, with: resolver) } == true)
         #expect(fromKeybind.map { slot.runs($0, with: resolver) } == false)
