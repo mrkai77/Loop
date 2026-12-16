@@ -20,8 +20,8 @@ final class IconConfigurationModel: ObservableObject {
         .init(localized: "Locked icon message 4", defaultValue: "This icon is locked, but your potential is not!"),
         .init(localized: "Locked icon message 5", defaultValue: "Keep Looping, and this icon will be yours in no time."),
         .init(localized: "Locked icon message 6", defaultValue: "This icon is still under wraps, stay tuned!"),
-        .init(localized: "Locked icon message 7", defaultValue: "Some icons are worth the wait, don't you think?"),
-        .init(localized: "Locked icon message 8", defaultValue: "Not yet, but you're closer than you were yesterday!"),
+        .init(localized: "Locked icon message 7", defaultValue: "Some icons are worth the wait, don’t you think?"),
+        .init(localized: "Locked icon message 8", defaultValue: "Not yet, but you’re closer than you were yesterday!"),
         .init(localized: "Locked icon message 9", defaultValue: "Unlocking this icon is just a matter of time and Loops."),
         .init(localized: "Locked icon message 10", defaultValue: "This icon is like a fine wine, it needs more time."),
         .init(localized: "Locked icon message 11", defaultValue: "Stay curious, and soon this icon will be within your reach."),
@@ -34,13 +34,13 @@ final class IconConfigurationModel: ObservableObject {
         .init(localized: "Locked icon message 18", defaultValue: "Every Loop brings you closer to the treasure that awaits."),
         .init(localized: "Locked icon message 19", defaultValue: "With each Loop, the lock on this icon weakens."),
         .init(localized: "Locked icon message 20", defaultValue: "Loop after Loop, your dedication carves the key to success."),
-        .init(localized: "Locked icon message 21", defaultValue: "The icons are not just unlocked; they're earned, Loop by Loop."),
+        .init(localized: "Locked icon message 21", defaultValue: "The icons are not just unlocked; they’re earned, Loop by Loop."),
         .init(localized: "Locked icon message 22", defaultValue: "As the Loops accumulate, so too will your collection of icons."),
         .init(localized: "Locked icon message 23", defaultValue: "Think of each Loop as a riddle, solving the mystery of the locked icon."),
         .init(localized: "Locked icon message 24", defaultValue: "Your persistence in Looping is the master key to all icons."),
         .init(localized: "Locked icon message 25", defaultValue: "Loop around the obstacles; your reward is just beyond them."),
         .init(localized: "Locked icon message 26", defaultValue: "Each Loop you complete plants the seeds for icons to grow."),
-        .init(localized: "Locked icon message 27", defaultValue: "Like the moon's phases, your icons will reveal themselves in cycles of Loops."),
+        .init(localized: "Locked icon message 27", defaultValue: "Like the moon’s phases, your icons will reveal themselves in cycles of Loops."),
         .init(localized: "Locked icon message 28", defaultValue: "The icons await, hidden behind the veil of Loops yet to be made.")
     ]
     private var shuffledTexts: [String] = []

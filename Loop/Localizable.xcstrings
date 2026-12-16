@@ -178,6 +178,172 @@
         }
       }
     },
+    "%@ · %@" : {
+      "comment" : "An unassigned gesture's position and the steps of its cycle, in the action picker",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@・%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "comment" : "A gesture and where it is performed, in the action picker",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（%@）"
+          }
+        }
+      }
+    },
     "%@ & %lld more" : {
       "comment" : "The name of an unnamed cycle with more than one action, like “Maximize & 2 more”",
       "localizations" : {
@@ -346,255 +512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
-          }
-        }
-      }
-    },
-    "%@ (%@)" : {
-      "comment" : "A gesture and where it is performed, in the action picker",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（%@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（%@）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（%@）"
-          }
-        }
-      }
-    },
-    "%@ → %@" : {
-      "comment" : "Consecutive steps of a cycle in the action picker",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ← %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ → %@"
-          }
-        }
-      }
-    },
-    "%@ · %@" : {
-      "comment" : "An unassigned gesture's position and the steps of its cycle, in the action picker",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@・%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "nl-BE" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · %@"
           }
         }
       }
@@ -2193,8 +2110,98 @@
         }
       }
     },
+    "Accessibility Request: Title (macOS 27.3)" : {
+      "comment" : "Title of the alert asking for permission in macOS 27.3 and later. Uses the wording of the Override System Protections button in System Settings",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج %@ إلى تجاوز حمايات النظام"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ muss Schutzfunktionen des Systems umgehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ Needs to Override System Protections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita anular las protecciones del sistema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doit ignorer les protections système"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ deve ignorare le protezioni di sistema"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はシステム保護を上書きする必要があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 시스템 보호 기능을 오버라이드해야 합니다"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ moet systeembeveiligingen opheffen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ musi obejść ochronę systemową"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Precisa Ignorar as Proteções do Sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ нужно обойти защиту системы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要覆盖系统保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要覆蓋系統防護"
+          }
+        }
+      }
+    },
     "Accessibility Request: Title (macOS 27)" : {
-      "comment" : "Title of the alert asking for permission, using the name of the privacy pane in macOS 27 and later",
+      "comment" : "Title of the alert asking for permission, using the name of the privacy pane in macOS 27 before 27.3",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8578,7 +8585,7 @@
       }
     },
     "Device Control and Data Access" : {
-      "comment" : "Name of the privacy pane in macOS 27 and later, shown as a permission in settings",
+      "comment" : "Name of the privacy pane in macOS 27 before 27.3, shown as a permission in settings",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14528,7 +14535,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've unlocked a new icon: %@!"
+            "value" : "You’ve unlocked a new icon: %@!"
           }
         },
         "es" : {
@@ -14617,7 +14624,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've already looped 25 times! As a reward, here's new icon: %@. Continue to loop more to unlock new icons!"
+            "value" : "You’ve already looped 25 times! As a reward, here’s new icon: %@. Continue to loop more to unlock new icons!"
           }
         },
         "es" : {
@@ -19006,7 +19013,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some icons are worth the wait, don't you think?"
+            "value" : "Some icons are worth the wait, don’t you think?"
           }
         },
         "es" : {
@@ -19094,7 +19101,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not yet, but you're closer than you were yesterday!"
+            "value" : "Not yet, but you’re closer than you were yesterday!"
           }
         },
         "es" : {
@@ -20238,7 +20245,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The icons are not just unlocked; they're earned, Loop by Loop."
+            "value" : "The icons are not just unlocked; they’re earned, Loop by Loop."
           }
         },
         "es" : {
@@ -20766,7 +20773,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Like the moon's phases, your icons will reveal themselves in cycles of Loops."
+            "value" : "Like the moon’s phases, your icons will reveal themselves in cycles of Loops."
           }
         },
         "es" : {
@@ -24155,7 +24162,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Engage! …in the current version, it's the latest."
+            "value" : "Engage! …in the current version, it’s the latest."
           }
         },
         "es" : {
@@ -24331,7 +24338,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're in the clear, no updates in the atmosphere!"
+            "value" : "You’re in the clear, no updates in the atmosphere!"
           }
         },
         "es" : {
@@ -24595,7 +24602,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New version? Sorry, we're too attached to this one."
+            "value" : "New version? Sorry, we’re too attached to this one."
           }
         },
         "es" : {
@@ -24771,7 +24778,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I'm giving it all she's got, Captain! No updates!"
+            "value" : "I’m giving it all she’s got, Captain! No updates!"
           }
         },
         "es" : {
@@ -24947,7 +24954,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've got the precious, no updates needed!"
+            "value" : "You’ve got the precious, no updates needed!"
           }
         },
         "es" : {
@@ -25123,7 +25130,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not the update you're looking for!"
+            "value" : "This is not the update you’re looking for!"
           }
         },
         "es" : {
@@ -25211,7 +25218,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We've misplaced the 'Update' button. Oops!"
+            "value" : "We’ve misplaced the “Update” button. Oops!"
           }
         },
         "es" : {
@@ -25739,7 +25746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winter is coming. Updates aren't yet."
+            "value" : "Winter is coming. Updates aren’t yet."
           }
         },
         "es" : {
@@ -26091,7 +26098,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're cruising on the latest tech!"
+            "value" : "You’re cruising on the latest tech!"
           }
         },
         "es" : {
@@ -26355,7 +26362,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've already got the best Loop!"
+            "value" : "You’ve already got the best Loop!"
           }
         },
         "es" : {
@@ -26707,7 +26714,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "99 problems, updates ain't one."
+            "value" : "99 problems, updates ain’t one."
           }
         },
         "es" : {
@@ -26971,7 +26978,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beggars can't be… updaters."
+            "value" : "Beggars can’t be… updaters."
           }
         },
         "es" : {
@@ -27059,7 +27066,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Money can't buy… updates."
+            "value" : "Money can’t buy… updates."
           }
         },
         "es" : {
@@ -27851,7 +27858,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're up to date :)"
+            "value" : "You’re up to date :)"
           }
         },
         "es" : {
@@ -29055,6 +29062,1266 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "窺視區域大小"
+          }
+        }
+      }
+    },
+    "Permission Guide: Add Title" : {
+      "comment" : "Permission guide hint shown under System Settings, telling the user to click the + button below the app list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على زر الإضافة (+) أسفل القائمة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke unter der Liste auf „Hinzufügen“ (+)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Click the Add button (+) below the list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en el botón Añadir (+) debajo de la lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur le bouton Ajouter (+) sous la liste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic sul pulsante Aggiungi (+) sotto l’elenco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストの下にある追加ボタン（+）をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록 아래의 추가 버튼(+)을 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op de knop Voeg toe (+) onder de lijst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij przycisk Dodaj (+) pod listą"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique no botão Adicionar (+) abaixo da lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите кнопку «Добавить» (+) под списком"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按列表下方的添加按钮（+）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下列表下方的加入按鈕（+）"
+          }
+        }
+      }
+    },
+    "Permission Guide: Add Subtitle" : {
+      "comment" : "Permission guide hint under the title telling the user to click +",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثم اختر %@ من القائمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle dann %@ im Menü aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Then choose %@ from the menu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, elige %@ en el menú."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ensuite %@ dans le menu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poi scegli %@ dal menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に、メニューから%@を選択します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그런 다음 메뉴에서 %@을(를) 선택하세요."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies daarna %@ in het menu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następnie wybierz %@ z menu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, escolha %@ no menu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затем выберите %@ в меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然后从菜单中选择%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後從選單中選擇%@。"
+          }
+        }
+      }
+    },
+    "Permission Guide: Choose From Menu Title" : {
+      "comment" : "Permission guide hint shown while System Settings' + menu is open",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle %@ aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を選択します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 선택하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇%@"
+          }
+        }
+      }
+    },
+    "Permission Guide: Choose From Menu Subtitle" : {
+      "comment" : "Permission guide hint: where the app is in System Settings' + menu",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضمن «مطلوبة مؤخرًا»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter „Zuletzt angefordert“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Under Recently Requested"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En “Solicitudes recientes”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous « Demande récente »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “Richieste recenti”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“最近の要求”の下にあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“최근 요청” 아래에 있습니다"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onder “Recent aangevraagd”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W sekcji „Ostatnie prośby”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em “Solicitações recentes”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделе «Недавно запрошено»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位于“最近请求”下方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位於“最近要求”下方"
+          }
+        }
+      }
+    },
+    "Permission Guide: Select App Title" : {
+      "comment" : "Permission guide hint shown while System Settings' app picker is open",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر %@، ثم انقر على «فتح»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle %@ aus und klicke dann auf „Öffnen“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose %@, then click Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige %@ y haz clic en “Abrir”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez %@, puis cliquez sur « Ouvrir »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli %@, poi fai clic su “Apri”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を選択して“開く”をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 선택한 다음 “열기”를 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies %@ en klik op “Open”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz %@, a następnie kliknij „Otwórz”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha %@ e clique em “Abrir”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите %@ и нажмите «Открыть»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择%@，然后点按“打开”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇%@，然後按一下“打開”"
+          }
+        }
+      }
+    },
+    "Permission Guide: Select App Subtitle" : {
+      "comment" : "Permission guide hint: where to find the app in the app picker",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في مجلد «التطبيقات»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Ordner „Programme“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In your Applications folder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu carpeta Aplicaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans votre dossier Applications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella cartella Applicazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“アプリケーション”フォルダ内にあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“응용 프로그램” 폴더에 있습니다"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In je map Apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W folderze Aplikacje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na sua pasta Aplicativos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В папке «Программы»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位于“应用程序”文件夹中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位於“應用程式”檔案夾中"
+          }
+        }
+      }
+    },
+    "Permission Guide: Override Title" : {
+      "comment" : "Permission guide hint for the sheet that offers Override System Protections or Choose Apps. Use the button name exactly as macOS shows it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على «تجاوز حمايات النظام»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „Schutzfunktionen des Systems umgehen“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Click Override System Protections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en “Anular protecciones del sistema”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « Ignorer les protections système »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su “Ignora protezioni di sistema”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“システム保護を上書き”をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“시스템 보호 기능 오버라이드”를 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op “Opheffing systeembeveiligingen”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij „Obejście ochrony systemowej”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em “Ignorar Proteções do Sistema”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Обойти защиту системы»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按“覆盖系统保护”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下“覆蓋系統防護”"
+          }
+        }
+      }
+    },
+    "Permission Guide: Override Subtitle" : {
+      "comment" : "Permission guide hint explaining why the app needs every app rather than chosen apps",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينقل %@ النوافذ في كل التطبيقات، لذلك يحتاج إلى الوصول إليها جميعًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bewegt Fenster in jeder App und braucht deshalb Zugriff auf alle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ moves windows in every app, so it needs access to all of them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mueve ventanas de todas las apps, así que necesita acceso a todas ellas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ déplace les fenêtres de toutes les apps, il a donc besoin d’accéder à chacune d’elles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sposta le finestre di tutte le app, quindi ha bisogno di accedere a tutte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はすべてのアプリのウインドウを移動するため、すべてのアプリへのアクセスが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) 모든 앱의 윈도우를 이동하므로 모든 앱에 대한 접근 권한이 필요합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ verplaatst vensters in elke app en heeft daarom toegang tot alle apps nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ przesuwa okna we wszystkich aplikacjach, więc potrzebuje dostępu do każdej z nich."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ move janelas em todos os apps, por isso precisa de acesso a todos eles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ перемещает окна во всех приложениях, поэтому ему нужен доступ ко всем ним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@会移动所有App中的窗口，因此需要访问所有App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@會移動所有App中的視窗，因此需要取用所有App。"
+          }
+        }
+      }
+    },
+    "Permission Guide: Allow Title" : {
+      "comment" : "Permission guide hint shown beside the Allow button of the permission review sheet. Use the button name exactly as macOS shows it",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثم انقر على «السماح بتجاوز حمايات النظام والتطبيقات»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke dann auf „Umgehen der Schutzfunktionen für System und Apps erlauben“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Then click Allow System & App Protection Override"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, haz clic en “Permitir anular las protecciones del sistema y las apps”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez ensuite sur « Permettre d’ignorer les protections du système et des apps »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poi fai clic su “Consenti di ignorare le protezioni di sistema e app”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に、“システムとアプリの保護の上書きを許可”をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그런 다음 “‘시스템 및 앱 보호 기능 오버라이드’ 허용”을 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik daarna op “Sta 'Opheffing systeem- en appbeveiliging' toe”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następnie kliknij „Pozwól na obchodzenie ochrony systemowej i aplikacji”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, clique em “Permitir Anulação da Proteção do Sistema e dos Apps”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затем нажмите «Разрешить обход защиты системы и приложений»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然后点按“允许系统与App保护覆盖”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "然後按一下“允許覆蓋系統與App防護”"
+          }
+        }
+      }
+    },
+    "Permission Guide: Allow Subtitle" : {
+      "comment" : "Permission guide hint: what happens after clicking Allow",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيطلب macOS بعد ذلك كلمة السر أو Touch ID."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt dann nach deinem Passwort oder Touch ID."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "macOS then asks for your password or Touch ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te pedirá tu contraseña o Touch ID."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous demandera ensuite votre mot de passe ou Touch ID."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti chiederà la password o Touch ID."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後、macOSがパスワードまたはTouch IDを求めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그러면 macOS에서 암호 또는 Touch ID를 요청합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vraagt daarna om je wachtwoord of Touch ID."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi wtedy o hasło lub Touch ID."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em seguida, o macOS pede sua senha ou Touch ID."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого macOS запросит пароль или Touch ID."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS随后会要求输入密码或使用触控ID。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS接著會要求輸入密碼或使用Touch ID。"
+          }
+        }
+      }
+    },
+    "Permission Guide: Review Title" : {
+      "comment" : "Permission guide hint for the sheet that lists every permission with an OK button",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على «موافق» لكل إذن"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke bei jeder Berechtigung auf „OK“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Click OK on each permission"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en “Aceptar” en cada permiso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « OK » pour chaque autorisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su “OK” per ogni autorizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各権限で“OK”をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 권한에서 “확인”을 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik bij elke toestemming op “OK”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij „OK” przy każdym uprawnieniu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em “OK” em cada permissão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «OK» для каждого разрешения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每项权限上点按“好”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每項權限上按一下“好”"
+          }
+        }
+      }
+    },
+    "Permission Guide: Review Subtitle" : {
+      "comment" : "Permission guide hint reassuring the user about the permission review sheet",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض macOS كل ما قد يسمح به هذا الإذن، لكن %@ يستخدمه فقط لإدارة نوافذك والاستجابة لاختصاراتك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS listet alles auf, was diese Berechtigung erlauben könnte, aber %@ nutzt sie nur, um deine Fenster zu verwalten und auf deine Tastenkürzel zu reagieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "macOS lists everything this permission could allow, but %@ only uses it to manage your windows and respond to your shortcuts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS muestra todo lo que este permiso podría permitir, pero %@ solo lo usa para gestionar tus ventanas y responder a tus atajos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS liste tout ce que cette autorisation pourrait permettre, mais %@ ne l’utilise que pour gérer vos fenêtres et répondre à vos raccourcis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS elenca tutto ciò che questa autorizzazione potrebbe consentire, ma %@ la usa solo per gestire le tue finestre e rispondere alle tue scorciatoie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSにはこの権限で許可される可能性のあるすべての操作が表示されますが、%@はウインドウの管理とショートカットへの応答にのみ使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에는 이 권한으로 허용될 수 있는 모든 항목이 표시되지만, %@은(는) 윈도우를 관리하고 단축키에 반응하는 데에만 사용합니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS toont alles wat deze toestemming mogelijk maakt, maar %@ gebruikt ze alleen om je vensters te beheren en op je sneltoetsen te reageren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wymienia wszystko, na co to uprawnienie mogłoby pozwolić, ale %@ używa go tylko do zarządzania oknami i reagowania na skróty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS lista tudo o que essa permissão poderia permitir, mas o %@ só a usa para gerenciar suas janelas e responder aos seus atalhos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перечисляет всё, что может позволить это разрешение, но %@ использует его только для управления окнами и реакции на ваши сочетания клавиш."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS会列出此权限可能允许的所有操作，但%@仅用它来管理你的窗口和响应你的快捷键。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS會列出此權限可能允許的所有操作，但%@只會用它來管理你的視窗並回應你的快速鍵。"
+          }
+        }
+      }
+    },
+    "Permission Guide: Choose Apps Title" : {
+      "comment" : "Permission guide hint when the user picked Choose Apps instead of Override System Protections",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انقر على «إلغاء»"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „Abbrechen“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Click Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en “Cancelar”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « Annuler »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su “Annulla”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“キャンセル”をクリックします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“취소”를 클릭하세요"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op “Annuleer”"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij „Anuluj”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em “Cancelar”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Отменить»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按“取消”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下“取消”"
+          }
+        }
+      }
+    },
+    "Permission Guide: Choose Apps Subtitle" : {
+      "comment" : "Permission guide hint explaining how to get back on track from the Choose Apps list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج %@ إلى الوصول إلى كل التطبيقات، وليس بعضها فقط. ثم انقر على «تجاوز حمايات النظام»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht Zugriff auf jede App, nicht nur auf einige. Klicke dann auf „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ needs access to every app, not just a few. Then click Override System Protections."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita acceso a todas las apps, no solo a algunas. Después, haz clic en “Anular protecciones del sistema”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin d’accéder à toutes les apps, pas seulement à quelques-unes. Cliquez ensuite sur « Ignorer les protections système »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha bisogno di accedere a tutte le app, non solo ad alcune. Poi fai clic su “Ignora protezioni di sistema”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@には一部ではなく、すべてのアプリへのアクセスが必要です。その後、“システム保護を上書き”をクリックします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) 일부가 아닌 모든 앱에 대한 접근 권한이 필요합니다. 그런 다음 “시스템 보호 기능 오버라이드”를 클릭하세요."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft toegang tot elke app nodig, niet alleen tot een paar. Klik daarna op “Opheffing systeembeveiligingen”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ potrzebuje dostępu do wszystkich aplikacji, nie tylko do kilku. Następnie kliknij „Obejście ochrony systemowej”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %@ precisa de acesso a todos os apps, não só a alguns. Depois, clique em “Ignorar Proteções do Sistema”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ нужен доступ ко всем приложениям, а не только к некоторым. Затем нажмите «Обойти защиту системы»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要访问所有App，而不仅仅是部分App。然后点按“覆盖系统保护”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@需要取用所有App，而不只是部分App。然後按一下“覆蓋系統防護”。"
           }
         }
       }
@@ -36673,6 +37940,89 @@
         }
       }
     },
+    "System & App Protection Override" : {
+      "comment" : "Name of the privacy pane in macOS 27.3 and later, shown as a permission in settings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز حماية النظام والتطبيقات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulación de las protecciones del sistema y las apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections du système et des apps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema e app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムとアプリの保護の上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 및 앱 보호 기능 오버라이드"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeem- en appbeveiliging"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej i aplikacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteção do Sistema e dos Apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обход защиты системы и приложений"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統與App防護"
+          }
+        }
+      }
+    },
     "Takes priority over the radial menu." : {
       "comment" : "Tooltip shown on a gesture in settings that overrides one direction of a radial menu gesture using the same finger count",
       "localizations" : {
@@ -42235,7 +43585,7 @@
         }
       }
     },
-    "You can't export something that doesn't exist!" : {
+    "You can’t export something that doesn’t exist!" : {
       "comment" : "Description for an alert shown when the user tries to export keybinds but none exist.",
       "localizations" : {
         "ar" : {
@@ -42253,7 +43603,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can't export something that doesn't exist!"
+            "value" : "You can’t export something that doesn’t exist!"
           }
         },
         "es" : {
@@ -42324,7 +43674,7 @@
         }
       }
     },
-    "You've looped %lld times!" : {
+    "You’ve looped %lld times!" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -42341,7 +43691,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've looped %lld times!"
+            "value" : "You’ve looped %lld times!"
           }
         },
         "es" : {
@@ -42412,7 +43762,7 @@
         }
       }
     },
-    "You've looped… uhh… I… lost count…" : {
+    "You’ve looped… uhh… I… lost count…" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -42429,7 +43779,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You've looped… uhh… I… lost count…"
+            "value" : "You’ve looped… uhh… I… lost count…"
           }
         },
         "es" : {

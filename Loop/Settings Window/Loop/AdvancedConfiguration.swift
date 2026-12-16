@@ -463,9 +463,12 @@ struct AdvancedConfigurationView: View {
                         .foregroundStyle(.green)
                 }
 
-                // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access
-                if #available(macOS 27, *) {
-                    Text("Device Control and Data Access", comment: "Name of the privacy pane in macOS 27 and later, shown as a permission in settings")
+                // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access,
+                // and macOS 27.3 moved the permission into System & App Protection Override
+                if #available(macOS 27.3, *) {
+                    Text("System & App Protection Override", comment: "Name of the privacy pane in macOS 27.3 and later, shown as a permission in settings")
+                } else if #available(macOS 27, *) {
+                    Text("Device Control and Data Access", comment: "Name of the privacy pane in macOS 27 before 27.3, shown as a permission in settings")
                 } else {
                     Text("Accessibility access", comment: "Name of the privacy pane in macOS 26 and earlier, shown as a permission in settings")
                 }

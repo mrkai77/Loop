@@ -155,7 +155,7 @@ enum Migrator {
                     comment: "Title for an alert shown when the user tries to export keybinds but none exist."
                 ),
                 informativeText: String(
-                    localized: "You can't export something that doesn't exist!",
+                    localized: "You can’t export something that doesn’t exist!",
                     comment: "Description for an alert shown when the user tries to export keybinds but none exist."
                 )
             )

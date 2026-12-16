@@ -46,40 +46,40 @@ final class AboutConfigurationModel: ObservableObject {
 
     /// A max of 28 W's can fit in here :)
     private let upToDateText: [String] = [
-        .init(localized: "No updates available message 01", defaultValue: "Engage! …in the current version, it's the latest."),
+        .init(localized: "No updates available message 01", defaultValue: "Engage! …in the current version, it’s the latest."),
         .init(localized: "No updates available message 02", defaultValue: "This app is more up to date than my diary entries!"),
-        .init(localized: "No updates available message 03", defaultValue: "You're in the clear, no updates in the atmosphere!"),
+        .init(localized: "No updates available message 03", defaultValue: "You’re in the clear, no updates in the atmosphere!"),
         .init(localized: "No updates available message 04", defaultValue: "The odds are ever in your favor, no updates today!"),
         .init(localized: "No updates available message 05", defaultValue: "Our app is on a digital diet. No new bytes allowed."),
-        .init(localized: "No updates available message 06", defaultValue: "New version? Sorry, we're too attached to this one."),
+        .init(localized: "No updates available message 06", defaultValue: "New version? Sorry, we’re too attached to this one."),
         .init(localized: "No updates available message 07", defaultValue: "Your Loop is Loopier than ever, no updates found!"),
-        .init(localized: "No updates available message 08", defaultValue: "I'm giving it all she's got, Captain! No updates!"),
+        .init(localized: "No updates available message 08", defaultValue: "I’m giving it all she’s got, Captain! No updates!"),
         .init(localized: "No updates available message 09", defaultValue: "In a galaxy far, far away… still no updates!"),
-        .init(localized: "No updates available message 10", defaultValue: "You've got the precious, no updates needed!"),
+        .init(localized: "No updates available message 10", defaultValue: "You’ve got the precious, no updates needed!"),
         .init(localized: "No updates available message 11", defaultValue: "Riding at warp speed, no updates in sight!"),
-        .init(localized: "No updates available message 12", defaultValue: "This is not the update you're looking for!"),
-        .init(localized: "No updates available message 13", defaultValue: "We've misplaced the 'Update' button. Oops!"),
+        .init(localized: "No updates available message 12", defaultValue: "This is not the update you’re looking for!"),
+        .init(localized: "No updates available message 13", defaultValue: "We’ve misplaced the “Update” button. Oops!"),
         .init(localized: "No updates available message 14", defaultValue: "I swear it was here somewhere… one sec"),
         .init(localized: "No updates available message 15", defaultValue: "An apple a day keeps the… updates away."),
         .init(localized: "No updates available message 16", defaultValue: "May the Force be with you… next time!"),
         .init(localized: "No updates available message 17", defaultValue: "The Force is strong with this version!"),
         .init(localized: "No updates available message 18", defaultValue: "Just a small town app, same old version"),
-        .init(localized: "No updates available message 19", defaultValue: "Winter is coming. Updates aren't yet."),
+        .init(localized: "No updates available message 19", defaultValue: "Winter is coming. Updates aren’t yet."),
         .init(localized: "No updates available message 20", defaultValue: "Sweet dreams are made of… no updates"),
         .init(localized: "No updates available message 21", defaultValue: "The update fairy skipped us this week."),
         .init(localized: "No updates available message 22", defaultValue: "Stay sharp, more intel coming soon!"),
-        .init(localized: "No updates available message 23", defaultValue: "You're cruising on the latest tech!"),
+        .init(localized: "No updates available message 23", defaultValue: "You’re cruising on the latest tech!"),
         .init(localized: "No updates available message 24", defaultValue: "We’ll be back. With updates… later"),
         .init(localized: "No updates available message 25", defaultValue: "A penny for your… lack of updates."),
-        .init(localized: "No updates available message 26", defaultValue: "You've already got the best Loop!"),
+        .init(localized: "No updates available message 26", defaultValue: "You’ve already got the best Loop!"),
         .init(localized: "No updates available message 27", defaultValue: "One does not simply update Loop."),
         .init(localized: "No updates available message 28", defaultValue: "All work and no… no updates…"),
         .init(localized: "No updates available message 29", defaultValue: "A watched pot never… updates."),
-        .init(localized: "No updates available message 30", defaultValue: "99 problems, updates ain't one."),
+        .init(localized: "No updates available message 30", defaultValue: "99 problems, updates ain’t one."),
         .init(localized: "No updates available message 31", defaultValue: "I… uhh… one sec I lost it"),
         .init(localized: "No updates available message 32", defaultValue: "You’ve leveled up to the max!"),
-        .init(localized: "No updates available message 33", defaultValue: "Beggars can't be… updaters."),
-        .init(localized: "No updates available message 34", defaultValue: "Money can't buy… updates."),
+        .init(localized: "No updates available message 33", defaultValue: "Beggars can’t be… updaters."),
+        .init(localized: "No updates available message 34", defaultValue: "Money can’t buy… updates."),
         .init(localized: "No updates available message 35", defaultValue: "No new intel, Commander."),
         .init(localized: "No updates available message 36", defaultValue: "No updates? Great Scott!"),
         .init(localized: "No updates available message 37", defaultValue: "No updates, Mr. Anderson"),
@@ -88,7 +88,7 @@ final class AboutConfigurationModel: ObservableObject {
         .init(localized: "No updates available message 40", defaultValue: "Check back next time!"),
         .init(localized: "No updates available message 41", defaultValue: "Loop is in its prime!"),
         .init(localized: "No updates available message 42", defaultValue: "All systems are a-go!"),
-        .init(localized: "No updates available message 43", defaultValue: "You're up to date :)"),
+        .init(localized: "No updates available message 43", defaultValue: "You’re up to date :)"),
         .init(localized: "No updates available message 44", defaultValue: "No updates yet!")
     ]
     private var shuffledTexts: [String] = []
@@ -201,7 +201,7 @@ struct AboutConfigurationView: View {
                     Text(
                         model.isHoveringOverVersionCopier
                             ? "Version \(Text(VersionDisplay.current.fullDisplay))"
-                            : (timesLooped >= 1_000_000 ? "You've looped… uhh… I… lost count…" : "You've looped \(timesLooped) times!")
+                            : (timesLooped >= 1_000_000 ? "You’ve looped… uhh… I… lost count…" : "You’ve looped \(timesLooped) times!")
                     )
                     .contentTransition(.numericText(countsDown: !model.isHoveringOverVersionCopier))
                     .animation(luminareAnimation, value: timesLooped)

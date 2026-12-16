@@ -1,0 +1,209 @@
+//
+//  PermissionHintController.swift
+//  Loop
+//
+//  Created by Kai Azim on 2026-12-15.
+//
+
+import Scribe
+import SwiftUI
+
+/// Shows the hint card on a click-through panel covering System Settings' screen.
+@available(macOS 26.0, *)
+@Loggable
+@MainActor
+final class PermissionHintController {
+    private let viewModel = PermissionHintViewModel()
+    private var controller: NSWindowController?
+    private let measuringView = NSHostingView(rootView: PermissionHintCard(title: "", width: 0))
+
+    init() {
+        measuringView.sizingOptions = [.intrinsicContentSize]
+    }
+
+    func open(stage: PermissionGuideStage) {
+        guard
+            let card = stage.hintCard,
+            let screen = PermissionHintLayout.screen(containing: stage.detection.mainWindow)
+        else {
+            close()
+            return
+        }
+
+        let isOpening = controller == nil
+        let panel = controller?.window ?? makePanel()
+        if panel.frame != screen.frame {
+            panel.setFrame(screen.frame, display: true)
+        }
+
+        measuringView.rootView = card
+        measuringView.layoutSubtreeIfNeeded()
+        let size = measuringView.fittingSize
+
+        let bounds = screen.displayBounds
+        let origin = PermissionHintLayout.origin(for: PermissionHintLayout.placement(for: stage), card: size, in: bounds)
+        let frame = CGRect(origin: origin, size: size).offsetBy(dx: -bounds.minX, dy: -bounds.minY)
+
+        viewModel.show(.init(card: card, key: stage.hintKey, frame: frame), animated: !isOpening)
+
+        if isOpening {
+            panel.orderFrontRegardless()
+            log.ui("Initialized controller")
+        }
+    }
+
+    func close() {
+        guard controller != nil else { return }
+        viewModel.hide()
+        controller?.window?.orderOut(nil)
+        controller?.close()
+        controller = nil
+        log.ui("Controller closed")
+    }
+
+    private func makePanel() -> NSWindow {
+        let panel = ActivePanel(
+            contentRect: .zero,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true
+        )
+        controller = .init(window: panel)
+
+        panel.ignoresMouseEvents = true
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.hasShadow = false
+        panel.backgroundColor = .clear
+        panel.level = .popUpMenu
+
+        let hostingView = NSHostingView(rootView: PermissionHintView(viewModel: viewModel))
+        hostingView.sizingOptions = []
+        hostingView.safeAreaRegions = []
+        panel.contentView = hostingView
+
+        return panel
+    }
+}
+
+@MainActor
+final class PermissionHintViewModel: ObservableObject {
+    struct Hint: Equatable {
+        var card: PermissionHintCard
+        /// Changes to this crossfade the card's contents.
+        var key: String
+        /// In the overlay's coordinates.
+        var frame: CGRect
+
+        static func == (lhs: Hint, rhs: Hint) -> Bool {
+            lhs.key == rhs.key && lhs.frame == rhs.frame
+        }
+    }
+
+    @Published private(set) var hint: Hint?
+
+    func show(_ hint: Hint, animated: Bool) {
+        guard self.hint != hint else { return }
+
+        var transaction = Transaction()
+        transaction.disablesAnimations = !animated
+        withTransaction(transaction) {
+            self.hint = hint
+        }
+    }
+
+    func hide() {
+        hint = nil
+    }
+}
+
+/// Places hint cards beside System Settings' windows and sheets, in Quartz coordinates.
+/// A card that doesn't fit falls back to the opposite side on the same axis, never above or below instead.
+enum PermissionHintLayout {
+    enum Placement {
+        /// Centered under the rect.
+        case below(CGRect)
+        /// Under the rect, with leading edges aligned.
+        case belowLeading(CGRect)
+        /// Left of the rect, with bottom edges aligned.
+        case leftAlignedBottom(CGRect)
+        /// Right of the rect.
+        case beside(CGRect, alignBottom: Bool)
+    }
+
+    static let margin: CGFloat = 12
+    static let gap: CGFloat = 16
+    /// How far a card under a window can slide up over it before flipping above it.
+    static let maxOverlap: CGFloat = 24
+
+    static func placement(for stage: PermissionGuideStage) -> Placement {
+        let anchor = stage.detection.anchor
+        let mainWindow = stage.detection.mainWindow
+
+        switch stage.step {
+        case .add, .chooseFromMenu:
+            // Centered on the content pane, where the list and its + button are
+            let width = min(500, mainWindow.width)
+            return .below(CGRect(x: mainWindow.maxX - width, y: mainWindow.minY, width: width, height: mainWindow.height))
+        case .selectApp:
+            return .below(mainWindow)
+        case .override:
+            // Under the Override System Protections button, at the sheet's bottom left
+            return .belowLeading(anchor)
+        case .review where stage.isAllowPhase:
+            // Beside the Allow button, at the sheet's bottom left
+            return .leftAlignedBottom(anchor)
+        case .review:
+            let list = SystemSettingsWindowReader.reviewPermissionList(in: anchor)
+            return .beside(CGRect(x: anchor.minX, y: list.minY + 48, width: anchor.width, height: list.height), alignBottom: false)
+        case .authenticate, .chooseApps:
+            return .beside(anchor, alignBottom: false)
+        }
+    }
+
+    /// The card's origin, kept within `bounds`.
+    static func origin(for placement: Placement, card: CGSize, in bounds: CGRect) -> CGPoint {
+        func clamped(_ point: CGPoint) -> CGPoint {
+            CGPoint(
+                x: min(max(point.x, bounds.minX + margin), max(bounds.minX + margin, bounds.maxX - card.width - margin)),
+                y: min(max(point.y, bounds.minY + margin), max(bounds.minY + margin, bounds.maxY - card.height - margin))
+            )
+        }
+
+        switch placement {
+        case let .below(rect), let .belowLeading(rect):
+            let x = if case .below = placement { rect.midX - card.width / 2 } else { rect.minX }
+            let below = min(rect.maxY + gap, bounds.maxY - margin - card.height)
+            if below >= rect.maxY - maxOverlap {
+                return clamped(CGPoint(x: x, y: below))
+            }
+            if rect.minY - gap - card.height >= bounds.minY + margin {
+                return clamped(CGPoint(x: x, y: rect.minY - gap - card.height))
+            }
+            return clamped(CGPoint(x: x, y: below))
+
+        case let .leftAlignedBottom(rect):
+            let y = rect.maxY - card.height
+            if rect.minX - gap - card.width >= bounds.minX + margin {
+                return clamped(CGPoint(x: rect.minX - gap - card.width, y: y))
+            }
+            return clamped(CGPoint(x: rect.maxX + gap, y: y))
+
+        case let .beside(rect, alignBottom):
+            let y = alignBottom ? rect.maxY - card.height : rect.minY
+            if rect.maxX + gap + card.width <= bounds.maxX - margin {
+                return clamped(CGPoint(x: rect.maxX + gap, y: y))
+            }
+            if rect.minX - gap - card.width >= bounds.minX + margin {
+                return clamped(CGPoint(x: rect.minX - gap - card.width, y: y))
+            }
+            return clamped(CGPoint(x: rect.maxX + gap, y: y))
+        }
+    }
+
+    /// The screen showing most of a rect in Quartz coordinates.
+    static func screen(containing rect: CGRect) -> NSScreen? {
+        NSScreen.screens.max {
+            $0.displayBounds.intersection(rect).size.area < $1.displayBounds.intersection(rect).size.area
+        }
+    }
+}

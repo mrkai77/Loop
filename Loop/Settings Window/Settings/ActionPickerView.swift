@@ -118,7 +118,7 @@ struct ActionPickerView: View {
                                         Text(action.getName())
 
                                         if duplicates.contains(identity), let subtitle = bindingSubtitle(for: identity, in: resolver) {
-                                            Text(subtitle)
+                                            subtitle.text
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
@@ -168,7 +168,12 @@ struct ActionPickerView: View {
         })
     }
 
-    private func bindingSubtitle(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
+    /// Tells apart bindings whose actions share a name, with the plain text search matches against.
+    private func bindingSubtitle(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> (text: Text, searchText: String)? {
+        bindingSubtitleText(for: identity, in: resolver).map { (Text($0), $0) } ?? cycleSubtitle(for: identity, in: resolver)
+    }
+
+    private func bindingSubtitleText(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> String? {
         switch identity.kind {
         case .keybind:
             guard let keybind = resolver.keybinds.first(where: { $0.id == identity.id }), keybind.isAssigned else { return nil }
@@ -182,21 +187,54 @@ struct ActionPickerView: View {
                 let zone = gesture.effectiveActivationZone.displayName
                 return String(localized: "\(name) (\(zone))", comment: "A gesture and where it is performed, in the action picker")
             }
-            let position = String(localized: "Gesture \(index + 1)", comment: "Position of an unassigned gesture in the Gestures settings list, starting at 1")
-            guard let action = gesture.resolvedAction(with: resolver),
-                  action.direction == .cycle, let steps = action.cycleActions, !steps.isEmpty
-            else { return position }
-            let names = steps.map { $0.getName() }
-            let summary = names.dropFirst().reduce(names[0]) {
-                String(localized: "\($0) → \($1)", comment: "Consecutive steps of a cycle in the action picker")
-            }
-            return String(localized: "\(position) · \(summary)", comment: "An unassigned gesture's position and the steps of its cycle, in the action picker")
+            // Unnamed gestures that cycle show their steps instead
+            guard cycleSteps(of: gesture, in: resolver) == nil else { return nil }
+            return gesturePosition(index)
         case .radialMenu:
             let slots = resolver.radialMenuActions
             guard let index = slots.firstIndex(where: { $0.id == identity.id }) else { return nil }
             if index == slots.count - 1 { return WindowDirection.center.name }
             return String(localized: "Slot \(index + 1)", comment: "Numbered radial menu slot in the action picker, starting at 1")
         }
+    }
+
+    /// An unnamed cycling gesture's position and steps, with arrows between the steps.
+    private func cycleSubtitle(for identity: BindingIdentity, in resolver: BindingLinkResolver) -> (text: Text, searchText: String)? {
+        guard
+            identity.kind == .gesture,
+            let index = resolver.gestures.firstIndex(where: { $0.id == identity.id }),
+            let steps = cycleSteps(of: resolver.gestures[index], in: resolver)
+        else {
+            return nil
+        }
+
+        let position = gesturePosition(index)
+        let names = steps.map { $0.getName() }
+        let arrow = Text(Image(systemName: "arrow.forward"))
+        let summary = names.dropFirst().reduce(Text(names[0])) { $0 + Text(verbatim: " ") + arrow + Text(verbatim: " \($1)") }
+
+        return (
+            Text("\(Text(position)) · \(summary)", comment: "An unassigned gesture's position and the steps of its cycle, in the action picker"),
+            ([position] + names).joined(separator: " ")
+        )
+    }
+
+    private func cycleSteps(of gesture: GestureBinding, in resolver: BindingLinkResolver) -> [WindowAction]? {
+        guard
+            gesture.displayName == nil,
+            let action = gesture.resolvedAction(with: resolver),
+            action.direction == .cycle,
+            let steps = action.cycleActions,
+            !steps.isEmpty
+        else {
+            return nil
+        }
+
+        return steps
+    }
+
+    private func gesturePosition(_ index: Int) -> String {
+        String(localized: "Gesture \(index + 1)", comment: "Position of an unassigned gesture in the Gestures settings list, starting at 1")
     }
 
     private func computeSearchResults() {
@@ -218,7 +256,7 @@ struct ActionPickerView: View {
                     score = Self.fuzzyScore(direction.name, key)
                 case let .binding(identity):
                     let name = resolver.target(of: identity)?.resolvedAction(with: resolver)?.getName()
-                    let subtitle = bindingSubtitle(for: identity, in: resolver)
+                    let subtitle = bindingSubtitle(for: identity, in: resolver)?.searchText
                     let names = [name, subtitle].compactMap(\.self)
                     score = names.compactMap { Self.fuzzyScore($0, key) }.min()
                 }
