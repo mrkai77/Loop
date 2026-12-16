@@ -193,6 +193,12 @@
             "value" : "%@ und %lld weitere"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ & %lld more"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -201,7 +207,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ et %lld autres"
           }
         },
@@ -428,7 +434,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%1$@ could not install the update at %2$@ (%3$@). Would you like to install this update in your Applications folder instead?"
+            "value" : "%1$@ could not install the update at %2$@ (%3$@). Would you like to install this update in your Applications folder instead？"
           }
         },
         "zh-Hant" : {
@@ -468,7 +474,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@ installe les mises à jour uniquement lorsqu’il est en arrière-plan."
           }
         },
@@ -605,8 +611,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ is trying to install an update."
+            "state" : "translated",
+            "value" : "%@ 正在尝试安装更新。"
           }
         },
         "zh-Hant" : {
@@ -694,8 +700,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ is trying to install its command-line tool."
+            "state" : "translated",
+            "value" : "%@ 正在尝试安装其命令行工具。"
           }
         },
         "zh-Hant" : {
@@ -783,8 +789,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ is trying to uninstall its command-line tool."
+            "state" : "translated",
+            "value" : "%@ 正在尝试卸载其命令行工具。"
           }
         },
         "zh-Hant" : {
@@ -872,7 +878,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@不在你的应用程序文件夹中。你想要将更新安装到应用程序文件夹吗？"
           }
         },
@@ -1049,8 +1055,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$lld-finger %2$@"
+            "state" : "translated",
+            "value" : "%1$lld指%2$@"
           }
         },
         "zh-Hant" : {
@@ -1138,8 +1144,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld-finger Swipe or Magnify"
+            "state" : "translated",
+            "value" : "%lld手指滑动或放大"
           }
         },
         "zh-Hant" : {
@@ -1227,8 +1233,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "`%@` isn’t owned by an administrator, so another app could have created it. Click Repair to reinstall it."
+            "state" : "translated",
+            "value" : "`%@` 不归管理员所有，因此可能是其他应用创建的。点击“修复”以重新安装。"
           }
         },
         "zh-Hant" : {
@@ -1316,8 +1322,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "state" : "translated",
+            "value" : "`%@` 指向的 Loop 副本已被移动或删除。点击“修复”以使用此副本。"
           }
         },
         "zh-Hant" : {
@@ -1405,8 +1411,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "state" : "translated",
+            "value" : "`%@` 指向 Loop 的另一个副本。点击“修复”以使用此副本。"
           }
         },
         "zh-Hant" : {
@@ -1494,8 +1500,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "`loop` command"
+            "state" : "translated",
+            "value" : "`loop` 命令"
           }
         },
         "zh-Hant" : {
@@ -1519,6 +1525,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ein Schritt im Zyklus ist mit der Aktion verknüpft, die du änderst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cycle step links to the action you’re changing."
           }
         },
         "es" : {
@@ -1843,8 +1855,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "请授予权限以允许调整窗口大小。"
+            "state" : "translated",
+            "value" : "请授予权限以允许%@调整窗口大小。"
           }
         },
         "zh-Hant" : {
@@ -1932,7 +1944,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@需要辅助功能权限"
           }
         },
@@ -1946,29 +1958,28 @@
     },
     "Accessibility Request: Title (macOS 27.3)" : {
       "comment" : "Title of the alert asking for permission in macOS 27.3 and later. Uses the wording of the Override System Protections button in System Settings",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "يحتاج %@ إلى تجاوز حمايات النظام"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ muss Schutzfunktionen des Systems umgehen"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%@ Needs to Override System Protections"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ necesita anular las protecciones del sistema"
           }
         },
@@ -1980,7 +1991,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ deve ignorare le protezioni di sistema"
           }
         },
@@ -1992,43 +2003,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@에서 시스템 보호 기능을 오버라이드해야 합니다"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ moet systeembeveiligingen opheffen"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ musi obejść ochronę systemową"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ Precisa Ignorar as Proteções do Sistema"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ нужно обойти защиту системы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@需要覆盖系统保护"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@需要覆蓋系統防護"
           }
         }
@@ -2111,7 +2122,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@需要设备控制和数据访问权限"
           }
         },
@@ -2289,8 +2300,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Active"
+            "state" : "translated",
+            "value" : "已启用"
           }
         },
         "zh-Hant" : {
@@ -2467,8 +2478,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Administrator Authorization Required"
+            "state" : "translated",
+            "value" : "需要管理员授权"
           }
         },
         "zh-Hant" : {
@@ -2556,8 +2567,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Administrator authorization was canceled."
+            "state" : "translated",
+            "value" : "管理员授权已取消。"
           }
         },
         "zh-Hant" : {
@@ -2734,8 +2745,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Always"
+            "state" : "translated",
+            "value" : "始终"
           }
         },
         "zh-Hant" : {
@@ -2823,7 +2834,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "总是重新开始循环"
           }
         },
@@ -2912,7 +2923,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "展示动画"
           }
         },
@@ -3001,7 +3012,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "窗口大小调整动画"
           }
         },
@@ -3130,7 +3141,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Un autre fichier se trouve déjà à `%@`. Supprimez-le, puis réessayez."
           }
         },
@@ -3267,8 +3278,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Another gesture is set up the same way."
+            "state" : "translated",
+            "value" : "另一个手势也使用相同的设置方式。"
           }
         },
         "zh-Hant" : {
@@ -3355,7 +3366,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "此按键组合与已有快捷键冲突。"
           }
         },
@@ -3444,8 +3455,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Anywhere"
+            "state" : "translated",
+            "value" : "任意位置"
           }
         },
         "zh-Hant" : {
@@ -3975,7 +3986,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "启用模糊"
           }
         },
@@ -4152,8 +4163,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Both"
+            "state" : "translated",
+            "value" : "两者"
           }
         },
         "zh-Hant" : {
@@ -5130,8 +5141,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cancel Update"
+            "state" : "translated",
+            "value" : "取消更新"
           }
         },
         "zh-Hant" : {
@@ -5484,7 +5495,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "选择快捷键文件"
           }
         },
@@ -5661,8 +5672,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Click “Add” to add a gesture"
+            "state" : "translated",
+            "value" : "点击“添加”以添加手势"
           }
         },
         "zh-Hant" : {
@@ -5749,7 +5760,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "点按“添加”以添加快捷键"
           }
         },
@@ -5838,7 +5849,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "点按“添加”以添加操作"
           }
         },
@@ -5926,7 +5937,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "点按“添加”以添加应用"
           }
         },
@@ -6015,7 +6026,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "左键单击以遍历循环操作。"
           }
         },
@@ -6104,8 +6115,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Clockwise"
+            "state" : "translated",
+            "value" : "顺时针"
           }
         },
         "zh-Hant" : {
@@ -6282,8 +6293,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Command-Line Tool"
+            "state" : "translated",
+            "value" : "命令行工具"
           }
         },
         "zh-Hant" : {
@@ -6411,7 +6422,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Entre en conflit avec « Faire glisser les fenêtres vers les bords de l’écran pour créer une mosaïque » dans Réglages Système."
           }
         },
@@ -6548,8 +6559,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue the swipe or magnify gesture to step through cycle actions."
+            "state" : "translated",
+            "value" : "继续滑动或放大手势以逐步执行循环操作。"
           }
         },
         "zh-Hant" : {
@@ -6813,7 +6824,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "拷贝"
           }
         },
@@ -6902,8 +6913,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Copy output to the clipboard"
+            "state" : "translated",
+            "value" : "将输出复制到剪贴板"
           }
         },
         "zh-Hant" : {
@@ -7347,7 +7358,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "允许自定义环形菜单"
           }
         },
@@ -7436,7 +7447,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "自定义此操作的边框位置。"
           }
         },
@@ -7525,8 +7536,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize this gesture."
+            "state" : "translated",
+            "value" : "自定义此手势。"
           }
         },
         "zh-Hant" : {
@@ -7614,8 +7625,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize this gesture’s action."
+            "state" : "translated",
+            "value" : "自定义此手势的操作。"
           }
         },
         "zh-Hant" : {
@@ -7702,7 +7713,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "自定义此快捷键触发的操作。"
           }
         },
@@ -7791,8 +7802,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Customize this radial menu action."
+            "state" : "translated",
+            "value" : "自定义此环形菜单操作。"
           }
         },
         "zh-Hant" : {
@@ -7817,6 +7828,12 @@
             "value" : "Aktion dieses Schritts anpassen."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customize this step’s action."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -7825,7 +7842,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Personnalisez l’action de cette étape."
           }
         },
@@ -8495,7 +8512,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "设备控制和数据访问"
           }
         },
@@ -8584,8 +8601,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Direction"
+            "state" : "translated",
+            "value" : "方向"
           }
         },
         "zh-Hant" : {
@@ -8673,7 +8690,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "分开对待键盘两侧的修饰键"
           }
         },
@@ -8732,7 +8749,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기존 키 바인딩을 병합하거나 지우시겠습니까?"
+            "value" : "기존 키바인드를 병합하거나 지우시겠습니까?"
           }
         },
         "nl-BE" : {
@@ -8938,7 +8955,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "完成"
           }
         },
@@ -9115,8 +9132,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Down"
+            "state" : "translated",
+            "value" : "向下"
           }
         },
         "zh-Hant" : {
@@ -9204,8 +9221,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dragging"
+            "state" : "translated",
+            "value" : "拖动"
           }
         },
         "zh-Hant" : {
@@ -9245,7 +9262,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Chaque action %@ contient une seule fenêtre. Ajoutez-en d’autres pour mettre de côté plus de fenêtres."
           }
         },
@@ -9469,7 +9486,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "读取快捷键时发生错误"
           }
         },
@@ -9557,7 +9574,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "导出快捷键"
           }
         },
@@ -9646,7 +9663,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "导出…"
           }
         },
@@ -9913,8 +9930,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Fingers"
+            "state" : "translated",
+            "value" : "手指"
           }
         },
         "zh-Hant" : {
@@ -10447,7 +10464,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "聚焦下一个窗口"
           }
         },
@@ -10536,7 +10553,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "收纳时移动焦点"
           }
         },
@@ -10892,7 +10909,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "格式"
           }
         },
@@ -11070,7 +11087,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "全屏"
           }
         },
@@ -11248,8 +11265,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gesture"
+            "state" : "translated",
+            "value" : "手势"
           }
         },
         "zh-Hant" : {
@@ -11337,8 +11354,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gestures"
+            "state" : "translated",
+            "value" : "手势"
           }
         },
         "zh-Hant" : {
@@ -14256,7 +14273,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "你将会在解锁新图标时收到通知。"
           }
         },
@@ -14273,13 +14290,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لقد قمت بفتح أيقونة جديدة: %@!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast ein neues App Icon freigeschaltet: %@!"
           }
         },
@@ -14291,7 +14308,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Has desbloqueado un nuevo icono: %@!"
           }
         },
@@ -14303,55 +14320,55 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai sbloccato una nuova icona: %@!"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいアイコンをアンロックしました: %@！"
+            "value" : "新しいアイコンをアンロックしました：%@！"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "새 아이콘을 잠금 해제했습니다: %@!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt deze icoon ontgrendelt: %@!"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Odblokowałeś nową ikonę: %@!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você desbloqueou um novo ícone: %@!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы разблокировали новую иконку: %@!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你解锁了一个新图标：%@！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你解鎖了一個新圖標：%@！"
           }
         }
@@ -14362,13 +14379,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لقد قمت بالتكرار بالفعل 25 مرة! كمكافأة، إليك أيقونة جديدة: %@. استمر في التكرار لفتح أيقونات جديدة!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast bereits 25 Mal gelooped! Als Belohnung gibt es ein neues Icon: %@. Loop weiter, um neue Symbole freizuschalten!"
           }
         },
@@ -14380,7 +14397,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Has usado Loop 25 veces! Como recompensa, aquí tienes un nuevo icono: %@. Continúa usando Loop para desbloquear más iconos!"
           }
         },
@@ -14392,7 +14409,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai già loopato 25 volte! Come ricompensa, ecco una nuova icona: %@. Continua a loopare per sbloccarne altre!"
           }
         },
@@ -14404,43 +14421,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "이미 25번 루프했습니다! 보상으로 새 아이콘을 드립니다: %@. 새 아이콘을 더 많이 잠금 해제하려면 계속 루프하세요!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt al 25 keer geloopt! Als een cadeau krijg je deze icoon: %@. Blijf loopen voor meer icoontjes!"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Użyłeś Loop 25 razy! Jako nagrodę otrzymujesz nową ikonę: %@. Kontynuuj używanie Loop, aby odblokować nowe ikony!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você ja fez 25 loops! Aqui está um novo ícone como prêmio: %@. Continue dando loops para desbloquear novos ícones."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы использовали Loop 25 раз! В качестве награды вы получили новую иконку: %@. Продолжайте использовать Loop чтобы открывать новые иконки!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已经使用Loop环绕你的窗口25次了！作为奖励，你解锁了一个新图标：%@。继续环绕以解锁更多图标！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已經使用Loop環繞你的窗口25次了！作為獎勵，你解鎖了一個新圖標：%@。繼續環繞以解鎖更多圖標！"
           }
         }
@@ -14612,7 +14629,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "忽略全屏窗口"
           }
         },
@@ -14671,7 +14688,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 바인딩 가져오기"
+            "value" : "키바인드 가져오기"
           }
         },
         "nl-BE" : {
@@ -14876,7 +14893,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "替换"
           }
         },
@@ -15053,7 +15070,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "导入…"
           }
         },
@@ -15142,7 +15159,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "请包含至少一个修饰键。"
           }
         },
@@ -15584,7 +15601,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "安装失败"
           }
         },
@@ -15673,7 +15690,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "安装到应用程序文件夹"
           }
         },
@@ -15762,7 +15779,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "安装…"
           }
         },
@@ -15940,7 +15957,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "尽量使用macOS原生窗口管理系统"
           }
         },
@@ -16117,7 +16134,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "JSON"
           }
         },
@@ -16266,7 +16283,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 바인딩"
+            "value" : "키 바인드"
           }
         },
         "nl-BE" : {
@@ -16601,7 +16618,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Laisse de la place pour une barre des menus personnalisée."
           }
         },
@@ -17387,6 +17404,12 @@
             "value" : "Verknüpfte Geste nicht gefunden"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked gesture not found"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17395,7 +17418,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Geste lié introuvable"
           }
         },
@@ -17532,7 +17555,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "无法解析关联的快捷键"
           }
         },
@@ -17559,6 +17582,12 @@
             "value" : "Verknüpfte Radialmenü-Aktion nicht gefunden"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked radial menu action not found"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17567,7 +17596,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Action du menu radial liée introuvable"
           }
         },
@@ -17642,6 +17671,12 @@
             "value" : "Mit einer Geste verknüpft. Änderungen gelten für beide."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked to a gesture. Changes apply to both."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17650,7 +17685,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lié à un geste. Les modifications s’appliquent aux deux."
           }
         },
@@ -17739,7 +17774,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lié à un raccourci. Les modifications s’appliquent aux deux."
           }
         },
@@ -17814,6 +17849,12 @@
             "value" : "Mit einer Radialmenü-Aktion verknüpft. Änderungen gelten für beide."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked to a radial menu action. Changes apply to both."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17822,7 +17863,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lié à une action du menu radial. Les modifications s’appliquent aux deux."
           }
         },
@@ -17897,6 +17938,12 @@
             "value" : "Verknüpft mit dieser Geste. Änderungen gelten für beide."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to this gesture. Changes apply to both."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17905,7 +17952,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lie à ce geste. Les modifications s’appliquent aux deux."
           }
         },
@@ -17980,6 +18027,12 @@
             "value" : "Verknüpft mit dieser Tastenkombination. Änderungen gelten für beide."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to this keybind. Changes apply to both."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -17988,7 +18041,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lie à ce raccourci. Les modifications s’appliquent aux deux."
           }
         },
@@ -18063,6 +18116,12 @@
             "value" : "Verknüpft mit dieser Radialmenü-Aktion. Änderungen gelten für beide."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to this radial menu action. Changes apply to both."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -18071,7 +18130,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Lie à cette action du menu radial. Les modifications s’appliquent aux deux."
           }
         },
@@ -18751,13 +18810,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "بعض الأيقونات تستحق الانتظار، ألا تعتقد ذلك؟"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Für manche Icons lohnt sich das warten, oder?"
           }
         },
@@ -18769,7 +18828,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Algunos iconos merecen la pena la espera, no crees?"
           }
         },
@@ -18781,7 +18840,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Alcune icone valgono l'attesa, che ne dici?"
           }
         },
@@ -18793,43 +18852,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "어떤 아이콘들은 기다릴 가치가 있지 않나요?"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Sommige iconen zijn het wachten waard, vind je niet?"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nie uważasz, że te ikony są warte czekania?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Alguns ícones valem a espera, você não acha?"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ради некоторых иконок стоит подождать, не правда ли?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "有些东西值得更久的等待，难道不是吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "有些東西值得更久的等待，不是嗎？"
           }
         }
@@ -18839,13 +18898,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ليس بعد، لكنك أقرب مما كنت عليه بالأمس!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Noch nicht, aber du bist dem Ziel näher als gestern!"
           }
         },
@@ -18857,7 +18916,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Aún no, pero estás más cerca de lo que estabas ayer!"
           }
         },
@@ -18869,7 +18928,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Non ancora, ma ci sei quasi!"
           }
         },
@@ -18881,43 +18940,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "아직 아니지만, 당신은 어제보다 더 가까워졌습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nog niet, maar je bent dichterbij dan gisteren!"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Jeszcze nie, ale na pewno bliżej niż dalej!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ainda não, mas você está mais perto do que ontem!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Все еще нет, но вы ближе чем были вчера!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "现在还不行，但是比昨天的你更接近了！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "現在還不行，但是比昨天的你更接近了！"
           }
         }
@@ -19983,13 +20042,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "الأيقونات لا يتم فتحها فقط؛ بل تُكتسب تكراراً بعد تكرار."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Die Icons werden nicht einfach freigeschaltet; sie werden verdient, Loop für Loop."
           }
         },
@@ -20001,7 +20060,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Los iconos no sólo se desbloquean; se ganan, Loop a Loop."
           }
         },
@@ -20013,7 +20072,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Le icone non si sbloccano e basta; sono guadagnate, loop dopo loop."
           }
         },
@@ -20025,43 +20084,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "아이콘은 단순히 잠금 해제되는 것이 아니라, 루프마다 획득됩니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "De iconen worden niet zomaar ontgrendeld; ze worden verdiend, Loop voor Loop."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nic za darmo; ikonki zdobywa się Loop za Loopem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Os ícones não são apenas desbloqueados; são conquistados, Loop por Loop. "
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Иконки не открываются сами по себе, их надо заслужить!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "这些图标并不是简简单单被解锁了而已；他们是被你挣得的，用一次次的环绕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "這些圖標並不是簡簡單單被解鎖了而已；它們是被你掙得的，用一次次的環繞。"
           }
         }
@@ -20511,13 +20570,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "مثل مراحل القمر، ستكشف أيقوناتك عن نفسها في دورات التكرار."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wie die Mondphasen werden sich deine Icons in Zyklen von Loops offenbaren."
           }
         },
@@ -20529,7 +20588,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Como las fases de la luna, tus iconos se revelarán en ciclos de Loops."
           }
         },
@@ -20541,7 +20600,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Come le fasi della luna, le tue icone si riveleranno in cicli di loop."
           }
         },
@@ -20553,43 +20612,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "달의 위상처럼, 당신의 아이콘들은 루프의 주기로 자신을 드러낼 것입니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Net als de fasen van de maan, zullen je iconen zich onthullen in een cyclus van Loops."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ikony objawiają się po cyklach Loopa jak fazy księżyca w cyklach dni."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Como as fases da luz, seus ícones se revelarão em ciclos de Loops."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Как и фазы луны, иконки открываются циклами."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "有如月相，图标在不断的环绕中若隐若现。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "有如月相，圖標在不斷的環繞中若隱若現。"
           }
         }
@@ -20760,8 +20819,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop couldn’t get administrator authorization. (%@)"
+            "state" : "translated",
+            "value" : "Loop 无法获取管理员授权。(%@)"
           }
         },
         "zh-Hant" : {
@@ -20849,8 +20908,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop Output: %@"
+            "state" : "translated",
+            "value" : "Loop 输出：%@"
           }
         },
         "zh-Hant" : {
@@ -20938,8 +20997,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop’s helper is missing or damaged. Reinstall Loop, then try again. (%@)"
+            "state" : "translated",
+            "value" : "Loop 的辅助程序缺失或已损坏。请重新安装 Loop，然后重试。(%@)"
           }
         },
         "zh-Hant" : {
@@ -21027,8 +21086,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Loop’s helper stopped before it finished. (%@)"
+            "state" : "translated",
+            "value" : "Loop 的辅助程序在完成前已停止。(%@)"
           }
         },
         "zh-Hant" : {
@@ -21485,8 +21544,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Magnify"
+            "state" : "translated",
+            "value" : "放大"
           }
         },
         "zh-Hant" : {
@@ -21574,7 +21633,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "优先使用已选窗口的圆角半径"
           }
         },
@@ -21662,7 +21721,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "同步墙纸"
           }
         },
@@ -22818,7 +22877,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "使用光标所在的屏幕"
           }
         },
@@ -22907,8 +22966,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "移至桌面 %lld"
           }
         },
         "zh-Hant" : {
@@ -22996,8 +23055,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "移至下一个空间"
           }
         },
         "zh-Hant" : {
@@ -23085,8 +23144,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "移至上一个空间"
           }
         },
         "zh-Hant" : {
@@ -23352,8 +23411,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Next/previous screen order"
+            "state" : "translated",
+            "value" : "下一个/上一个屏幕顺序"
           }
         },
         "zh-Hant" : {
@@ -23412,7 +23471,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "액션 없음"
+            "value" : "작업 없음"
           }
         },
         "nl-BE" : {
@@ -23529,7 +23588,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "无排除的应用"
           }
         },
@@ -23618,8 +23677,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No gestures"
+            "state" : "translated",
+            "value" : "无手势"
           }
         },
         "zh-Hant" : {
@@ -23766,7 +23825,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 바인딩이 설정되지 않음"
+            "value" : "키바인드가 설정되지 않음"
           }
         },
         "nl-BE" : {
@@ -23900,13 +23959,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "تفضل! ... في الإصدار الحالي، هذا هو الأحدث."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Engagieren! …in der aktuellen Version ist es die neueste."
           }
         },
@@ -23918,7 +23977,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "¡Comunícate! ...en la versión actual, es la última."
           }
         },
@@ -23930,7 +23989,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Più aggiornato di così si muore!"
           }
         },
@@ -23942,43 +24001,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "참여하세요! 현재 버전에서, 그것은 최신입니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wdrożono! ... tę samą wersję, bo ta jest najnowsza."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Avante! ... na versão atual, é a mais recente."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Включайтесь! ... в эту версию, она последняя."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "积极参与…使用当前版本！它是最新的！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "積極參與…使用當前版本！它是最新的！"
           }
         }
@@ -24076,13 +24135,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "أنت في أمان، لا توجد تحديثات في الأفق!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Alles Klar! Keine Updates in Sicht!"
           }
         },
@@ -24094,7 +24153,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Estás a salvo, ¡no hay actualizaciones en la atmósfera!"
           }
         },
@@ -24106,7 +24165,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Sei a posto, nessun aggiornamento in vista!"
           }
         },
@@ -24118,13 +24177,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "당신은 안전합니다, 대기 중에 업데이트가 없습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je kunt gerust zijn, geen updates te zien in de pijplijn!"
           }
         },
@@ -24136,25 +24195,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Está tudo bem, nenhuma atualização no ar também!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Всё чисто, в атмосфере нет обновлений!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "视野清晰，目视范围内无更新！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "視野清晰，目視範圍內無更新！"
           }
         }
@@ -24340,13 +24399,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "إصدار جديد؟ آسف، نحن متعلّقون جداً بهذا الإصدار."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Neue Version? Tut uns echt leid, aber wir hängen zu sehr an dieser."
           }
         },
@@ -24358,7 +24417,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "¿Una nueva versión? Lo siento, no será hoy, quizás mañana."
           }
         },
@@ -24370,7 +24429,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nuova versione? Scusate, siamo troppo affezionati a questa."
           }
         },
@@ -24382,43 +24441,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "새 버전? 죄송합니다, 우리는 이 버전에 너무 애착이 있습니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nieuwe versie? Sorry, we zijn te gehecht aan deze."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nowa wersja? Jesteśmy zbyt przywiązani do aktualnej, wybacz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nova versão? Desculpe, somos muito apegados nesta aqui."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Новая версия? Извини, мы слишком привязаны к этой."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "新版本？不好意思，我被这个版本完全吸引了。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "新版本？不好意思，我被這個版本完全吸引了。"
           }
         }
@@ -24516,13 +24575,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "أعطيها كل ما لدي، أيها القبطان! لا توجد تحديثات!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ich gebe alles, was ich habe, Captain! Keine Updates!"
           }
         },
@@ -24534,7 +24593,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "¡Estoy dando todo lo que tengo, Capitán! ¡Sin actualizaciones!"
           }
         },
@@ -24546,7 +24605,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ci son due coccodrilli ed un orango tango... ma niente aggiornamenti."
           }
         },
@@ -24558,43 +24617,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "모든 것을 다하고 있습니다, 선장님! 업데이트가 없습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Cisnę, ile fabryka dała szefie! Brak aktualizacji!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Estou dando tudo que ela tem, capitão! Sem atualizações!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Люк, я твоё... Обновление!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我正付出她所拥有的一切，长官！没有更新！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我正付出她所擁有的一切，長官！沒有更新！"
           }
         }
@@ -24692,13 +24751,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لديك الثمين، لا توجد تحديثات مطلوبة!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast das Kostbare, keine Updates nötig!"
           }
         },
@@ -24710,7 +24769,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Tienes tu tesssoro, ¡no hacen falta actualizaciones!"
           }
         },
@@ -24722,7 +24781,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai già il meglio, nessun aggiornamento necessario!"
           }
         },
@@ -24734,13 +24793,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "소중한 것을 가지고 있습니다, 업데이트가 필요 없어요!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt al de lieveling, geen updates nodig!"
           }
         },
@@ -24752,25 +24811,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você está com o precioso, não precisa de atualizações!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вам не нужны обновления!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我们已经得到了我们的宝贝，干嘛要更新呢！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我們已經得到了我們的寶貝，幹嘛要更新呢！"
           }
         }
@@ -24868,13 +24927,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "هذا ليس التحديث الذي تبحث عنه!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Das ist nicht das Update wonach du suchst!"
           }
         },
@@ -24886,7 +24945,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "¡Esta no es la actualización que estás buscando!"
           }
         },
@@ -24898,7 +24957,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Non c'è trippa per gatti... né aggiornamenti!"
           }
         },
@@ -24910,13 +24969,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "찾고 있는 업데이트가 아닙니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Dit is niet de update waar je voor zoekt"
           }
         },
@@ -24928,25 +24987,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Essa não é a atualização que você está procurando."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Это не то обновление, которое вы ищете!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "这不是你在寻找的更新！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "這不是你在尋找的更新！"
           }
         }
@@ -24956,13 +25015,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لقد أضعنا زر \"التحديث\". عذراً!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wir haben den Update Knopf falsch platziert, ups!"
           }
         },
@@ -24974,7 +25033,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hemos perdido el botón \"Actualizar\". ¡Uy!"
           }
         },
@@ -24986,7 +25045,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Abbiamo smarrito il pulsante \"Aggiorna\". Ops!"
           }
         },
@@ -24998,13 +25057,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "'업데이트' 버튼을 잘못 놓았네요. 어머나!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "De update button staat op de verkeerde plaats. Oops!"
           }
         },
@@ -25016,25 +25075,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Erramos o lugar do botão de 'Atualizar'. Ops!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Мы поставили кнопку \"Обновить\" не туда. Упс!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我们搞错了“更新”按钮的位置，抱歉！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "我们搞错了“更新”按钮的位置，抱歉！"
           }
         }
@@ -25484,13 +25543,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "الشتاء قادم. التحديثات ليست بعد."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Der Winter kommt, aber noch keine Updates."
           }
         },
@@ -25502,7 +25561,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Se acerca el invierno. Las actualizaciones aún no."
           }
         },
@@ -25514,7 +25573,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "L'inverno sta arrivando. Gli aggiornamenti non ancora."
           }
         },
@@ -25526,13 +25585,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "겨울이 오고 있습니다. 업데이트는 아직이죠."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "De winter komt eraan. Updates zijn er nog niet."
           }
         },
@@ -25544,25 +25603,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "O inverno está chegado. As atualizações ainda não."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Зима близко. Но обновления нет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "凛冬将至…更新未到。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "凜冬將至…更新未到。"
           }
         }
@@ -25836,13 +25895,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "أنت تتجول بأحدث التقنيات!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du fährst mit der neuesten Technik!"
           }
         },
@@ -25854,7 +25913,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Estás navegando con la última tecnología."
           }
         },
@@ -25866,7 +25925,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Stai navigando con la tecnologia più avanzata!"
           }
         },
@@ -25878,13 +25937,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "최신 기술을 타고 달리고 있습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je draait op de nieuwste technologie!"
           }
         },
@@ -25896,25 +25955,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você está viajando com a tecnologia mais recente!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы используете новейшие технологии!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你正在最新技术的潮头冲浪！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你正在最新技術的潮頭衝浪！"
           }
         }
@@ -26100,13 +26159,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لديك بالفعل أفضل تطبيق Loop!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast bereits das beste Loop!"
           }
         },
@@ -26118,7 +26177,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "¡Ya tienes el mejor Loop!"
           }
         },
@@ -26130,7 +26189,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai già il miglior Loop!"
           }
         },
@@ -26142,13 +26201,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "이미 최고의 Loop를 가지고 있습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt al de beste Loop!"
           }
         },
@@ -26160,25 +26219,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você já está com o melhor Loop."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "У вас уже есть лучшая версия Loop!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已经得到了最好的Loop！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已經得到了最好的Loop！"
           }
         }
@@ -26452,13 +26511,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "99 Probleme, aber ein Update ist keins davon."
           }
         },
@@ -26470,7 +26529,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "99 problemas, las actualizaciones no son uno."
           }
         },
@@ -26482,7 +26541,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Parole, parole, parole... ma di aggiornamenti neanche l'ombra."
           }
         },
@@ -26494,13 +26553,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "문제가 99개 있어도, 업데이트는 문제가 아니에요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
@@ -26512,25 +26571,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "99 problemas, atualizações não é um deles."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "99 проблем, ни одного обновления."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "在眼前的八百万个问题中，更新可排不上号。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "在眼前的八百萬個問題中，更新可排不上號。"
           }
         }
@@ -26716,13 +26775,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Bettler können nicht… Update sein."
           }
         },
@@ -26734,7 +26793,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Colega, ¿dónde está mi actualización?"
           }
         },
@@ -26746,7 +26805,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Dove c'è gusto, non c'è fretta... di aggiornare!"
           }
         },
@@ -26758,13 +26817,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "거지는... 업데이터가 될 수 없습니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
@@ -26776,25 +26835,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Mendigos não podem ser... atualizadores."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Беднякам не приходится... обновляться."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "乞丐总不能是…更新者吧。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "乞丐總不能是…更新者吧。"
           }
         }
@@ -26804,13 +26863,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Updates kann man nicht kaufen."
           }
         },
@@ -26822,7 +26881,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Podrá tener todo el dinero que quiera, pero no tiene una actualización"
           }
         },
@@ -26834,7 +26893,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "La pazienza è la virtù... degli aggiornamenti che non arrivano."
           }
         },
@@ -26846,13 +26905,13 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "돈으로는... 업데이트를 살 수 없습니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
@@ -26864,25 +26923,25 @@
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Dinheiro não compras... atualizações."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Обновления бесценны…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "千金散尽…更新也不来。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "千金散盡…更新也不來。"
           }
         }
@@ -27596,13 +27655,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du bist Up to Date :)"
           }
         },
@@ -27614,7 +27673,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Estás actualizado!"
           }
         },
@@ -27626,7 +27685,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Tutto a posto :)"
           }
         },
@@ -27638,43 +27697,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "최신 상태입니다 :)"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "-"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Jesteś na bieżąco :)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Tudo atualizado :)"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы обновлены :)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "已经是最新版了:)"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "已經是最新版了：）"
           }
         }
@@ -28020,7 +28079,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%@的通知权限目前已被禁用。"
           }
         },
@@ -28108,7 +28167,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "打开系统设置"
           }
         },
@@ -28196,7 +28255,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "请在系统设置中开启。"
           }
         },
@@ -28285,7 +28344,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "在解锁新图标时发送通知"
           }
         },
@@ -28400,6 +28459,12 @@
             "value" : "Batterieeinstellungen öffnen"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Battery Settings"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -28408,7 +28473,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ouvrir les réglages Batterie"
           }
         },
@@ -28545,7 +28610,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "打开系统设置"
           }
         },
@@ -28572,6 +28637,12 @@
             "value" : "Andere Aktionen sind mit dem verknüpft, was du entfernst."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other actions link to what you’re removing."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -28580,7 +28651,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "D’autres actions sont liées à ce que vous supprimez."
           }
         },
@@ -28819,29 +28890,28 @@
     },
     "Permission Guide: Add Subtitle" : {
       "comment" : "Permission guide hint under the title telling the user to click +",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ثم اختر %@ من القائمة."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wähle dann %@ im Menü aus."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Then choose %@ from the menu."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Después, elige %@ en el menú."
           }
         },
@@ -28853,7 +28923,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Poi scegli %@ dal menu."
           }
         },
@@ -28865,43 +28935,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "그런 다음 메뉴에서 %@을(를) 선택하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kies daarna %@ in het menu."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Następnie wybierz %@ z menu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Depois, escolha %@ no menu."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Затем выберите %@ в меню."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "然后从菜单中选择%@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "然後從選單中選擇%@。"
           }
         }
@@ -28909,29 +28979,28 @@
     },
     "Permission Guide: Add Title" : {
       "comment" : "Permission guide hint shown under System Settings, telling the user to click the + button below the app list",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "انقر على زر الإضافة (+) أسفل القائمة"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klicke unter der Liste auf „Hinzufügen“ (+)"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Click the Add button (+) below the list"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Haz clic en el botón Añadir (+) debajo de la lista"
           }
         },
@@ -28943,7 +29012,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Fai clic sul pulsante Aggiungi (+) sotto l’elenco"
           }
         },
@@ -28955,43 +29024,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "목록 아래의 추가 버튼(+)을 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik op de knop Voeg toe (+) onder de lijst"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kliknij przycisk Dodaj (+) pod listą"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clique no botão Adicionar (+) abaixo da lista"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Нажмите кнопку «Добавить» (+) под списком"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "点按列表下方的添加按钮（+）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "按一下列表下方的加入按鈕（+）"
           }
         }
@@ -28999,29 +29068,28 @@
     },
     "Permission Guide: Allow Subtitle" : {
       "comment" : "Permission guide hint: what happens after clicking Allow",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "سيطلب macOS بعد ذلك كلمة السر أو Touch ID."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS fragt dann nach deinem Passwort oder Touch ID."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "macOS then asks for your password or Touch ID."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS te pedirá tu contraseña o Touch ID."
           }
         },
@@ -29033,7 +29101,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS ti chiederà la password o Touch ID."
           }
         },
@@ -29045,43 +29113,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "그러면 macOS에서 암호 또는 Touch ID를 요청합니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS vraagt daarna om je wachtwoord of Touch ID."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS poprosi wtedy o hasło lub Touch ID."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Em seguida, o macOS pede sua senha ou Touch ID."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "После этого macOS запросит пароль или Touch ID."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS随后会要求输入密码或使用触控ID。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS接著會要求輸入密碼或使用Touch ID。"
           }
         }
@@ -29089,29 +29157,28 @@
     },
     "Permission Guide: Allow Title" : {
       "comment" : "Permission guide hint shown beside the Allow button of the permission review sheet. Use the button name exactly as macOS shows it",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ثم انقر على «السماح بتجاوز حمايات النظام والتطبيقات»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klicke dann auf „Umgehen der Schutzfunktionen für System und Apps erlauben“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Then click Allow System & App Protection Override"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Después, haz clic en “Permitir anular las protecciones del sistema y las apps”"
           }
         },
@@ -29123,7 +29190,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Poi fai clic su “Consenti di ignorare le protezioni di sistema e app”"
           }
         },
@@ -29135,43 +29202,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "그런 다음 “‘시스템 및 앱 보호 기능 오버라이드’ 허용”을 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik daarna op “Sta 'Opheffing systeem- en appbeveiliging' toe”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Następnie kliknij „Pozwól na obchodzenie ochrony systemowej i aplikacji”"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Depois, clique em “Permitir Anulação da Proteção do Sistema e dos Apps”"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Затем нажмите «Разрешить обход защиты системы и приложений»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "然后点按“允许系统与App保护覆盖”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "然後按一下“允許覆蓋系統與App防護”"
           }
         }
@@ -29179,29 +29246,28 @@
     },
     "Permission Guide: Choose Apps Subtitle" : {
       "comment" : "Permission guide hint explaining how to get back on track from the Choose Apps list",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "يحتاج %@ إلى الوصول إلى كل التطبيقات، وليس بعضها فقط. ثم انقر على «تجاوز حمايات النظام»."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ braucht Zugriff auf jede App, nicht nur auf einige. Klicke dann auf „Schutzfunktionen des Systems umgehen“."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%@ needs access to every app, not just a few. Then click Override System Protections."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ necesita acceso a todas las apps, no solo a algunas. Después, haz clic en “Anular protecciones del sistema”."
           }
         },
@@ -29213,7 +29279,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ ha bisogno di accedere a tutte le app, non solo ad alcune. Poi fai clic su “Ignora protezioni di sistema”."
           }
         },
@@ -29225,43 +29291,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@은(는) 일부가 아닌 모든 앱에 대한 접근 권한이 필요합니다. 그런 다음 “시스템 보호 기능 오버라이드”를 클릭하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ heeft toegang tot elke app nodig, niet alleen tot een paar. Klik daarna op “Opheffing systeembeveiligingen”."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ potrzebuje dostępu do wszystkich aplikacji, nie tylko do kilku. Następnie kliknij „Obejście ochrony systemowej”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "O %@ precisa de acesso a todos os apps, não só a alguns. Depois, clique em “Ignorar Proteções do Sistema”."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ нужен доступ ко всем приложениям, а не только к некоторым. Затем нажмите «Обойти защиту системы»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@需要访问所有App，而不仅仅是部分App。然后点按“覆盖系统保护”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@需要取用所有App，而不只是部分App。然後按一下“覆蓋系統防護”。"
           }
         }
@@ -29269,29 +29335,28 @@
     },
     "Permission Guide: Choose Apps Title" : {
       "comment" : "Permission guide hint when the user picked Choose Apps instead of Override System Protections",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "انقر على «إلغاء»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klicke auf „Abbrechen“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Click Cancel"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Haz clic en “Cancelar”"
           }
         },
@@ -29303,7 +29368,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Fai clic su “Annulla”"
           }
         },
@@ -29315,43 +29380,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "“취소”를 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik op “Annuleer”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kliknij „Anuluj”"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clique em “Cancelar”"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Нажмите «Отменить»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "点按“取消”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "按一下“取消”"
           }
         }
@@ -29359,29 +29424,28 @@
     },
     "Permission Guide: Choose From Menu Subtitle" : {
       "comment" : "Permission guide hint: where the app is in System Settings' + menu",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ضمن «مطلوبة مؤخرًا»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Unter „Zuletzt angefordert“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Under Recently Requested"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "En “Solicitudes recientes”"
           }
         },
@@ -29393,7 +29457,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "In “Richieste recenti”"
           }
         },
@@ -29405,43 +29469,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "“최근 요청” 아래에 있습니다"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Onder “Recent aangevraagd”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "W sekcji „Ostatnie prośby”"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Em “Solicitações recentes”"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "В разделе «Недавно запрошено»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "位于“最近请求”下方"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "位於“最近要求”下方"
           }
         }
@@ -29449,29 +29513,28 @@
     },
     "Permission Guide: Choose From Menu Title" : {
       "comment" : "Permission guide hint shown while System Settings' + menu is open",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "اختر %@"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wähle %@ aus"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Choose %@"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Elige %@"
           }
         },
@@ -29483,7 +29546,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Scegli %@"
           }
         },
@@ -29495,43 +29558,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@을(를) 선택하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kies %@"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wybierz %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Escolha %@"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Выберите %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "选择%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "選擇%@"
           }
         }
@@ -29539,29 +29602,28 @@
     },
     "Permission Guide: Override Subtitle" : {
       "comment" : "Permission guide hint explaining why the app needs every app rather than chosen apps",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "ينقل %@ النوافذ في كل التطبيقات، لذلك يحتاج إلى الوصول إليها جميعًا."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ bewegt Fenster in jeder App und braucht deshalb Zugriff auf alle."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%@ moves windows in every app, so it needs access to all of them."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ mueve ventanas de todas las apps, así que necesita acceso a todas ellas."
           }
         },
@@ -29573,7 +29635,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ sposta le finestre di tutte le app, quindi ha bisogno di accedere a tutte."
           }
         },
@@ -29585,43 +29647,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@은(는) 모든 앱의 윈도우를 이동하므로 모든 앱에 대한 접근 권한이 필요합니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ verplaatst vensters in elke app en heeft daarom toegang tot alle apps nodig."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ przesuwa okna we wszystkich aplikacjach, więc potrzebuje dostępu do każdej z nich."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "O %@ move janelas em todos os apps, por isso precisa de acesso a todos eles."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@ перемещает окна во всех приложениях, поэтому ему нужен доступ ко всем ним."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@会移动所有App中的窗口，因此需要访问所有App。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@會移動所有App中的視窗，因此需要取用所有App。"
           }
         }
@@ -29629,29 +29691,28 @@
     },
     "Permission Guide: Override Title" : {
       "comment" : "Permission guide hint for the sheet that offers Override System Protections or Choose Apps. Use the button name exactly as macOS shows it",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "انقر على «تجاوز حمايات النظام»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klicke auf „Schutzfunktionen des Systems umgehen“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Click Override System Protections"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Haz clic en “Anular protecciones del sistema”"
           }
         },
@@ -29663,7 +29724,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Fai clic su “Ignora protezioni di sistema”"
           }
         },
@@ -29675,43 +29736,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "“시스템 보호 기능 오버라이드”를 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik op “Opheffing systeembeveiligingen”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kliknij „Obejście ochrony systemowej”"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clique em “Ignorar Proteções do Sistema”"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Нажмите «Обойти защиту системы»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "点按“覆盖系统保护”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "按一下“覆蓋系統防護”"
           }
         }
@@ -29719,29 +29780,28 @@
     },
     "Permission Guide: Review Subtitle" : {
       "comment" : "Permission guide hint reassuring the user about the permission review sheet",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "يعرض macOS كل ما قد يسمح به هذا الإذن، لكن %@ يستخدمه فقط لإدارة نوافذك والاستجابة لاختصاراتك."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS listet alles auf, was diese Berechtigung erlauben könnte, aber %@ nutzt sie nur, um deine Fenster zu verwalten und auf deine Tastenkürzel zu reagieren."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "macOS lists everything this permission could allow, but %@ only uses it to manage your windows and respond to your shortcuts."
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS muestra todo lo que este permiso podría permitir, pero %@ solo lo usa para gestionar tus ventanas y responder a tus atajos."
           }
         },
@@ -29753,55 +29813,55 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS elenca tutto ciò che questa autorizzazione potrebbe consentire, ma %@ la usa solo per gestire le tue finestre e rispondere alle tue scorciatoie."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOSにはこの権限で許可される可能性のあるすべての操作が表示されますが、%@はウインドウの管理とショートカットへの応答にのみ使用します。"
+            "value" : "macOSにはこの権限で許可される可能性のあるすべての操作が表示されますが、%@はウインドウの管理とキー設定への応答にのみ使用します。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS에는 이 권한으로 허용될 수 있는 모든 항목이 표시되지만, %@은(는) 윈도우를 관리하고 단축키에 반응하는 데에만 사용합니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS toont alles wat deze toestemming mogelijk maakt, maar %@ gebruikt ze alleen om je vensters te beheren en op je sneltoetsen te reageren."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS wymienia wszystko, na co to uprawnienie mogłoby pozwolić, ale %@ używa go tylko do zarządzania oknami i reagowania na skróty."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "O macOS lista tudo o que essa permissão poderia permitir, mas o %@ só a usa para gerenciar suas janelas e responder aos seus atalhos."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS перечисляет всё, что может позволить это разрешение, но %@ использует его только для управления окнами и реакции на ваши сочетания клавиш."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS会列出此权限可能允许的所有操作，但%@仅用它来管理你的窗口和响应你的快捷键。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "macOS會列出此權限可能允許的所有操作，但%@只會用它來管理你的視窗並回應你的快速鍵。"
           }
         }
@@ -29809,29 +29869,28 @@
     },
     "Permission Guide: Review Title" : {
       "comment" : "Permission guide hint for the sheet that lists every permission with an OK button",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "انقر على «موافق» لكل إذن"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klicke bei jeder Berechtigung auf „OK“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Click OK on each permission"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Haz clic en “Aceptar” en cada permiso"
           }
         },
@@ -29843,7 +29902,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Fai clic su “OK” per ogni autorizzazione"
           }
         },
@@ -29855,43 +29914,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "각 권한에서 “확인”을 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Klik bij elke toestemming op “OK”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kliknij „OK” przy każdym uprawnieniu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Clique em “OK” em cada permissão"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Нажмите «OK» для каждого разрешения"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "在每项权限上点按“好”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "在每項權限上按一下“好”"
           }
         }
@@ -29899,29 +29958,28 @@
     },
     "Permission Guide: Select App Subtitle" : {
       "comment" : "Permission guide hint: where to find the app in the app picker",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "في مجلد «التطبيقات»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Im Ordner „Programme“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "In your Applications folder"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "En tu carpeta Aplicaciones"
           }
         },
@@ -29933,55 +29991,55 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nella cartella Applicazioni"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“アプリケーション”フォルダ内にあります"
+            "value" : "アプリケーションフォルダ内にあります"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "“응용 프로그램” 폴더에 있습니다"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "In je map Apps"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "W folderze Aplikacje"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Na sua pasta Aplicativos"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "В папке «Программы»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "位于“应用程序”文件夹中"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "位於“應用程式”檔案夾中"
           }
         }
@@ -29989,29 +30047,28 @@
     },
     "Permission Guide: Select App Title" : {
       "comment" : "Permission guide hint shown while System Settings' app picker is open. Use the button name exactly as macOS shows it",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "اختر %@، ثم انقر على «إضافة»"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wähle %@ aus und klicke dann auf „Hinzufügen“"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Choose %@, then click Add"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Elige %@ y haz clic en “Añadir”"
           }
         },
@@ -30023,7 +30080,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Scegli %@, poi fai clic su “Aggiungi”"
           }
         },
@@ -30035,43 +30092,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%@을(를) 선택한 다음 “추가”를 클릭하세요"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Kies %@ en klik op “Voeg toe”"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Wybierz %@, a następnie kliknij „Dodaj”"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Escolha %@ e clique em “Adicionar”"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Выберите %@ и нажмите «Добавить»"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "选择%@，然后点按“添加”"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "選擇%@，然後按一下“加入”"
           }
         }
@@ -30243,8 +30300,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pinch"
+            "state" : "translated",
+            "value" : "捏合"
           }
         },
         "zh-Hant" : {
@@ -30283,7 +30340,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Place les fenêtres légèrement au-dessus du centre, à une hauteur plus confortable."
           }
         },
@@ -30596,7 +30653,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "禁用调度中心手势"
           }
         },
@@ -31099,7 +31156,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원형 메뉴"
+            "value" : "방사형 메뉴"
           }
         },
         "nl-BE" : {
@@ -31306,7 +31363,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "圆角半径"
           }
         },
@@ -31395,7 +31452,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "重新启动以完成更新"
           }
         },
@@ -31572,7 +31629,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "稍后提醒"
           }
         },
@@ -31688,6 +31745,12 @@
             "value" : "Ebenfalls entfernen"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Them Too"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -31696,7 +31759,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Les supprimer aussi"
           }
         },
@@ -31833,7 +31896,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "修复…"
           }
         },
@@ -32276,7 +32339,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "重置环形菜单操作…"
           }
         },
@@ -32365,7 +32428,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "还原…"
           }
         },
@@ -32542,7 +32605,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "拖拽时恢复窗口大小"
           }
         },
@@ -33430,7 +33493,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "搜索"
           }
         },
@@ -33608,8 +33671,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Select actions with cursor"
+            "state" : "translated",
+            "value" : "用光标选择操作"
           }
         },
         "zh-Hant" : {
@@ -33873,8 +33936,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Set Gesture…"
+            "state" : "translated",
+            "value" : "设置手势…"
           }
         },
         "zh-Hant" : {
@@ -34491,8 +34554,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gestures"
+            "state" : "translated",
+            "value" : "手势"
           }
         },
         "zh-Hant" : {
@@ -34638,7 +34701,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키 바인딩"
+            "value" : "키바인드"
           }
         },
         "nl-BE" : {
@@ -35019,7 +35082,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "在我们的GitHub页面上分享你的反馈！无论你发现了漏洞还是想建议新功能，都请畅所欲言。如果你感觉Loop对你的工作流有很大帮助，我们很乐意接受捐赠 :)"
           }
         },
@@ -35108,7 +35171,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "在程序坞中显示"
           }
         },
@@ -36111,6 +36174,12 @@
             "value" : "Platz %lld"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot %lld"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -36119,7 +36188,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Emplacement %lld"
           }
         },
@@ -36131,7 +36200,7 @@
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "スロット%lld"
           }
         },
@@ -36434,7 +36503,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "开启窗口吸附"
           }
         },
@@ -36701,8 +36770,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "空间切换"
           }
         },
         "zh-Hant" : {
@@ -36790,8 +36859,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Spread"
+            "state" : "translated",
+            "value" : "张开"
           }
         },
         "zh-Hant" : {
@@ -37145,8 +37214,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Style"
+            "state" : "translated",
+            "value" : "样式"
           }
         },
         "zh-Hant" : {
@@ -37234,8 +37303,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Swipe"
+            "state" : "translated",
+            "value" : "轻扫"
           }
         },
         "zh-Hant" : {
@@ -37323,8 +37392,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Swipe Down"
+            "state" : "translated",
+            "value" : "向下轻扫"
           }
         },
         "zh-Hant" : {
@@ -37412,8 +37481,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Swipe Left"
+            "state" : "translated",
+            "value" : "向左轻扫"
           }
         },
         "zh-Hant" : {
@@ -37501,8 +37570,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Swipe Right"
+            "state" : "translated",
+            "value" : "向右轻扫"
           }
         },
         "zh-Hant" : {
@@ -37590,8 +37659,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Swipe Up"
+            "state" : "translated",
+            "value" : "向上轻扫"
           }
         },
         "zh-Hant" : {
@@ -37696,19 +37765,25 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "تجاوز حماية النظام والتطبيقات"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Anulación de las protecciones del sistema y las apps"
           }
         },
@@ -37720,7 +37795,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ignora protezioni di sistema e app"
           }
         },
@@ -37732,43 +37807,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "시스템 및 앱 보호 기능 오버라이드"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Opheffing systeem- en appbeveiliging"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Obejście ochrony systemowej i aplikacji"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Ignorar Proteção do Sistema e dos Apps"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Обход защиты системы и приложений"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "系统与App保护覆盖"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "覆蓋系統與App防護"
           }
         }
@@ -37803,8 +37878,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Prend priorité sur le menu radial."
+            "state" : "translated",
+            "value" : "Est prioritaire sur le menu radial."
           }
         },
         "it" : {
@@ -37940,8 +38015,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Target window"
+            "state" : "translated",
+            "value" : "目标窗口"
           }
         },
         "zh-Hant" : {
@@ -38029,7 +38104,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "文本"
           }
         },
@@ -38264,7 +38339,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "해당 키 바인딩은 이미 다른 스태시 키 바인딩에서 사용 중입니다."
+            "value" : "해당 키 바인드는 이미 다른 스태시 키 바인드에서 사용 중입니다."
           }
         },
         "nl-BE" : {
@@ -38382,8 +38457,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "The command couldn’t be run."
+            "state" : "translated",
+            "value" : "无法运行该命令。"
           }
         },
         "zh-Hant" : {
@@ -38471,8 +38546,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "The command-line tool couldn’t be installed."
+            "state" : "translated",
+            "value" : "无法安装命令行工具。"
           }
         },
         "zh-Hant" : {
@@ -38560,8 +38635,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "The command-line tool couldn’t be repaired."
+            "state" : "translated",
+            "value" : "无法修复命令行工具。"
           }
         },
         "zh-Hant" : {
@@ -38649,8 +38724,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "The command-line tool couldn’t be uninstalled."
+            "state" : "translated",
+            "value" : "无法卸载命令行工具。"
           }
         },
         "zh-Hant" : {
@@ -39092,7 +39167,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "这将重置所有快捷键为默认值。"
           }
         },
@@ -39181,7 +39256,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "这将重置所有环形菜单操作为默认配置。"
           }
         },
@@ -39270,8 +39345,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Title Bar Only"
+            "state" : "translated",
+            "value" : "仅标题栏"
           }
         },
         "zh-Hant" : {
@@ -39292,7 +39367,7 @@
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Um Energie zu sparen, sind Fensteranimationen im Energiesparmodus nicht verfügbar."
           }
         },
@@ -39311,12 +39386,12 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour économiser de l’énergie, les animations de fenêtres ne sont pas disponibles en mode économie d’énergie."
+            "value" : "Pour économiser de l’énergie, les animations de fenêtres ne sont pas disponibles en mode Économie d’énergie."
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Per risparmiare batteria, le animazioni sono disattivate durante la modalità Risparmio energetico."
           }
         },
@@ -39328,43 +39403,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "전원 절약을 위해 저전력 모드에서는 창 애니메이션을 사용할 수 없습니다."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Om energie te besparen zijn vensteranimaties in beschikbaar in de Low Power modus."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Aby oszczędzać baterię, animacje są wyłączone w trybie niskiego zużycia energii."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Para economizar energia, as animações das janelas são indisponível no Modo de Baixa Energia."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Анимации недоступны в режиме энергосбережения."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "窗口动画将在低电量模式下被禁用以节省功耗。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "視窗動畫將在低電量模式下被禁用以節省能耗。"
           }
         }
@@ -40158,8 +40233,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Trackpad gestures"
+            "state" : "translated",
+            "value" : "触控板手势"
           }
         },
         "zh-Hant" : {
@@ -40424,7 +40499,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "请稍后再试"
           }
         },
@@ -40513,8 +40588,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Under Cursor"
+            "state" : "translated",
+            "value" : "光标下方"
           }
         },
         "zh-Hant" : {
@@ -40691,7 +40766,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "卸载…"
           }
         },
@@ -40718,6 +40793,12 @@
             "value" : "Verknüpfung aufheben"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -40726,7 +40807,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Dissocier"
           }
         },
@@ -40801,6 +40882,12 @@
             "value" : "Verknüpfungen aufheben"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink Them"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -40809,7 +40896,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Les dissocier"
           }
         },
@@ -40973,6 +41060,12 @@
             "value" : "Aktionen, deren Verknüpfung aufgehoben wird, führen weiterhin aus, was sie jetzt ausführen."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlinked actions keep running what they run now."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -40981,7 +41074,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Les actions dissociées continueront d’exécuter ce qu’elles exécutent actuellement."
           }
         },
@@ -41054,6 +41147,12 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nach dem Aufheben der Verknüpfung führt jeder betroffene Schritt seine bisherige Aktion weiter aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlinking keeps the current action in each affected step."
           }
         },
         "es" : {
@@ -41378,8 +41477,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Up"
+            "state" : "translated",
+            "value" : "向上"
           }
         },
         "zh-Hant" : {
@@ -41644,7 +41743,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "从%@更新"
           }
         },
@@ -41998,7 +42097,7 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "设置为当前图标"
           }
         },
@@ -42483,7 +42582,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Si désactivé, la séquence de chaque fenêtre reprend là où elle s’était arrêtée."
           }
         },
@@ -42679,7 +42778,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "창"
+            "value" : "윈도우"
           }
         },
         "nl-BE" : {
@@ -42768,7 +42867,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "창 간격"
+            "value" : "윈도우 갭"
           }
         },
         "nl-BE" : {
@@ -42886,8 +42985,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Window Snapping Only"
+            "state" : "translated",
+            "value" : "仅窗口贴靠"
           }
         },
         "zh-Hant" : {
@@ -43258,13 +43357,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لا يمكنك تصدير شيء غير موجود!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du kannst etwas, was nicht existiert, nicht exportieren!"
           }
         },
@@ -43276,7 +43375,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "No puedes exportar algo que no existe!"
           }
         },
@@ -43288,7 +43387,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Non puoi esportare il nulla!"
           }
         },
@@ -43300,43 +43399,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "존재하지 않는 것을 내보낼 수 없습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je kunt niet iets exporteren dat niet bestaat!"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Nie możesz eksportować czegoś, co nie istnieje!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você não pode exportar algo que não existe!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы не можете экспортировать что-то, чего не существует!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你无法导出不存在的东西！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你無法匯出不存在的東西！"
           }
         }
@@ -43346,13 +43445,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لقد كررت %lld مرات!"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast %lld mal gelooped!"
           }
         },
@@ -43364,7 +43463,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Has usado Loop %lld veces!"
           }
         },
@@ -43376,7 +43475,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai loopato %lld volte!"
           }
         },
@@ -43388,43 +43487,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "%lld 번 반복했습니다!"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt %lld keer gelooped!"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Użyłeś Loop %lld razy!"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você já fez %lld loops!"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Вы использовали Loop %lld раз!"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已经环绕了%lld次！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已經環繞了%lld次！"
           }
         }
@@ -43434,13 +43533,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "لقد كررت... آه... لقد... فقدت العد..."
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Du hast… Äh… Ich... Ich hab es vergessen…"
           }
         },
@@ -43452,7 +43551,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Has"
           }
         },
@@ -43464,7 +43563,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Hai loopato… uhh… Io… ho perso il conto…"
           }
         },
@@ -43476,43 +43575,43 @@
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "당신이 반복했는데... 음... 나... 횟수를 잃어버렸어요..."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Je hebt... uhh... ik... ben de tel kwijt..."
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Użyłeś Loop… yyy… ja… straciłem rachubę…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Você fez... hmm... Eu... Perdi as contas..."
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Я Loop'ил… эмм… я… я запутался…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已经环绕了……呃…我数不过来了…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "你已經環繞了……呃…我數不過來了…"
           }
         }
@@ -43533,6 +43632,12 @@
             "value" : "Deine Gesten"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Gestures"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -43541,7 +43646,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vos gestes"
           }
         },
@@ -43616,6 +43721,12 @@
             "value" : "Deine Tastenbelegungen"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Keybinds"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -43624,7 +43735,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vos raccourcis"
           }
         },
@@ -43699,6 +43810,12 @@
             "value" : "Dein Radialmenü"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Radial Menu"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
@@ -43707,7 +43824,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Votre menu radial"
           }
         },
@@ -43844,8 +43961,8 @@
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Z-shaped"
+            "state" : "translated",
+            "value" : "Z 形"
           }
         },
         "zh-Hant" : {
