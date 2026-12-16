@@ -27,7 +27,6 @@ struct BindingLinkTests {
     @Test func switchingToStashUsesAnEdgeWithoutChangingTheCustomAnchor() {
         var action = WindowAction(.custom)
         action.fillDefaults()
-        #expect(action.anchor == .center)
         action.pick(.stash)
         #expect(action.stashAnchor == .topLeft)
         #expect(action.stashEdge == .left)

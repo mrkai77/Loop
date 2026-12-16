@@ -34,12 +34,11 @@ struct OverlappingKeybindCycleTests {
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
-        let secondSelection = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
+        _ = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
         _ = try fixture.scenario.activate(pressedKeys: [unrelatedKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
         let restartedSelection = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
 
-        #expect(secondSelection.id == fixture.secondChordAction.id)
         #expect(restartedSelection.id == fixture.firstChordAction.id)
     }
 

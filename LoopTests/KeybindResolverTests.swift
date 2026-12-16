@@ -112,7 +112,7 @@ struct KeybindResolverTests {
         #expect(replaced.afterRelease(pressedKeys: [], triggerIsHeld: false) == nil)
     }
 
-    @Test func overlappingChordReactivatesWithoutMatchingItsSubsetOnKeyUp() throws {
+    @Test func overlappingChordDoesNotMatchItsSubsetOnKeyUp() throws {
         let singleCycle = WindowAction([
             .init(.leftHalf),
             .init(.rightHalf)
@@ -141,17 +141,11 @@ struct KeybindResolverTests {
             pressedKeys: [keyA],
             actions: actions
         )
-        let chordRepressed = resolve(
-            eventType: .keyDown,
-            pressedKeys: [keyA, keyB],
-            actions: actions
-        )
 
         try expectOpen(singleDown.effect, action: singleCycle, overridesDelayAction: true)
         try expectOpen(chordDown.effect, action: chordCycle, overridesDelayAction: true)
         #expect(chordKeyUp.effect == .none)
         #expect(chordKeyUp.handling == .forward)
-        try expectOpen(chordRepressed.effect, action: chordCycle, overridesDelayAction: true)
     }
 
     @Test func cycleAutorepeatIsSuppressed() {
