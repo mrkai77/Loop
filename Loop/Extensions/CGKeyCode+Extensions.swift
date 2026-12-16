@@ -137,6 +137,9 @@ extension CGKeyCode {
 
     static let kVK_Globe_Emoji: CGKeyCode = 0xB3
 
+    /// Not a physical key. Tools like Logi Options+ send it with modifier flags to press modifiers alone, with no `flagsChanged` event
+    static let kVK_Placeholder: CGKeyCode = 0xFFFF
+
     /// ISO keyboards only
     static let kVK_ISO_Section: CGKeyCode = 0x0A
 

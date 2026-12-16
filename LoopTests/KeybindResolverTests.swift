@@ -368,6 +368,41 @@ struct KeybindResolverTests {
         #expect(decision.handling == .consume)
     }
 
+    /// Logi Options+ presses modifiers alone as one repeating key-down with a placeholder keycode, then releases them with a flagsChanged
+    @Test func placeholderKeyWithTriggerModifiersOpensWithoutASelectedAction() throws {
+        var pressed = KeybindTrigger.PressedKeys()
+        pressed.press(.kVK_Placeholder, as: .kVK_Placeholder, isRepeat: true)
+        #expect(pressed.keys.isEmpty)
+
+        let opened = resolve(
+            eventType: .keyDown,
+            isRepeat: true,
+            pressedKeys: pressed.keys,
+            isLoopOpen: false
+        )
+        let open = try #require(openEffect(opened.effect))
+        #expect(open.action.direction == .noSelection)
+        #expect(opened.handling == .opening)
+
+        pressed.release(.kVK_Placeholder)
+        let released = resolve(
+            eventType: .modifierUp,
+            pressedKeys: pressed.keys,
+            modifierKeys: []
+        )
+        #expect(released.effect == .close(force: false))
+    }
+
+    @Test func placeholderKeyDoesNotBlockAHeldKeybind() throws {
+        let action = WindowAction(.leftHalf)
+        var pressed = KeybindTrigger.PressedKeys()
+        pressed.press(.kVK_Placeholder, as: .kVK_Placeholder, isRepeat: true)
+        pressed.press(keyA, as: keyA, isRepeat: false)
+
+        let decision = resolve(eventType: .keyDown, pressedKeys: pressed.keys, actions: [[keyA]: action])
+        try expectOpen(decision.effect, action: action, overridesDelayAction: true)
+    }
+
     private func resolve(
         eventType: KeybindResolver.EventType,
         isRepeat: Bool = false,
