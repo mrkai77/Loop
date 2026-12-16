@@ -268,8 +268,11 @@ extension WindowAction: CustomStringConvertible {
 
 // MARK: - Coding
 
-/// Written with the same keys as before, including the `keybind` older versions require
+/// Written with the same keys as before, including the `keybind` older versions require.
+/// Exported files leave out ids and step keybinds, as importing gives everything new ids
 extension WindowAction {
+    static let isExport = CodingUserInfoKey(rawValue: "isKeybindsExport")!
+
     private enum CodingKeys: String, CodingKey {
         case id, direction, keybind, name, unit, anchor, sizeMode, width, height, positionMode, xPoint, yPoint, cycle
     }
@@ -292,15 +295,19 @@ extension WindowAction {
     }
 
     func encode(to encoder: Encoder) throws {
-        try encode(to: encoder, keybind: [])
+        try encode(to: encoder, keybind: nil)
     }
 
-    /// Writes the action with its keybind's keys, as the two are one object on disk
-    func encode(to encoder: Encoder, keybind: Set<CGKeyCode>) throws {
+    /// Writes the action with its keybind's keys, as the two are one object on disk. `nil` when it isn't a keybind's action
+    func encode(to encoder: Encoder, keybind: Set<CGKeyCode>?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
+        if encoder.userInfo[Self.isExport] as? Bool == true {
+            try container.encodeIfPresent(keybind, forKey: .keybind)
+        } else {
+            try container.encode(id, forKey: .id)
+            try container.encode(keybind ?? [], forKey: .keybind)
+        }
         try container.encode(direction, forKey: .direction)
-        try container.encode(keybind, forKey: .keybind)
         try container.encodeIfPresent(name, forKey: .name)
         try container.encodeIfPresent(unit, forKey: .unit)
         try container.encodeIfPresent(anchor, forKey: .anchor)

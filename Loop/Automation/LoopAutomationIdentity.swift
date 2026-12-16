@@ -88,16 +88,8 @@ enum LoopAutomationIdentity {
         }
     }
 
-    static func keepingConfigIDs<Binding: ActionBinding>(_ ids: [UUID: String], in bindings: [Binding]) -> [Binding] {
-        bindings.map { binding in
-            var binding = binding
-            binding.configID = binding.configID ?? ids[binding.id]
-            return binding
-        }
-    }
-
     /// A custom, stash or cycle action's name, else its action's key, like the settings file
-    private static func idStem(_ target: BindingTarget?) -> String {
+    static func idStem(_ target: BindingTarget?) -> String {
         guard let action = target?.action else {
             return "link"
         }

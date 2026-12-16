@@ -459,7 +459,7 @@ extension BindingTarget {
     }
 
     /// `id` is the binding's, given to the `noAction` action a link is written as
-    func encodeInline(to encoder: Encoder, id: UUID = UUID(), keybind: Set<CGKeyCode> = []) throws {
+    func encodeInline(to encoder: Encoder, id: UUID = UUID(), keybind: Set<CGKeyCode>? = nil) throws {
         switch self {
         case let .action(action):
             try action.encode(to: encoder, keybind: keybind)

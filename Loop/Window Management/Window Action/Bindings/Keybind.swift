@@ -58,6 +58,12 @@ extension Keybind {
         return decoder
     }
 
+    static func fileEncoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.userInfo[WindowAction.isExport] = true
+        return encoder
+    }
+
     private enum CodingKeys: String, CodingKey {
         case id, keybind, bypassTriggerKey, configID
     }

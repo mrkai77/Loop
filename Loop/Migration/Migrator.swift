@@ -17,21 +17,33 @@ struct SavedKeybindsFormat: Codable {
     let triggerKey: Set<CGKeyCode>?
     let actions: [Keybind]
 
-    /// Linked keybinds are saved as the action they run, with config IDs so links still find them after an import
+    /// Linked keybinds are saved as the action they run. Config IDs the CLI or a link saved come along, so they still find them after an import
     static func generate(from keybinds: [Keybind], triggerKey: Set<CGKeyCode>, resolver: BindingLinkResolver) -> SavedKeybindsFormat {
-        let ids = LoopAutomationIdentity.cliIDs(of: .keybind, in: resolver)
-        return SavedKeybindsFormat(
-            version: Bundle.main.appVersion,
-            triggerKey: triggerKey,
-            actions: keybinds.map { keybind in
-                Keybind(
-                    configID: keybind.configID ?? ids[keybind.id],
-                    keys: keybind.keys,
-                    bypassTriggerKey: keybind.bypassTriggerKey,
-                    target: .action(keybind.resolvedAction(with: resolver) ?? WindowAction(.noAction))
-                )
+        let actions = keybinds.map { keybind in
+            Keybind(
+                configID: keybind.configID,
+                keys: keybind.keys,
+                bypassTriggerKey: keybind.bypassTriggerKey,
+                target: .action(keybind.resolvedAction(with: resolver) ?? WindowAction(.noAction))
+            )
+        }
+        return SavedKeybindsFormat(version: Bundle.main.appVersion, triggerKey: triggerKey, actions: withoutDerivableConfigIDs(actions))
+    }
+
+    /// Leaves out config IDs that importing works out the same way, which needs the id's stem to be unique in the file
+    private static func withoutDerivableConfigIDs(_ keybinds: [Keybind]) -> [Keybind] {
+        let stems = keybinds.map { LoopAutomationIdentity.idStem($0.target) }
+        let stemCounts = Dictionary(stems.map { ($0, 1) }, uniquingKeysWith: +)
+        let isDerivable = zip(keybinds, stems).map { $0.configID == $1 && stemCounts[$1] == 1 }
+        let keptIDs = Set(zip(keybinds, isDerivable).compactMap { $1 ? nil : $0.configID })
+
+        return keybinds.indices.map { index in
+            var keybind = keybinds[index]
+            if isDerivable[index], !keptIDs.contains(stems[index]) {
+                keybind.configID = nil
             }
-        )
+            return keybind
+        }
     }
 
     /// The keybinds under new ids, keeping valid config IDs not already used by `taken` or earlier in the file.
@@ -247,7 +259,7 @@ private extension Migrator {
 
     /// Saves the keybinds in the specified directory URL.
     private static func saveKeybinds(_ keybinds: SavedKeybindsFormat, in directoryURL: URL) async throws {
-        let encoder = JSONEncoder()
+        let encoder = Keybind.fileEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
         // Convert to a dictionary we can manipulate before final encoding
@@ -270,19 +282,6 @@ private extension Migrator {
                 if var keybind = actions[i]["keybind"] as? [CGKeyCode] {
                     keybind.sort()
                     actions[i]["keybind"] = keybind
-                }
-
-                // Handle nested cycle actions if present
-                if var cycle = actions[i]["cycle"] as? [[String: Any]] {
-                    // For each action in the cycle
-                    for j in 0 ..< cycle.count {
-                        // Sort the keybind array in each cycle action
-                        if var cycleKeybind = cycle[j]["keybind"] as? [CGKeyCode] {
-                            cycleKeybind.sort()
-                            cycle[j]["keybind"] = cycleKeybind
-                        }
-                    }
-                    actions[i]["cycle"] = cycle
                 }
             }
 
@@ -455,19 +454,7 @@ private extension Migrator {
         )
         guard !newKeybinds.isEmpty else { return }
 
-        let merged = BindingLinkResolver(
-            keybinds: resolver.keybinds + newKeybinds,
-            gestures: resolver.gestures,
-            radialMenuActions: resolver.radialMenuActions,
-            savedRadialMenuActions: resolver.savedRadialMenuActions
-        )
-        let mergedIDs = LoopAutomationIdentity.cliIDs(of: .keybind, in: merged)
-        let linkedIDs = merged.linkedIDs(of: .keybind)
-        // Saving a derived ID must not give a dangling link a target
-        let changedIDs = LoopAutomationIdentity.cliIDs(of: .keybind, in: resolver)
-            .filter { mergedIDs[$0.key] != $0.value && !linkedIDs.contains($0.value) }
-        let existing = LoopAutomationIdentity.keepingConfigIDs(changedIDs, in: resolver.keybinds)
-        Defaults[.keybinds] = existing + newKeybinds
+        Defaults[.keybinds] = resolver.keybinds + newKeybinds
     }
 
     @MainActor

@@ -35,16 +35,10 @@ struct KeybindsFileTests {
     }
 
     /// What older versions require of each keybind in a file
-    private struct OlderVersionAction: Decodable {
-        let direction: String
-        let keybind: Set<CGKeyCode>
-        let cycle: [OlderVersionAction]?
-    }
-
     private func roundTrip(_ keybind: Keybind) throws -> (json: String, keybind: Keybind) {
         let file = SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [keybind])
-        let data = try JSONEncoder().encode(file)
-        let decoded = try JSONDecoder().decode(SavedKeybindsFormat.self, from: data)
+        let data = try Keybind.fileEncoder().encode(file)
+        let decoded = try Keybind.fileDecoder().decode(SavedKeybindsFormat.self, from: data)
         return try (String(decoding: data, as: UTF8.self), #require(decoded.importedKeybinds().first))
     }
 
@@ -90,15 +84,25 @@ struct KeybindsFileTests {
         #expect(file.actions[1].target.action?.cycleActions?.map(\.direction) == [.leftHalf, .topHalf])
     }
 
-    @Test func exportedLinkedKeybindKeepsItsDerivedID() {
-        let source = GestureBinding(kind: .swipeUp, action: .singleAction(.action(WindowAction(.center))))
-        let keybind = Keybind(keys: [.kVK_ANSI_A], target: .link(BindingLink(.gesture, id: source.id.uuidString)))
-        let resolver = BindingLinkResolver(keybinds: [keybind], gestures: [source], radialMenuActions: [])
-        let file = SavedKeybindsFormat.generate(from: [keybind], triggerKey: [.kVK_Function], resolver: resolver)
-        let imported = file.importedKeybinds()
+    @Test func exportsKeepOnlySavedConfigIDs() {
+        let keybinds = [
+            Keybind(configID: "called", keys: [.kVK_ANSI_A], target: .action(WindowAction(.center))),
+            Keybind(keys: [.kVK_ANSI_B], target: .action(WindowAction(.previousScreen)))
+        ]
+        let resolver = BindingLinkResolver(keybinds: keybinds, gestures: [], radialMenuActions: [])
+        let file = SavedKeybindsFormat.generate(from: keybinds, triggerKey: [.kVK_Function], resolver: resolver)
 
-        #expect(imported.first?.target.action?.direction == .center)
-        #expect(imported.first?.configID == "link")
+        #expect(file.actions.map(\.configID) == ["called", nil])
+    }
+
+    @Test func exportsLeaveOutConfigIDsImportingWorksOutTheSame() {
+        let undo = Keybind(configID: "undo", keys: [.kVK_ANSI_Z], target: .action(WindowAction(.undo)))
+        let only = SavedKeybindsFormat.generate(from: [undo], triggerKey: [.kVK_Function], resolver: BindingLinkResolver(keybinds: [undo], gestures: [], radialMenuActions: []))
+        #expect(only.actions.map(\.configID) == [nil])
+
+        let second = Keybind(configID: "undo-2", keys: [.kVK_ANSI_U], target: .action(WindowAction(.undo)))
+        let both = SavedKeybindsFormat.generate(from: [undo, second], triggerKey: [.kVK_Function], resolver: BindingLinkResolver(keybinds: [undo, second], gestures: [], radialMenuActions: []))
+        #expect(both.actions.map(\.configID) == ["undo", "undo-2"])
     }
 
     @Test func importsKeepConfigIDsThatAreValidAndFree() {
@@ -255,15 +259,26 @@ struct KeybindsFileTests {
         #expect(keybind.bypassTriggerKey != true)
     }
 
-    @Test func olderVersionsReadNewFiles() throws {
+    @Test func exportedFilesLeaveOutIDsAndStepKeybinds() throws {
         let cycle = Keybind(keys: [.kVK_UpArrow], target: .action(WindowAction("Top", cycle: [.init(.topHalf), .init(.topThird)])))
-        let data = try JSONEncoder().encode(SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [cycle]))
+        let data = try Keybind.fileEncoder().encode(SavedKeybindsFormat(version: nil, triggerKey: nil, actions: [cycle]))
+        let file = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let action = try #require((file["actions"] as? [[String: Any]])?.first)
+        let steps = try #require(action["cycle"] as? [[String: Any]])
 
-        struct OlderVersionFile: Decodable { let actions: [OlderVersionAction] }
-        let action = try #require(JSONDecoder().decode(OlderVersionFile.self, from: data).actions.first)
+        #expect(action["id"] == nil)
+        #expect(action["keybind"] as? [CGKeyCode] == [.kVK_UpArrow])
+        #expect(steps.map { $0["direction"] as? String } == ["TopHalf", "TopThird"])
+        #expect(steps.allSatisfy { $0["id"] == nil && $0["keybind"] == nil })
+    }
 
-        #expect(action.keybind == [.kVK_UpArrow])
-        #expect(action.cycle?.map(\.direction) == ["TopHalf", "TopThird"])
+    @Test func filesFromOlderVersionsWithIDsStillImport() throws {
+        let json = #"{"actions":[{"id":"9270F8B3-24B6-45E8-B0F6-EA8D3922D644","direction":"Cycle","keybind":[36],"cycle":[{"id":"3445B4E9-F7DB-432F-B7B1-58BE07203885","direction":"Center","keybind":[]}]}]}"#
+        let keybind = try #require(Keybind.fileDecoder().decode(SavedKeybindsFormat.self, from: Data(json.utf8)).importedKeybinds().first)
+
+        #expect(keybind.keys == [.kVK_Return])
+        #expect(keybind.target.action?.cycleActions?.map(\.direction) == [.center])
+        #expect(keybind.id.uuidString != "9270F8B3-24B6-45E8-B0F6-EA8D3922D644")
     }
 
     @Test func rectangleShortcutsImportAsTheirLoopActions() throws {
