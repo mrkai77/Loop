@@ -50,7 +50,7 @@ final class StashedWindowsStore {
 
     /// Return the stashed window that match the given `action` and `screen`
     func stashedWindow(for action: WindowAction, on screen: NSScreen) -> StashedWindowInfo? {
-        stashed.values.first { $0.action.id == action.id && $0.screen.isSameScreen(screen) }
+        stashed.values.first { $0.action.stashID == action.stashID && $0.screen.isSameScreen(screen) }
     }
 
     func setStashedWindow(cgWindowID: CGWindowID, to window: StashedWindowInfo?) {
@@ -60,7 +60,8 @@ final class StashedWindowsStore {
 
         stashed[cgWindowID] = window
 
-        Defaults[.stashManagerStashedWindows] = stashed.mapValues(\.action)
+        // Save the original stash ID so links can find the window after a restart
+        Defaults[.stashManagerStashedWindows] = stashed.mapValues { $0.action.withID($0.action.stashID) }
         log.info("Persisted stashed windows (count: \(stashed.count))")
     }
 

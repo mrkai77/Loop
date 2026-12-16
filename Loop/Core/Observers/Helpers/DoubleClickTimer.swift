@@ -6,7 +6,6 @@
 //
 
 import AppKit
-import Defaults
 
 /// A utility class that detects double-click (double-press) events within a specified time interval.
 ///
@@ -14,48 +13,52 @@ import Defaults
 /// two occur within the system-defined (and user-customizable) `NSEvent.doubleClickInterval`.
 /// Both the press duration and the interval between presses must be within the threshold for a
 /// double-click to register.
+/// The interval is capped at 0.4 seconds and both presses must come from the same trigger or bypass keybind.
 final class DoubleClickTimer {
-    private var lastTriggerKeyPressTime: Date?
-    private var lastTriggerKeyReleaseTime: Date?
-    private let openCallback: (WindowAction) -> ()
+    private struct Press {
+        let time: Date
+        let keybindID: UUID?
+    }
+
+    private var lastPress: Press?
+    private var lastRelease: Press?
     private var doubleClickInterval: TimeInterval {
         min(NSEvent.doubleClickInterval, 0.4) // never slower than 0.4 s
     }
 
-    /// Creates a new `DoubleClickTimer` instance with the specified callback to invoke on a double-press event.
-    /// - Parameter openCallback: A closure called when a double-press is detected. Receives the associated `WindowAction`.
-    init(openCallback: @escaping (WindowAction) -> ()) {
-        self.openCallback = openCallback
-    }
-
     /// Handles a key down event.
-    /// Triggers the callback if this qualifies as a double-press, otherwise records the press time.
-    /// - Parameter action: The `WindowAction` associated with this key down.
-    func handleKeyDown(startingAction: WindowAction) {
-        let now = Date()
+    /// Records the press and returns whether it completes a double-press.
+    /// - Parameters:
+    ///   - keybindID: The bypass keybind's ID, or nil for the trigger.
+    ///   - isRepeat: Whether the event is a key repeat.
+    ///   - now: The time of the event.
+    func handleKeyDown(keybindID: UUID? = nil, isRepeat: Bool = false, now: Date = .now) -> Bool {
+        guard !isRepeat else { return false }
+        lastPress = Press(time: now, keybindID: keybindID)
+        // A trigger press can come just before the key of a bypass keybind
+        guard let lastRelease, lastRelease.keybindID == keybindID,
+              now.timeIntervalSince(lastRelease.time) < doubleClickInterval else { return false }
 
-        if let last = lastTriggerKeyReleaseTime, now.timeIntervalSince(last) < doubleClickInterval {
-            openCallback(startingAction)
-        }
-
-        lastTriggerKeyPressTime = now
-        lastTriggerKeyReleaseTime = nil
+        self.lastRelease = nil
+        return true
     }
 
     /// Handles a key up event.
     /// Only records the release time if the press was quick (within doubleClickInterval).
     /// A long press cancels the double-click sequence.
-    func handleKeyUp() {
-        let now = Date()
-
+    func handleKeyUp(now: Date = .now) {
         // Only consider this a valid "click" if the key was pressed quickly.
         // If the key was held for too long, don't start/continue the double-click timer.
-        if let pressTime = lastTriggerKeyPressTime, now.timeIntervalSince(pressTime) < doubleClickInterval {
-            lastTriggerKeyReleaseTime = now
+        if let lastPress, now.timeIntervalSince(lastPress.time) < doubleClickInterval {
+            lastRelease = Press(time: now, keybindID: lastPress.keybindID)
         } else {
-            lastTriggerKeyReleaseTime = nil
+            lastRelease = nil
         }
+        lastPress = nil
+    }
 
-        lastTriggerKeyPressTime = nil
+    func reset() {
+        lastPress = nil
+        lastRelease = nil
     }
 }

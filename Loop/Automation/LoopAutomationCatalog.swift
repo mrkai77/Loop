@@ -14,7 +14,8 @@ import Foundation
 struct LoopAutomationCatalog {
     /// A keybind, gesture or radial menu action, and the action it runs
     struct Binding {
-        let kind: LoopBindingKind
+        /// Which binding it is, so the CLI can save the id it was called by
+        let identity: BindingIdentity
         /// `nil` when it can't be run, like a gesture that opens the radial menu
         let id: String?
         /// `nil` when it doesn't run an action, like a gesture that opens the radial menu
@@ -25,12 +26,12 @@ struct LoopAutomationCatalog {
         let note: String?
 
         var target: LoopTarget? {
-            id.map { .binding(kind, id: $0) }
+            id.map { .binding(identity.kind, id: $0) }
         }
 
         var summary: LoopBindingSummary {
             LoopBindingSummary(
-                kind: kind,
+                kind: identity.kind,
                 id: id,
                 target: target?.description,
                 action: action.map(LoopAutomationCatalog.boundAction),
@@ -42,17 +43,14 @@ struct LoopAutomationCatalog {
         }
     }
 
-    let keybinds: [WindowAction]
-    let radialMenuActions: [RadialMenuAction]
-    let gestures: [GestureBinding]
-    init(
-        keybinds: [WindowAction] = Defaults[.keybinds],
-        radialMenuActions: [RadialMenuAction]? = nil,
-        gestures: [GestureBinding] = Defaults[.gestures]
-    ) {
-        self.keybinds = keybinds
-        self.radialMenuActions = radialMenuActions ?? RadialMenuAction.userConfiguredActions
-        self.gestures = gestures
+    private let resolver: BindingLinkResolver
+    private let conflictingKeybindIDs: Set<UUID>
+    private let ids: [LoopBindingKind: [UUID: String]]
+
+    init(resolver: BindingLinkResolver = .current, triggerKey: Set<CGKeyCode> = Defaults[.triggerKey]) {
+        self.resolver = resolver
+        self.conflictingKeybindIDs = Keybind.conflictingIDs(in: resolver.keybinds, triggerKey: triggerKey)
+        self.ids = Dictionary(uniqueKeysWithValues: LoopBindingKind.allCases.map { ($0, LoopAutomationIdentity.cliIDs(of: $0, in: resolver)) })
     }
 
     // MARK: - Built-in Actions
@@ -77,52 +75,68 @@ struct LoopAutomationCatalog {
 
     // MARK: - Bindings
 
-    var keyBindings: [Binding] {
-        let ids = LoopAutomationIdentity.uniqueIDs(for: keybinds.map(Self.idStem))
-        return zip(keybinds, ids).map { action, id in
-            Binding(
-                kind: .keybind,
-                id: id,
-                action: action,
-                linkedTarget: nil,
-                trigger: action.keybind.isEmpty ? nil : Self.keybindDescription(action),
-                isActive: !action.keybind.isEmpty,
-                note: action.keybind.isEmpty ? "No keys" : nil
+    var keybindRows: [Binding] {
+        resolver.keybinds.map { keybind in
+            let hasConflict = conflictingKeybindIDs.contains(keybind.id)
+            let note: String? = if let missingLink = missingLinkNote(keybind.target.link) {
+                missingLink
+            } else if !keybind.isAssigned {
+                "No keys"
+            } else if hasConflict {
+                "Conflicts with another keybind"
+            } else {
+                nil
+            }
+
+            return Binding(
+                identity: keybind.identity,
+                id: id(of: keybind.identity),
+                action: keybind.resolvedAction(with: resolver),
+                linkedTarget: linkedTarget(keybind.target.link),
+                trigger: keybind.isAssigned ? Self.keybindDescription(keybind) : nil,
+                isActive: keybind.isAssigned && !hasConflict,
+                note: note
             )
         }
     }
 
-    var radialMenuBindings: [Binding] {
-        let ids = LoopAutomationIdentity.uniqueIDs(for: radialMenuActions.map { Self.idStem($0.type) })
+    /// Legacy URLs match the name saved on the keybind itself
+    func legacyKeybind(named name: String, scope: AutomationRequest.LegacyNameScope) -> Binding? {
+        let name = name.lowercased()
+        let index = resolver.keybinds.firstIndex { keybind in
+            guard let action = keybind.target.action, action.name?.lowercased() == name else { return false }
+            return scope == .keybinds || action.direction.isCustomizable
+        }
+        return index.map { keybindRows[$0] }
+    }
 
-        return zip(radialMenuActions.indices, ids).map { index, id in
-            let action = radialMenuActions[index]
-            let isCenter = index == radialMenuActions.count - 1
+    var radialMenuRows: [Binding] {
+        let actions = resolver.radialMenuActions
+        return actions.indices.map { index in
+            let action = actions[index]
+            let isCenter = index == actions.count - 1
             return Binding(
-                kind: .radialMenu,
-                id: id,
-                action: resolvedAction(action.type),
-                linkedTarget: linkedTarget(action.type),
+                identity: action.identity,
+                id: id(of: action.identity),
+                action: action.resolvedAction(with: resolver),
+                linkedTarget: linkedTarget(action.target.link),
                 trigger: isCenter ? "Center" : "Slot \(index + 1)",
                 isActive: true,
-                note: missingLinkNote(action.type)
+                note: missingLinkNote(action.target.link)
             )
         }
     }
 
-    var gestureBindings: [Binding] {
-        let activeIDs = Set(GestureBinding.activeGestures(in: gestures).map(\.id))
-        let runnable = gestures.filter { $0.actionType != nil }
-        let ids = LoopAutomationIdentity.uniqueIDs(for: runnable.compactMap { $0.actionType.map(Self.idStem) })
-        let idsByGesture = Dictionary(uniqueKeysWithValues: zip(runnable.map(\.id), ids))
+    var gestureRows: [Binding] {
+        let activeIDs = Set(GestureBinding.activeGestures(in: resolver.gestures).map(\.id))
 
-        return gestures.map { gesture in
+        return resolver.gestures.map { gesture in
             let isActive = activeIDs.contains(gesture.id)
-            let note: String? = if gesture.actionType == nil {
+            let note: String? = if gesture.bindingTarget == nil {
                 "Can’t be run"
-            } else if let missingLink = gesture.actionType.flatMap(missingLinkNote) {
+            } else if let missingLink = missingLinkNote(gesture.bindingTarget?.link) {
                 missingLink
-            } else if gesture.kind == nil {
+            } else if !gesture.isAssigned {
                 "No gesture"
             } else if !isActive {
                 "Conflicts with another gesture"
@@ -131,10 +145,10 @@ struct LoopAutomationCatalog {
             }
 
             return Binding(
-                kind: .gesture,
-                id: idsByGesture[gesture.id],
-                action: gesture.actionType.flatMap(resolvedAction),
-                linkedTarget: gesture.actionType.flatMap(linkedTarget),
+                identity: gesture.identity,
+                id: id(of: gesture.identity),
+                action: gesture.resolvedAction(with: resolver),
+                linkedTarget: linkedTarget(gesture.bindingTarget?.link),
                 trigger: Self.gestureDescription(gesture),
                 isActive: isActive,
                 note: note
@@ -144,59 +158,62 @@ struct LoopAutomationCatalog {
 
     func bindings(of kind: LoopBindingKind) -> [Binding] {
         switch kind {
-        case .keybind: keyBindings
-        case .gesture: gestureBindings
-        case .radialMenu: radialMenuBindings
+        case .keybind: keybindRows
+        case .gesture: gestureRows
+        case .radialMenu: radialMenuRows
         }
+    }
+
+    func binding(of kind: LoopBindingKind, id: String) -> Binding? {
+        let id = id.lowercased()
+        return bindings(of: kind).first { $0.id?.lowercased() == id }
     }
 
     // MARK: - Ids
 
-    /// Like the settings file: a custom, stash or cycle action's name, else its action's key. Links are `link`.
-    static func idStem(_ action: WindowAction) -> String {
-        if [.custom, .stash, .cycle].contains(action.direction), let name = action.name {
-            let stem = LoopAutomationIdentity.kebabCase(name)
-            if !stem.isEmpty {
-                return stem
-            }
-        }
-
-        return action.direction.automationKey
+    private func id(of identity: BindingIdentity) -> String? {
+        ids[identity.kind]?[identity.id]
     }
 
-    static func idStem(_ type: RadialMenuAction.ActionType) -> String {
-        switch type {
-        case let .custom(action): idStem(action)
-        case .keybindReference: "link"
-        }
-    }
-
-    private func resolvedAction(_ type: RadialMenuAction.ActionType) -> WindowAction? {
-        switch type {
-        case let .custom(action):
-            action
-        case let .keybindReference(id):
-            keybinds.first { $0.id == id }
-        }
-    }
-
-    /// Settings keep a link after its keybind is deleted, and it then runs nothing
-    private func missingLinkNote(_ type: RadialMenuAction.ActionType) -> String? {
-        guard case let .keybindReference(id) = type, !keybinds.contains(where: { $0.id == id }) else {
+    /// Links are kept after what they link to is removed, and then run nothing
+    private func missingLinkNote(_ link: BindingLink?) -> String? {
+        guard let link, resolver.resolvedAction(for: link) == nil else {
             return nil
         }
 
-        return "Links to a keybind that was removed"
-    }
-
-    private func linkedTarget(_ type: RadialMenuAction.ActionType) -> LoopTarget? {
-        guard case let .keybindReference(id) = type,
-              let index = keybinds.firstIndex(where: { $0.id == id })
-        else {
-            return nil
+        if let identity = resolver.identity(of: link) {
+            return resolver.target(of: identity) != nil
+                ? "Links to something that doesn’t run an action"
+                : "Links to a gesture that opens the radial menu"
         }
 
-        return keyBindings[index].target
+        return switch link.kind {
+        case .keybind: "Links to a keybind that was removed"
+        case .gesture: "Links to a gesture that was removed"
+        case .radialMenu: "Links to a radial menu action that was removed"
+        }
+    }
+
+    private func linkedTarget(_ link: BindingLink?) -> LoopTarget? {
+        guard let link, let identity = resolver.identity(of: link) else { return nil }
+        if identity.kind == .radialMenu {
+            guard let slot = activeRadialMenuSlot(for: identity) else { return nil }
+            return id(of: slot.identity).map { .binding(.radialMenu, id: $0) }
+        }
+
+        return id(of: identity).map { .binding(identity.kind, id: $0) }
+    }
+
+    private func activeRadialMenuSlot(for identity: BindingIdentity) -> RadialMenuBinding? {
+        guard let saved = resolver.savedRadialMenuActions.first(where: { $0.id == identity.id }) else { return nil }
+        if let active = resolver.radialMenuActions.first(where: { $0 == saved }) { return active }
+
+        // With customization off, an unchanged default slot may have a different runtime UUID.
+        guard let configID = saved.configID, let action = saved.target.action,
+              let active = resolver.radialMenuActions.first(where: { $0.configID == configID }),
+              active.target.action?.semanticKey == action.semanticKey
+        else { return nil }
+        return active
     }
 
     // MARK: - Triggers
@@ -209,40 +226,9 @@ struct LoopAutomationCatalog {
         return "\(name), \(gesture.effectiveActivationZone.displayName)"
     }
 
-    /// Modifiers first, in the order macOS menus use, such as "Trigger + ⌃⇧A"
-    private static func keybindDescription(_ action: WindowAction) -> String {
-        let keys = action.keybind
-        let modifierOrder: [(CGKeyCode, String)] = [
-            (.kVK_Function, "fn"),
-            (.kVK_Control, "⌃"),
-            (.kVK_Option, "⌥"),
-            (.kVK_Shift, "⇧"),
-            (.kVK_Command, "⌘")
-        ]
-
-        let baseModifiers = Set(keys.filter(\.isModifier).map(\.baseModifier))
-        let modifiers = modifierOrder
-            .filter { baseModifiers.contains($0.0) }
-            .map(\.1)
-            .joined()
-
-        let others = keys
-            .filter { !$0.isModifier }
-            .sorted()
-            .map(keyName)
-            .joined(separator: " ")
-
-        let combination = modifiers + others
-        return action.bypassTriggerKey == true ? combination : "Trigger + \(combination)"
-    }
-
-    /// The same names and symbols the Keybinds tab shows, such as "↩" and "␣"
-    private static func keyName(_ key: CGKeyCode) -> String {
-        guard let name = key.humanReadable?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
-            return "Key \(key)"
-        }
-
-        return name.uppercased()
+    private static func keybindDescription(_ keybind: Keybind) -> String {
+        let combination = keybind.keyCombinationDescription
+        return keybind.bypassTriggerKey ? combination : "Trigger + \(combination)"
     }
 }
 
@@ -267,17 +253,5 @@ extension WindowDirection {
     /// Built-in actions that do something without being configured first
     var isRunnableOnItsOwn: Bool {
         !isNoOp && !isCustomizable && self != .cycle
-    }
-}
-
-// MARK: - Gestures
-
-extension GestureBinding {
-    /// `nil` for a gesture that opens the radial menu
-    var actionType: RadialMenuAction.ActionType? {
-        switch action {
-        case .radialMenuActions: nil
-        case let .singleAction(type): type
-        }
     }
 }

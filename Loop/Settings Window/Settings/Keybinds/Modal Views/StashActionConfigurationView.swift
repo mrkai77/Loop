@@ -17,6 +17,7 @@ struct StashActionConfigurationView: View {
     @Binding private var isPresented: Bool
 
     @State private var action: WindowAction
+    @State private var savedAction: WindowAction
     @State private var currentTab: Tab = .position
     @State private var isDeferringExternalCommit = false
 
@@ -32,8 +33,6 @@ struct StashActionConfigurationView: View {
             }
         }
     }
-
-    private let defaultAnchor: CustomWindowActionAnchor = .topLeft
 
     private var anchors: [CustomWindowActionAnchor] {
         [.topLeft, .none, .topRight,
@@ -56,6 +55,7 @@ struct StashActionConfigurationView: View {
         _windowAction = action
         _isPresented = isPresented
         _action = State(initialValue: action.wrappedValue)
+        _savedAction = State(initialValue: action.wrappedValue)
     }
 
     var body: some View {
@@ -67,9 +67,14 @@ struct StashActionConfigurationView: View {
             configurationSections()
             actionButtons()
         }
-        .onChange(of: action) { newValue in
+        .onChange(of: action) { _ in
             guard !isDeferringExternalCommit else { return }
-            windowAction = newValue
+            saveFrameEdits()
+        }
+        .onChange(of: windowAction) { current in
+            let updated = current.applyingFrameEdits(from: savedAction, to: action)
+            savedAction = current
+            if updated != action { action = updated }
         }
     }
 
@@ -97,29 +102,7 @@ struct StashActionConfigurationView: View {
         }
         .animation(luminareAnimation, value: action.unit)
         .onAppear {
-            if action.unit == nil {
-                action.unit = .percentage
-            }
-
-            if action.sizeMode == nil {
-                action.sizeMode = .custom
-            }
-
-            if action.width == nil {
-                action.width = 80
-            }
-
-            if action.height == nil {
-                action.height = 80
-            }
-
-            if action.positionMode == nil {
-                action.positionMode = .generic
-            }
-
-            if action.anchor == nil {
-                action.anchor = defaultAnchor
-            }
+            action.fillDefaults()
         }
     }
 
@@ -177,7 +160,7 @@ struct StashActionConfigurationView: View {
                 elements: anchors,
                 selection: Binding(
                     get: {
-                        action.anchor ?? defaultAnchor
+                        action.stashAnchor
                     },
                     set: { newValue in
                         withAnimation(luminareAnimation) {
@@ -305,6 +288,14 @@ struct StashActionConfigurationView: View {
 
     private func commitSliderChanges() {
         isDeferringExternalCommit = false
-        windowAction = action
+        saveFrameEdits()
+    }
+
+    private func saveFrameEdits() {
+        let current = windowAction
+        let updated = current.applyingFrameEdits(from: savedAction, to: action)
+        savedAction = updated
+        if updated != action { action = updated }
+        if updated != current { windowAction = updated }
     }
 }

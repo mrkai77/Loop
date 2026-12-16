@@ -25,8 +25,16 @@ enum StashEdge: String, CustomDebugStringConvertible {
 // MARK: - Helpers
 
 extension WindowAction {
+    var stashAnchor: CustomWindowActionAnchor {
+        switch anchor ?? .topLeft {
+        case .top, .center, .macOSCenter, .none: .topLeft
+        case let anchor: anchor
+        }
+    }
+
     var stashEdge: StashEdge? {
-        switch direction {
+        let anchor = stashAnchor
+        return switch direction {
         case .stash where anchor == .left:
             .left
         case .stash where anchor == .right:

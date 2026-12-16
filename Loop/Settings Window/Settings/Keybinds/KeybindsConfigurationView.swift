@@ -11,7 +11,7 @@ import SwiftUI
 
 final class KeybindsConfigurationModel: ObservableObject {
     @Published var currentEventMonitor: LocalEventMonitor?
-    @Published var selectedKeybinds = Set<WindowAction>()
+    @Published var selectedKeybinds = Set<Keybind>()
 }
 
 struct KeybindsConfigurationView: View {
@@ -29,6 +29,12 @@ struct KeybindsConfigurationView: View {
     @Default(.enableTriggerDelayOnMiddleClick) private var enableTriggerDelayOnMiddleClick
     @Default(.hideOnNoSelectionForKeybinds) private var hideOnNoSelectionForKeybinds
     @Default(.keybinds) private var keybinds
+    @BindingLinks private var linkResolver
+
+    private var selectedAction: WindowAction? {
+        guard model.selectedKeybinds.count == 1, let selected = model.selectedKeybinds.first else { return nil }
+        return keybinds.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     /// If the user has "enabled" the trigger delay.
     private var useTriggerDelay: Bool {
@@ -99,12 +105,10 @@ struct KeybindsConfigurationView: View {
 
         LuminareSection(String(localized: "Cycles", comment: "Section header shown in settings")) {
             LuminareToggle(isOn: $cycleModeRestartEnabled) {
-                Text("Always start from the first action")
-                    .padding(.trailing, 4)
-                    .luminareToolTip(attachedTo: .topTrailing) {
-                        Text("By default, Loop resumes cycles from where you last left off in each window.")
-                            .padding(6)
-                    }
+                HStack(spacing: 6) {
+                    Text("Always start from the first action")
+                    LuminareToolTip(systemImage: "info.circle.fill", text: Text("When off, each window’s cycle continues where it left off."))
+                }
             }
 
             if !isShiftUsedByTriggerKey {
@@ -117,14 +121,10 @@ struct KeybindsConfigurationView: View {
         LuminareSection(String(localized: "Keybinds", comment: "Section header shown in settings")) {
             LuminareButtonRow {
                 Button(String(localized: "Add", comment: "Used to add items to a list")) {
-                    keybinds.insert(.init(.noAction), at: 0)
+                    keybinds.insert(Keybind(), at: 0)
                 }
 
-                Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                    keybinds.removeAll(where: model.selectedKeybinds.contains)
-                }
-                .disabled(model.selectedKeybinds.isEmpty)
-                .keyboardShortcut(.delete)
+                BindingRemoveButton(selection: Set(model.selectedKeybinds.map(\.identity)))
             }
             .luminareRoundingBehavior(top: true)
 
@@ -146,8 +146,8 @@ struct KeybindsConfigurationView: View {
                 .padding()
             }
             .luminareRoundingBehavior(bottom: true)
-            .onChange(of: model.selectedKeybinds, initial: true) {
-                if model.selectedKeybinds.count == 1, let action = model.selectedKeybinds.first {
+            .onChange(of: selectedAction, initial: true) {
+                if let action = selectedAction {
                     windowModel.isPreviewingUserSelection = true
                     windowModel.setPreviewedAction(to: action)
                 } else {

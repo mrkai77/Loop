@@ -11,6 +11,7 @@ import Scribe
 /// Active event monitor that can process and alter events when needed.
 final class ActiveEventMonitor: BaseEventTapMonitor {
     private let eventCallback: (CGEventTapProxy, CGEvent) -> Unmanaged<CGEvent>?
+    private let onTapDisabled: (() -> ())?
 
     enum EventHandling {
         case forward
@@ -23,12 +24,14 @@ final class ActiveEventMonitor: BaseEventTapMonitor {
     ///   - tapLocation: the location at which this event tap will be placed.
     ///   - placement: whether to add this monitor as a head or tail relative to other event monitors within this tap.
     ///   - events: the events to capture within this event monitor.
+    ///   - onTapDisabled: called on the tap thread before attempting to re-enable an interrupted tap.
     ///   - callback: a callback to process received events. Return `forward` to pass the event along, `ignore` to block the event from reaching downstream receivers.
     convenience init(
         _ name: String,
         tapLocation: CGEventTapLocation = .cgSessionEventTap,
         placement: CGEventTapPlacement = .tailAppendEventTap,
         events: [CGEventType],
+        onTapDisabled: (() -> ())? = nil,
         callback: @escaping (CGEvent) -> EventHandling
     ) {
         self.init(
@@ -36,7 +39,8 @@ final class ActiveEventMonitor: BaseEventTapMonitor {
             tapLocation: tapLocation,
             placement: placement,
             events: events,
-            callback: { callback($0) == .forward ? Unmanaged.passUnretained($0) : nil }
+            onTapDisabled: onTapDisabled,
+            proxyCallback: { _, event in callback(event) == .forward ? Unmanaged.passUnretained(event) : nil }
         )
     }
 
@@ -71,15 +75,18 @@ final class ActiveEventMonitor: BaseEventTapMonitor {
     ///   - tapLocation: the location at which this event tap will be placed.
     ///   - placement: whether to add this monitor as a head or tail relative to other event monitors within this tap.
     ///   - events: the events to capture within this event monitor.
+    ///   - onTapDisabled: called on the tap thread before attempting to re-enable an interrupted tap.
     ///   - proxyCallback: a callback to process and potentially alter received events, called on `EventTapThread`.
     init(
         _ name: String,
         tapLocation: CGEventTapLocation = .cgSessionEventTap,
         placement: CGEventTapPlacement = .tailAppendEventTap,
         events: [CGEventType],
+        onTapDisabled: (() -> ())? = nil,
         proxyCallback: @escaping (CGEventTapProxy, CGEvent) -> Unmanaged<CGEvent>?
     ) {
         self.eventCallback = proxyCallback
+        self.onTapDisabled = onTapDisabled
         super.init()
 
         let eventsOfInterest = events.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
@@ -91,6 +98,7 @@ final class ActiveEventMonitor: BaseEventTapMonitor {
             // Disabled by the system for being slow or for secure input
             if eventType == .tapDisabledByTimeout || eventType == .tapDisabledByUserInput {
                 if observer.isEnabled {
+                    observer.onTapDisabled?()
                     observer.attemptRestart()
                 }
                 return nil
