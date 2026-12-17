@@ -28,6 +28,12 @@ final class WindowDragManager {
     private var leftMouseDraggedMonitor: PassiveEventMonitor?
     private var leftMouseUpMonitor: PassiveEventMonitor?
 
+    /// Where the click landed and what it hit, so a tracker created later in the drag starts
+    /// from the gesture's beginning instead of from an already-moved frame
+    private var dragStartCursor: CGPoint?
+    private var dragStartWindowID: CGWindowID?
+    private var dragStartWindowFrame: CGRect?
+
     private var determineDraggedWindowTask: Task<(), Never>?
     private var adjacentResizeObserverTask: Task<(), Never>?
     private var accessibilityCheckerTask: Task<(), Never>?
@@ -164,7 +170,14 @@ final class WindowDragManager {
         log.info("Adjacent resize: mouse down at \(cursor)")
         Task {
             let window = WindowUtility.windowAtPosition(cursor)
-            adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: cursor)
+            dragStartCursor = cursor
+            dragStartWindowID = window?.cgWindowID
+            dragStartWindowFrame = window?.frame
+            adjacentResizeTracker = AdjacentResizeTracker(
+                window: window,
+                cursor: cursor,
+                initialFrame: dragStartWindowFrame
+            )
         }
     }
 
@@ -275,8 +288,14 @@ final class WindowDragManager {
             await context.refreshResolvedState()
             self.resizeContext = context
             if self.adjacentResizeTracker == nil {
-                log.info("Adjacent resize: fallback tracker for \(window.cgWindowID) at \(self.currentMousePosition)")
-                self.adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: currentMousePosition)
+                let cursor = self.dragStartCursor ?? self.currentMousePosition
+                let initialFrame = self.dragStartWindowID == window.cgWindowID ? self.dragStartWindowFrame : nil
+                log.info("Adjacent resize: fallback tracker for \(window.cgWindowID) at \(cursor)")
+                self.adjacentResizeTracker = AdjacentResizeTracker(
+                    window: window,
+                    cursor: cursor,
+                    initialFrame: initialFrame
+                )
             }
 
             log.info("Determined window being dragged: \(window)")
@@ -285,6 +304,9 @@ final class WindowDragManager {
 
     private func resetDragState() {
         resizeContext = nil
+        dragStartCursor = nil
+        dragStartWindowID = nil
+        dragStartWindowFrame = nil
         adjacentResizeTracker?.stopResync()
         adjacentResizeTracker = nil
         didFailToResolveDraggedWindow = false

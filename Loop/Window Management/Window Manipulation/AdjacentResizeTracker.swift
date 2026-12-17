@@ -75,7 +75,10 @@ final class AdjacentResizeTracker {
     /// - Parameters:
     ///   - window: The window under the cursor at mouse-down, when one could be resolved.
     ///   - cursor: The cursor position at mouse-down, in Loop's flipped screen space.
-    init?(window: Window?, cursor: CGPoint) {
+    ///   - initialFrame: `window`'s frame at mouse-down, when the tracker starts late (the
+    ///     fallback path runs mid-drag). Without it the first resize is measured from a frame
+    ///     the drag already moved, so the border it started from matches nothing.
+    init?(window: Window?, cursor: CGPoint, initialFrame: CGRect? = nil) {
         guard Defaults[.resizeAdjacentWindows] else { return nil }
 
         guard let screen = window.flatMap(ScreenUtility.screenContaining)
@@ -154,7 +157,8 @@ final class AdjacentResizeTracker {
 
         self.tracked = candidateIDs.compactMap { id in
             guard let candidate = windowByID[id] else { return nil }
-            return Tracked(window: candidate, frame: candidate.frame)
+            let frame = id == window?.cgWindowID ? (initialFrame ?? candidate.frame) : candidate.frame
+            return Tracked(window: candidate, frame: frame)
         }
 
         self.anchoredEdges = tracked.reduce(into: [:]) { result, trackedWindow in
@@ -169,10 +173,13 @@ final class AdjacentResizeTracker {
             return nil
         }
 
-        // When exactly one window has an edge under the cursor the master is known from the
-        // start of the drag. On a shared border both sides are anchored (the hit test can pick
-        // either), so the first frame change decides and the choice is locked from then on.
-        if anchoredEdges.count == 1 {
+        // The window the click actually landed on is the one the window server gives the
+        // resize to, so it is the master from the start. When the click lands in a padding
+        // gap no window is hit: a single anchored edge still decides, otherwise the first
+        // frame change picks the master and locks it for the rest of the drag.
+        if let window, anchoredEdges[window.cgWindowID] != nil {
+            self.masterID = window.cgWindowID
+        } else if anchoredEdges.count == 1 {
             self.masterID = anchoredEdges.keys.first
         }
 
