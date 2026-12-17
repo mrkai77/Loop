@@ -161,6 +161,7 @@ final class WindowDragManager {
         // Use the event's own location: the live cursor may already have moved by the time
         // the task runs
         let cursor = event.location.flipY(screen: NSScreen.screens[0])
+        log.info("Adjacent resize: mouse down at \(cursor)")
         Task {
             let window = WindowUtility.windowAtPosition(cursor)
             adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: cursor)
@@ -274,6 +275,7 @@ final class WindowDragManager {
             await context.refreshResolvedState()
             self.resizeContext = context
             if self.adjacentResizeTracker == nil {
+                log.info("Adjacent resize: fallback tracker for \(window.cgWindowID) at \(self.currentMousePosition)")
                 self.adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: currentMousePosition)
             }
 

@@ -82,6 +82,7 @@ final class AdjacentResizeTracker {
             ?? NSScreen.screenWithMouse
             ?? NSScreen.main
         else {
+            Log.info("Adjacent resize: no screen for \(String(describing: window)) at \(cursor)")
             return nil
         }
 
@@ -98,6 +99,7 @@ final class AdjacentResizeTracker {
            !window.isOwnWindow,
            !window.isAppExcluded,
            Self.edges(of: window.frame, near: cursor, slop: slop).isEmpty {
+            Log.info("Adjacent resize: click at \(cursor) is \(window.frame) away from every edge of \(window.cgWindowID)")
             return nil
         }
 
@@ -121,7 +123,10 @@ final class AdjacentResizeTracker {
             }
         }
 
-        guard !seeds.isEmpty else { return nil }
+        guard !seeds.isEmpty else {
+            Log.info("Adjacent resize: no window with an edge at \(cursor), \(allWindows.count) scanned, \(visibleIDs.count) in the foreground")
+            return nil
+        }
 
         // The seeds, plus any window flush with one of their edges: when the cursor sits
         // exactly on a shared border the hit test can pick either side.
@@ -159,7 +164,10 @@ final class AdjacentResizeTracker {
             }
         }
 
-        guard !anchoredEdges.isEmpty else { return nil }
+        guard !anchoredEdges.isEmpty else {
+            Log.info("Adjacent resize: no grabbed edge at \(cursor) on tracked \(tracked.map(\.window.cgWindowID)), slop \(slop)")
+            return nil
+        }
 
         // When exactly one window has an edge under the cursor the master is known from the
         // start of the drag. On a shared border both sides are anchored (the hit test can pick
