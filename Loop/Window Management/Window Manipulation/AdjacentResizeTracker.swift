@@ -173,13 +173,11 @@ final class AdjacentResizeTracker {
             return nil
         }
 
-        // The window the click actually landed on is the one the window server gives the
-        // resize to, so it is the master from the start. When the click lands in a padding
-        // gap no window is hit: a single anchored edge still decides, otherwise the first
-        // frame change picks the master and locks it for the rest of the drag.
-        if let window, anchoredEdges[window.cgWindowID] != nil {
-            self.masterID = window.cgWindowID
-        } else if anchoredEdges.count == 1 {
+        // A single anchored edge names the master from the start. On a shared border both
+        // sides are anchored and the window server may hand the resize to either of them,
+        // whatever the click landed on, so the first frame change decides and then locks the
+        // choice: picking the clicked window here would ignore the window that really resizes.
+        if anchoredEdges.count == 1 {
             self.masterID = anchoredEdges.keys.first
         }
 
