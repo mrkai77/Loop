@@ -83,6 +83,12 @@ struct BehaviorConfigurationView: View {
             LuminareToggle("Move to cursor’s screen", isOn: $useScreenWithCursor)
 
             LuminareToggle("Resize adjacent windows", isOn: $resizeAdjacentWindows)
+                .help(
+                    String(
+                        localized: "Hold the trigger key while dragging an edge to resize that window alone.",
+                        comment: "Help text shown when hovering the resize adjacent windows toggle"
+                    )
+                )
 
             // Enabling the system window manager will override this option.
             if !useSystemWindowManagerWhenAvailable {
