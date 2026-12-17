@@ -129,7 +129,9 @@ enum AdjacentWindowCoupling {
             neighbors: neighbors,
             bounds: bounds,
             tolerance: effectiveTolerance(),
-            gap: effectiveGap(for: screen)
+            gap: effectiveGap(for: screen),
+            // An action that resizes an edge also moves the aligned edges beside it
+            includeAlignedEdges: true
         )
 
         return adjustments.compactMap { adjustment in
