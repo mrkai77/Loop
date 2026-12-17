@@ -120,6 +120,10 @@ struct Keycorder: View {
                 return event
             }
 
+            if event.keyCode == .kVK_Placeholder {
+                return nil
+            }
+
             // Handle regular key presses first
             if event.type == .keyDown, !event.isARepeat {
                 if event.keyCode == .kVK_Escape {

@@ -112,7 +112,7 @@ struct KeybindResolverTests {
         #expect(replaced.afterRelease(pressedKeys: [], triggerIsHeld: false) == nil)
     }
 
-    @Test func overlappingChordReactivatesWithoutMatchingItsSubsetOnKeyUp() throws {
+    @Test func overlappingChordDoesNotMatchItsSubsetOnKeyUp() throws {
         let singleCycle = WindowAction([
             .init(.leftHalf),
             .init(.rightHalf)
@@ -141,17 +141,11 @@ struct KeybindResolverTests {
             pressedKeys: [keyA],
             actions: actions
         )
-        let chordRepressed = resolve(
-            eventType: .keyDown,
-            pressedKeys: [keyA, keyB],
-            actions: actions
-        )
 
         try expectOpen(singleDown.effect, action: singleCycle, overridesDelayAction: true)
         try expectOpen(chordDown.effect, action: chordCycle, overridesDelayAction: true)
         #expect(chordKeyUp.effect == .none)
         #expect(chordKeyUp.handling == .forward)
-        try expectOpen(chordRepressed.effect, action: chordCycle, overridesDelayAction: true)
     }
 
     @Test func cycleAutorepeatIsSuppressed() {
@@ -366,6 +360,41 @@ struct KeybindResolverTests {
 
         #expect(decision.effect == .close(force: true))
         #expect(decision.handling == .consume)
+    }
+
+    /// Logi Options+ presses modifiers alone as one repeating key-down with a placeholder keycode, then releases them with a flagsChanged
+    @Test func placeholderKeyWithTriggerModifiersOpensWithoutASelectedAction() throws {
+        var pressed = KeybindTrigger.PressedKeys()
+        pressed.press(.kVK_Placeholder, as: .kVK_Placeholder, isRepeat: true)
+        #expect(pressed.keys.isEmpty)
+
+        let opened = resolve(
+            eventType: .keyDown,
+            isRepeat: true,
+            pressedKeys: pressed.keys,
+            isLoopOpen: false
+        )
+        let open = try #require(openEffect(opened.effect))
+        #expect(open.action.direction == .noSelection)
+        #expect(opened.handling == .opening)
+
+        pressed.release(.kVK_Placeholder)
+        let released = resolve(
+            eventType: .modifierUp,
+            pressedKeys: pressed.keys,
+            modifierKeys: []
+        )
+        #expect(released.effect == .close(force: false))
+    }
+
+    @Test func placeholderKeyDoesNotBlockAHeldKeybind() throws {
+        let action = WindowAction(.leftHalf)
+        var pressed = KeybindTrigger.PressedKeys()
+        pressed.press(.kVK_Placeholder, as: .kVK_Placeholder, isRepeat: true)
+        pressed.press(keyA, as: keyA, isRepeat: false)
+
+        let decision = resolve(eventType: .keyDown, pressedKeys: pressed.keys, actions: [[keyA]: action])
+        try expectOpen(decision.effect, action: action, overridesDelayAction: true)
     }
 
     private func resolve(

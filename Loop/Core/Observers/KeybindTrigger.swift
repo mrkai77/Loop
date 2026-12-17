@@ -55,7 +55,11 @@ final class KeybindTrigger {
         var keys: Set<CGKeyCode> { Set(keysByCode.values) }
 
         mutating func press(_ code: CGKeyCode, as key: CGKeyCode, isRepeat: Bool) {
-            guard keysByCode[code] == nil, !isRepeat || matchingCode(for: code) == nil else { return }
+            // Its modifier flags still reach the resolver, so pressing it alone matches the trigger key
+            guard code != .kVK_Placeholder,
+                  keysByCode[code] == nil,
+                  !isRepeat || matchingCode(for: code) == nil
+            else { return }
             keysByCode[code] = key
         }
 
@@ -194,7 +198,8 @@ final class KeybindTrigger {
             && filteredFlags.keyCodes.isStrictSubset(of: effectiveEventFlags.keyCodes)
 
         let isLoopOpen = checkIfLoopOpen()
-        let isARepeat = event.getIntegerValueField(.keyboardEventAutorepeat) == 1
+        // The placeholder key is marked as a repeat, but each one is a new press (and can be double-clicked)
+        let isARepeat = rawKeyCode != .kVK_Placeholder && event.getIntegerValueField(.keyboardEventAutorepeat) == 1
         effectiveEventFlags = filteredFlags
 
         if event.type == .keyUp {

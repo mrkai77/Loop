@@ -123,7 +123,7 @@ final class WindowActionEngine {
         }
 
         // Quick actions that don't require resize logic
-        if let result = handleQuickAction(context.action, window: context.window) {
+        if let result = await handleQuickAction(context.action, window: context.window) {
             return result
         }
 
@@ -161,10 +161,10 @@ final class WindowActionEngine {
 
     /// Handles quick actions that don't require the full resize flow.
     /// Returns nil if the action is not a quick action.
-    private func handleQuickAction(_ action: WindowAction, window: Window?) -> Result? {
+    private func handleQuickAction(_ action: WindowAction, window: Window?) async -> Result? {
         guard let window else {
             // Quick actions require a window
-            if [.hide, .minimize, .fullscreen, .minimizeOthers].contains(action.direction) {
+            if [.hide, .close, .minimize, .fullscreen, .minimizeOthers].contains(action.direction) {
                 log.info("Cannot apply quick action without a target window")
                 return .failed
             }
@@ -175,6 +175,8 @@ final class WindowActionEngine {
         case .hide:
             window.toggleHidden()
             return .noOp
+        case .close:
+            return await window.close() ? .noOp : .failed
         case .minimize:
             window.toggleMinimized()
             return .noOp
@@ -182,7 +184,8 @@ final class WindowActionEngine {
             window.toggleFullscreen()
             return .noOp
         case .minimizeOthers:
-            minimizeOtherWindows(exceptWindow: window)
+            let stashedWindowIDs = await StashManager.shared.stashedWindowIDs
+            minimizeOtherWindows(exceptWindow: window, keeping: stashedWindowIDs)
             return .noOp
         default:
             return nil
@@ -191,10 +194,14 @@ final class WindowActionEngine {
 
     // MARK: - Helpers
 
-    private func minimizeOtherWindows(exceptWindow: Window) {
+    /// Stashed windows are kept, since they're parked at the screen edge to be recalled
+    private func minimizeOtherWindows(exceptWindow: Window, keeping keptWindowIDs: Set<CGWindowID>) {
         let allWindows = WindowUtility.windowList()
         let windowsToMinimize = allWindows.filter {
-            $0.cgWindowID != exceptWindow.cgWindowID && !$0.minimized && !$0.isWindowHidden
+            $0.cgWindowID != exceptWindow.cgWindowID
+                && !keptWindowIDs.contains($0.cgWindowID)
+                && !$0.minimized
+                && !$0.isWindowHidden
         }
 
         log.info("Minimizing \(windowsToMinimize.count) other windows")
