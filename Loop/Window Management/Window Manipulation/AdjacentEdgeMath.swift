@@ -79,7 +79,7 @@ enum AdjacentEdgeMath {
     ///   - tolerance: Maximum distance between edges to count as flush.
     ///   - gap: The padding gap Loop keeps between tiled windows at a shared edge.
     ///   - includeAlignedEdges: Whether windows whose matching edge is aligned with the moved
-    ///     one, but that only touch it at a corner, also follow (dragged edges and actions).
+    ///     one, but that only touch it at a corner, also follow (used while dragging an edge).
     static func adjustments(
         original: CGRect,
         target: CGRect,
