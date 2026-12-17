@@ -22271,8 +22271,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimize Others"
+            "state" : "translated",
+            "value" : "تصغير النوافذ الأخرى"
           }
         },
         "de" : {
@@ -22289,8 +22289,8 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Minimize Others"
+            "state" : "translated",
+            "value" : "Minimizar las demás"
           }
         },
         "fr" : {
