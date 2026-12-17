@@ -54,6 +54,9 @@ final class AdjacentResizeTracker {
     /// The window whose edge the user grabbed; its followers are kept in sync with the app.
     private var masterID: CGWindowID?
     private var resyncTask: Task<(), Never>?
+    /// One-shot diagnostics, so a drag logs each unusual state once instead of every tick.
+    private var didLogIgnoredResize = false
+    private var didLogEmptyAdjustments = false
 
     /// Minimum time between two updates, so a fast drag can't flood the AX API.
     private static let tickInterval: CFAbsoluteTime = 1.0 / 30.0
@@ -185,7 +188,9 @@ final class AdjacentResizeTracker {
             )
         }
 
-        log.info("Tracking \(tracked.count) window(s) for adjacent resize coupling, tolerance \(tolerance), gap \(gap), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground")
+        let nonResizableIDs = neighbors.compactMap { $0.neighbor.resizable ? nil : $0.neighbor.id }
+        log.info("Tracking \(tracked.map(\.window.cgWindowID)) for adjacent resize coupling, grabbed edges \(anchoredEdges.mapValues { $0.map { String(describing: $0) } })")
+        log.info("Coupling neighbors \(neighbors.map(\.neighbor.id)), non-resizable \(nonResizableIDs), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground, tolerance \(tolerance), gap \(gap)")
 
         // Apps can settle their frame after the last mouse event; keep followers matched to
         // the master while the drag is alive, not just when a new delta arrives.
@@ -230,7 +235,14 @@ final class AdjacentResizeTracker {
             // Only edges that sat under the cursor at mouse-down count, so a stale tracker or
             // an app-driven change of another edge can't start a coupling
             let anchors = anchoredEdges[tracked[index].window.cgWindowID] ?? []
-            guard !Self.movedEdges(from: previous, to: current).isDisjoint(with: anchors) else { continue }
+            let moved = Self.movedEdges(from: previous, to: current)
+            guard !moved.isDisjoint(with: anchors) else {
+                if !didLogIgnoredResize {
+                    didLogIgnoredResize = true
+                    log.info("Ignored resize of \(tracked[index].window.cgWindowID): moved \(moved.map { String(describing: $0) }), grabbed \(anchors.map { String(describing: $0) })")
+                }
+                continue
+            }
 
             apply(from: previous, to: current, resizedID: tracked[index].window.cgWindowID)
             didRepaint = true
@@ -367,7 +379,13 @@ final class AdjacentResizeTracker {
             // Dragging an edge moves the aligned edges of the windows beside it as well
             includeAlignedEdges: true
         )
-        guard !adjustments.isEmpty else { return }
+        guard !adjustments.isEmpty else {
+            if !didLogEmptyAdjustments {
+                didLogEmptyAdjustments = true
+                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no neighbors; scan had \(neighbors.count)")
+            }
+            return
+        }
 
         enforceFollowers(target: target, masterID: resizedID)
 
