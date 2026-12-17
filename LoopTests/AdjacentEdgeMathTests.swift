@@ -340,4 +340,80 @@ struct AdjacentEdgeMathTests {
 
         #expect(AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [inBetween], bounds: bounds, tolerance: 10, gap: 40).isEmpty)
     }
+
+    // MARK: - Aligned edges (drag path)
+
+    @Test func alignedTopEdgeCouplesSideBySideWindow() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 100, width: 800, height: 500)
+        // Side by side, tops aligned: B's top edge follows A's
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 800, height: 600))
+
+        let result = AdjacentEdgeMath.adjustments(
+            original: a,
+            target: target,
+            neighbors: [b],
+            bounds: bounds,
+            tolerance: 10,
+            gap: 0,
+            includeAlignedEdges: true
+        )
+
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 800, y: 100, width: 800, height: 500), edge: .top, isPositive: true)])
+    }
+
+    @Test func alignedBottomEdgeCouplesSideBySideWindow() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 800, height: 700)
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 800, height: 600))
+
+        let result = AdjacentEdgeMath.adjustments(
+            original: a,
+            target: target,
+            neighbors: [b],
+            bounds: bounds,
+            tolerance: 10,
+            gap: 0,
+            includeAlignedEdges: true
+        )
+
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 800, y: 0, width: 800, height: 700), edge: .bottom, isPositive: false)])
+    }
+
+    @Test func alignedEdgesAreIgnoredByDefault() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 100, width: 800, height: 500)
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 800, height: 600))
+
+        #expect(AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds, tolerance: 10, gap: 0).isEmpty)
+    }
+
+    @Test func cornerOnlyContactStillDoesNotCoupleForAlignedEdges() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
+        // B's leading edge sits on A's trailing line, but B is below A: a perpendicular
+        // edge touching at a corner, not an aligned edge
+        let b = neighbor(2, CGRect(x: 800, y: 600, width: 1120, height: 480))
+
+        #expect(AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds, tolerance: 10, gap: 0, includeAlignedEdges: true).isEmpty)
+    }
+
+    @Test func alignedTopEdgeCouplesAcrossThePaddingGap() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 100, width: 800, height: 500)
+        // 40pt to the right (one padding gap), tops aligned
+        let b = neighbor(2, CGRect(x: 840, y: 0, width: 760, height: 600))
+
+        let result = AdjacentEdgeMath.adjustments(
+            original: a,
+            target: target,
+            neighbors: [b],
+            bounds: bounds,
+            tolerance: 10,
+            gap: 40,
+            includeAlignedEdges: true
+        )
+
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 840, y: 100, width: 760, height: 500), edge: .top, isPositive: true)])
+    }
 }

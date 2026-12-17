@@ -78,13 +78,16 @@ enum AdjacentEdgeMath {
     ///   - bounds: The bounds (screen frame) coupled windows must stay within.
     ///   - tolerance: Maximum distance between edges to count as flush.
     ///   - gap: The padding gap Loop keeps between tiled windows at a shared edge.
+    ///   - includeAlignedEdges: Whether windows whose matching edge is aligned with the moved
+    ///     one, but that only touch it at a corner, also follow (used while dragging an edge).
     static func adjustments(
         original: CGRect,
         target: CGRect,
         neighbors: [Neighbor],
         bounds: CGRect,
         tolerance: CGFloat = defaultTolerance,
-        gap: CGFloat = 0
+        gap: CGFloat = 0,
+        includeAlignedEdges: Bool = false
     ) -> [Adjustment] {
         guard isUsable(original), isUsable(target),
               !neighbors.isEmpty
@@ -98,8 +101,8 @@ enum AdjacentEdgeMath {
             frames[neighbor.id] = neighbor.frame
         }
 
-        adjustHorizontal(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap)
-        adjustVertical(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap)
+        adjustHorizontal(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap, includeAlignedEdges: includeAlignedEdges)
+        adjustVertical(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap, includeAlignedEdges: includeAlignedEdges)
 
         let originalFrames = Dictionary(uniqueKeysWithValues: neighbors.map { ($0.id, $0.frame) })
         return frames
@@ -175,7 +178,8 @@ enum AdjacentEdgeMath {
         coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
-        gap: CGFloat
+        gap: CGFloat,
+        includeAlignedEdges: Bool
     ) {
         // Trailing edge: the border line at original.maxX
         if abs(target.maxX - original.maxX) > movementEpsilon {
@@ -191,7 +195,8 @@ enum AdjacentEdgeMath {
                 coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
-                gap: gap
+                gap: gap,
+                includeAlignedEdges: includeAlignedEdges
             )
         }
 
@@ -209,7 +214,8 @@ enum AdjacentEdgeMath {
                 coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
-                gap: gap
+                gap: gap,
+                includeAlignedEdges: includeAlignedEdges
             )
         }
     }
@@ -224,7 +230,8 @@ enum AdjacentEdgeMath {
         coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
-        gap: CGFloat
+        gap: CGFloat,
+        includeAlignedEdges: Bool
     ) {
         // Bottom edge: the border line at original.maxY
         if abs(target.maxY - original.maxY) > movementEpsilon {
@@ -240,7 +247,8 @@ enum AdjacentEdgeMath {
                 coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
-                gap: gap
+                gap: gap,
+                includeAlignedEdges: includeAlignedEdges
             )
         }
 
@@ -258,7 +266,8 @@ enum AdjacentEdgeMath {
                 coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
-                gap: gap
+                gap: gap,
+                includeAlignedEdges: includeAlignedEdges
             )
         }
     }
@@ -289,13 +298,17 @@ enum AdjacentEdgeMath {
         coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
-        gap: CGFloat
+        gap: CGFloat,
+        includeAlignedEdges: Bool
     ) {
         let candidates = connectedCandidates(
             candidatesOnLine(neighbors: neighbors, line: line, horizontal: horizontal, tolerance: tolerance, gap: gap),
             seedSpanMin: seedSpanMin,
             seedSpanMax: seedSpanMax,
-            tolerance: tolerance
+            tolerance: tolerance,
+            gap: gap,
+            movedEdgeIsTrailing: isTrailing,
+            includeAlignedEdges: includeAlignedEdges
         )
 
         let edge: Edge = horizontal ? (isTrailing ? .trailing : .leading) : (isTrailing ? .bottom : .top)
@@ -402,25 +415,37 @@ enum AdjacentEdgeMath {
         _ candidates: [LineCandidate],
         seedSpanMin: CGFloat,
         seedSpanMax: CGFloat,
-        tolerance: CGFloat
+        tolerance: CGFloat,
+        gap: CGFloat,
+        movedEdgeIsTrailing: Bool,
+        includeAlignedEdges: Bool
     ) -> [LineCandidate] {
         guard !candidates.isEmpty else { return [] }
 
         var included = Set<Int>()
         var queue: [Int] = []
 
-        // Seed with windows that actually overlap the resized window along the line; windows
-        // that merely touch it at a corner are picked up by the chain below instead.
-        for (index, candidate) in candidates.enumerated()
-            where perpendicularOverlap(candidate.spanMin, candidate.spanMax, seedSpanMin, seedSpanMax) > 0 {
-            included.insert(index)
-            queue.append(index)
+        // Seed with windows that overlap the resized window along the line. A window beside it
+        // only touches that span at a corner, so it is reached through the chain below —
+        // unless aligned edges are included: then a window whose edge on the line is the same
+        // edge being dragged (both tops, both bottoms, …) follows too. A window with a
+        // perpendicular edge merely touching at a corner still never couples.
+        for (index, candidate) in candidates.enumerated() {
+            let overlaps = perpendicularOverlap(candidate.spanMin, candidate.spanMax, seedSpanMin, seedSpanMax) > 0
+            let aligned = includeAlignedEdges
+                && candidate.isPositive == !movedEdgeIsTrailing
+                && spansConnect(candidate.spanMin, candidate.spanMax, seedSpanMin, seedSpanMax, tolerance + gap)
+
+            if overlaps || aligned {
+                included.insert(index)
+                queue.append(index)
+            }
         }
 
         while let index = queue.popLast() {
             let current = candidates[index]
             for (otherIndex, other) in candidates.enumerated() where !included.contains(otherIndex) {
-                if spansConnect(current.spanMin, current.spanMax, other.spanMin, other.spanMax, tolerance) {
+                if spansConnect(current.spanMin, current.spanMax, other.spanMin, other.spanMax, tolerance + gap) {
                     included.insert(otherIndex)
                     queue.append(otherIndex)
                 }

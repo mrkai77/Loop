@@ -363,7 +363,9 @@ final class AdjacentResizeTracker {
             neighbors: neighbors.map(\.neighbor).filter { $0.id != resizedID },
             bounds: bounds,
             tolerance: tolerance,
-            gap: gap
+            gap: gap,
+            // Dragging an edge moves the aligned edges of the windows beside it as well
+            includeAlignedEdges: true
         )
         guard !adjustments.isEmpty else { return }
 
