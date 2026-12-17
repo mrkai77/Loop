@@ -36,8 +36,11 @@ enum WindowEngine {
         let targetFrame = context.getTargetFrame().padded
         log.info("Resizing \(window) to \(targetFrame)")
 
-        // Frame before any mutation, used as the baseline for adjacent-edge coupling
-        let originalFrame = window.frame
+        // Baselines for adjacent-edge coupling, captured before any mutation so the window
+        // list and occlusion state still describe the layout the resize started from
+        let couplingEnabled = Defaults[.resizeAdjacentWindows] && !willChangeScreens
+        let originalFrame = couplingEnabled ? window.frame : nil
+        let couplingScan = couplingEnabled ? AdjacentWindowCoupling.scanWindows() : nil
 
         // Record first frame if needed
         await WindowRecords.shared.recordFirstIfNeeded(
@@ -73,14 +76,12 @@ enum WindowEngine {
         }
 
         let finalFrame: CGRect
-        var usedSystemWindowManager = false
 
         // Attempt system window manager if possible
         if !willChangeScreens, useSystemWM,
            #available(macOS 15, *),
            await resizeWithSystemWindowManager(window: window, to: context.action) {
             finalFrame = window.frame
-            usedSystemWindowManager = true
         } else {
             if context.resolvedWindowProperties?.isFullscreen ?? true {
                 // Otherwise, we obviously need to disable fullscreen to resize the window
@@ -124,9 +125,10 @@ enum WindowEngine {
 
         // Adjacent-edge coupling: when the resize moved an edge that is flush with another
         // window, move that window's shared border along too (opt-in via `resizeAdjacentWindows`).
-        if !willChangeScreens,
-           !usedSystemWindowManager,
+        // Pure moves don't couple: only an actual resize may drag a shared border along.
+        if let originalFrame, let couplingScan,
            context.action.direction != .undo,
+           AdjacentEdgeMath.isResize(from: originalFrame, to: finalFrame),
            let screen = context.screen {
             await AdjacentWindowCoupling.apply(
                 window: window,
@@ -134,7 +136,7 @@ enum WindowEngine {
                 targetFrame: finalFrame,
                 screen: screen,
                 bounds: context.paddedBounds,
-                action: context.action
+                scan: couplingScan
             )
         }
 

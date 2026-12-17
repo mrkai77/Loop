@@ -28,7 +28,7 @@ final class AdjacentResizeTracker {
     /// exactly even if the last delta arrived faster than the polling loop.
     private struct EdgeConstraint: Hashable {
         let neighborID: CGWindowID
-        let edge: AdjacentEdgeMath.CoupledEdge
+        let edge: Edge
         let isPositive: Bool
     }
 
@@ -41,7 +41,7 @@ final class AdjacentResizeTracker {
     /// Which edges of each tracked window sat under the cursor at mouse-down. Only those
     /// edges count as being dragged, which keeps clicks in the middle of a window from ever
     /// being treated as an edge resize.
-    private var anchoredEdges: [CGWindowID: Set<AdjacentEdgeMath.CoupledEdge>] = [:]
+    private var anchoredEdges: [CGWindowID: Set<Edge>] = [:]
     private let screen: NSScreen
     private let bounds: CGRect
     private let tolerance: CGFloat
@@ -49,11 +49,11 @@ final class AdjacentResizeTracker {
     private var lastTick: CFAbsoluteTime = 0
     /// Last frame written for each follower, so a clamped window is not rewritten every tick.
     private var lastFollowerTargets: [CGWindowID: CGRect] = [:]
-    /// Whether an actual resize has been seen, so a click near an edge doesn't paint a border
+    /// Whether an actual resize has been seen, so a click near an edge doesn't start coupling
     private var resizeDetected = false
-    /// The window whose edge the user grabbed; its border is kept in sync with the app.
+    /// The window whose edge the user grabbed; its followers are kept in sync with the app.
     private var masterID: CGWindowID?
-    private var indicatorRefreshTask: Task<(), Never>?
+    private var resyncTask: Task<(), Never>?
 
     /// Minimum time between two updates, so a fast drag can't flood the AX API.
     private static let tickInterval: CFAbsoluteTime = 1.0 / 30.0
@@ -83,38 +83,13 @@ final class AdjacentResizeTracker {
 
         self.screen = screen
         self.bounds = screen.cgSafeScreenFrame
-        self.tolerance = AdjacentWindowCoupling.effectiveTolerance(for: screen)
+        self.tolerance = AdjacentWindowCoupling.effectiveTolerance()
         self.gap = AdjacentWindowCoupling.effectiveGap(for: screen)
 
-        let allWindows = WindowUtility.windowList()
-        let windowByID = Dictionary(uniqueKeysWithValues: allWindows.map { ($0.cgWindowID, $0) })
         let slop = Self.edgeSlop + gap / 2
 
-        // Anything with another window in front of it is left out of the selection: only
-        // borders the user can actually see may be grabbed or moved along
-        let frames = Dictionary(
-            allWindows.map { ($0.cgWindowID, $0.frame) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        // Stacking order as the window server reports it, restricted to the windows Loop can
-        // see (and skipping Loop's own overlays, which sit on top of everything)
-        let occlusion = WindowOcclusion.snapshot(
-            frontToBack: allWindows
-                .filter { !$0.isOwnWindow }
-                .map { (id: $0.cgWindowID, frame: frames[$0.cgWindowID] ?? $0.frame) }
-        )
-        let visibleIDs = Set(allWindows.compactMap { candidate -> CGWindowID? in
-            guard let frame = frames[candidate.cgWindowID],
-                  !occlusion.isCovered(id: candidate.cgWindowID, frame: frame)
-            else {
-                return nil
-            }
-
-            return candidate.cgWindowID
-        })
-
         // A click in the middle of a window is a move, not an edge drag: bail out before
-        // enumerating every window.
+        // enumerating every window, so regular clicks stay cheap
         if let window,
            !window.isOwnWindow,
            !window.isAppExcluded,
@@ -122,18 +97,22 @@ final class AdjacentResizeTracker {
             return nil
         }
 
+        let scan = AdjacentWindowCoupling.scanWindows()
+        let allWindows = scan.allWindows
+        let windowByID = scan.windowByID
+        let frames = scan.frames
+        let visibleIDs = scan.visibleIDs
+
         // Seed with the clicked window, or with whatever edge happens to sit under the
         // cursor when the click landed just outside every window.
         // The clicked window always counts — clicking it is intent — but every window found
         // by scanning has to be in the foreground to be picked.
         var seeds: [Window] = []
-        if let window, !window.isOwnWindow, !window.isAppExcluded {
+        if let window, windowByID[window.cgWindowID] != nil {
             seeds = [window]
         } else {
             seeds = allWindows.filter {
-                !$0.isOwnWindow
-                    && !$0.isAppExcluded
-                    && visibleIDs.contains($0.cgWindowID)
+                visibleIDs.contains($0.cgWindowID)
                     && !Self.edges(of: $0.frame, near: cursor, slop: slop).isEmpty
             }
         }
@@ -178,9 +157,7 @@ final class AdjacentResizeTracker {
         }
 
         self.neighbors = allWindows.compactMap { candidate in
-            guard !candidate.isOwnWindow,
-                  !candidate.isAppExcluded,
-                  visibleIDs.contains(candidate.cgWindowID),
+            guard visibleIDs.contains(candidate.cgWindowID),
                   ScreenUtility.screenContaining(candidate) == screen,
                   let frame = frames[candidate.cgWindowID],
                   frame.intersects(bounds)
@@ -201,15 +178,15 @@ final class AdjacentResizeTracker {
 
         log.info("Tracking \(tracked.count) window(s) for adjacent resize coupling, tolerance \(tolerance), gap \(gap), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground")
 
-        // Apps can settle their frame after the last mouse event; keep the border matched to
-        // the window while the drag is alive, not just when a new delta arrives
+        // Apps can settle their frame after the last mouse event; keep followers matched to
+        // the master while the drag is alive, not just when a new delta arrives.
         // Main actor, like every other entry point: the tracker's state is mutated by the
         // mouse monitors and by `finish()`, so this loop must not run beside them
-        self.indicatorRefreshTask = Task { @MainActor [weak self] in
+        self.resyncTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(80))
                 guard !Task.isCancelled, let self else { return }
-                resyncIndicator()
+                resyncFollowers()
             }
         }
     }
@@ -251,7 +228,7 @@ final class AdjacentResizeTracker {
         }
 
         if !didRepaint {
-            resyncIndicator()
+            resyncFollowers()
         }
     }
 
@@ -293,12 +270,12 @@ final class AdjacentResizeTracker {
         }
     }
 
-    /// Re-reads the master window's frame and moves its border there. Reading on a timer (not
-    /// only on drag deltas) is what keeps the border glued to the window when the pointer
-    /// stops moving but the app is still applying its size.
-    private func resyncIndicator() {
+    /// Re-reads the master window's frame and keeps every follower glued to it. Reading on a
+    /// timer (not only on drag deltas) is what keeps followers matched when the pointer stops
+    /// moving but the app is still applying its size.
+    private func resyncFollowers() {
         guard Defaults[.resizeAdjacentWindows], !Self.isBypassed else {
-            hideIndicators()
+            stopResync()
             return
         }
 
@@ -309,29 +286,32 @@ final class AdjacentResizeTracker {
             return
         }
 
-        let frame = window.frame
-        showIndicators(for: [masterID: frame])
-        enforceFollowers(target: frame, masterID: masterID)
+        enforceFollowers(target: window.frame, masterID: masterID)
     }
 
     /// Runs shortly after the drag ends. An abrupt stop can leave the last delta unprocessed
     /// (the polling loop is throttled), so this applies it and then places every neighbor that
     /// was coupled during the drag exactly where the settled frame says it belongs.
     func finish() async {
-        guard Defaults[.resizeAdjacentWindows], !constraints.isEmpty else {
-            hideIndicators()
+        guard Defaults[.resizeAdjacentWindows] else {
+            stopResync()
             return
         }
+
+        // Capture the bypass state at mouse-up: checking it after the settle delay would snap
+        // neighbors the user released the trigger key to leave alone
+        let wasBypassed = Self.isBypassed
 
         try? await Task.sleep(for: .milliseconds(120))
 
-        // Still holding the trigger key: the user asked for this drag not to be coupled
-        guard !Self.isBypassed else {
-            hideIndicators()
+        // The user asked for this drag not to be coupled
+        guard !wasBypassed else {
+            stopResync()
             return
         }
 
-        // Apply the final delta the throttle may have skipped
+        // Apply the final delta the throttle may have skipped — always, even when no
+        // constraint was recorded yet, since this tick may be the one that records it
         lastTick = 0
         tick()
 
@@ -358,15 +338,12 @@ final class AdjacentResizeTracker {
             }
         }
 
-        hideIndicators()
+        stopResync()
     }
 
     private func apply(from original: CGRect, to target: CGRect, resizedID: CGWindowID) {
-        // Only the master window — the one whose edge was grabbed — is highlighted, so it is
-        // always obvious which window is driving the others.
         masterID = resizedID
         resizeDetected = true
-        showIndicators(for: [resizedID: target])
 
         guard !neighbors.isEmpty else { return }
 
@@ -385,9 +362,14 @@ final class AdjacentResizeTracker {
         for adjustment in adjustments where adjustment.id != resizedID {
             guard let index = neighbors.firstIndex(where: { $0.neighbor.id == adjustment.id }) else { continue }
             let neighborWindow = neighbors[index].window
-            let previous = neighbors[index].neighbor.frame
 
-            recordConstraints(old: previous, new: adjustment.frame, neighborID: adjustment.id, target: target, resizedID: resizedID)
+            // The geometry reports which edge matched (before clamping), so a neighbor the
+            // app clamped to its minimum size is still tracked and snapped back later
+            if let edge = adjustment.edge, let isPositive = adjustment.isPositive {
+                constraints[resizedID, default: []].insert(
+                    EdgeConstraint(neighborID: adjustment.id, edge: edge, isPositive: isPositive)
+                )
+            }
             neighbors[index].neighbor.frame = adjustment.frame
             adjustedIDs.insert(adjustment.id)
 
@@ -408,8 +390,8 @@ final class AdjacentResizeTracker {
 
     /// Edges of `frame` that sit within `slop` of `point`. The cursor may be inside or just
     /// outside the window, and with padding it sits half a gap away from the real frame edge.
-    private static func edges(of frame: CGRect, near point: CGPoint, slop: CGFloat) -> Set<AdjacentEdgeMath.CoupledEdge> {
-        var edges: Set<AdjacentEdgeMath.CoupledEdge> = []
+    private static func edges(of frame: CGRect, near point: CGPoint, slop: CGFloat) -> Set<Edge> {
+        var edges: Set<Edge> = []
 
         let spansVertically = point.y >= frame.minY - slop && point.y <= frame.maxY + slop
         let spansHorizontally = point.x >= frame.minX - slop && point.x <= frame.maxX + slop
@@ -428,8 +410,8 @@ final class AdjacentResizeTracker {
     }
 
     /// Which edges of the window moved between two frames.
-    private static func movedEdges(from previous: CGRect, to current: CGRect) -> Set<AdjacentEdgeMath.CoupledEdge> {
-        var edges: Set<AdjacentEdgeMath.CoupledEdge> = []
+    private static func movedEdges(from previous: CGRect, to current: CGRect) -> Set<Edge> {
+        var edges: Set<Edge> = []
         if abs(current.minX - previous.minX) > 1 { edges.insert(.leading) }
         if abs(current.maxX - previous.maxX) > 1 { edges.insert(.trailing) }
         if abs(current.minY - previous.minY) > 1 { edges.insert(.top) }
@@ -437,74 +419,13 @@ final class AdjacentResizeTracker {
         return edges
     }
 
-    /// Mirrors Loop's preview border onto the master window whose edge is being moved.
-    private func showIndicators(for frames: [CGWindowID: CGRect]) {
-        guard !frames.isEmpty else { return }
-
-        var windows: [CGWindowID: Window] = [:]
-        for id in frames.keys {
-            windows[id] = tracked.first(where: { $0.window.cgWindowID == id })?.window
-                ?? neighbors.first(where: { $0.neighbor.id == id })?.window
-        }
-
-        Task { @MainActor in
-            AdjacentResizeOverlay.show(frames: frames, windows: windows)
-        }
-    }
-
-    /// Removes the borders when the drag ends.
-    func hideIndicators() {
-        indicatorRefreshTask?.cancel()
-        indicatorRefreshTask = nil
-
-        Task { @MainActor in
-            AdjacentResizeOverlay.hide()
-        }
+    /// Stops the resync loop when the drag ends.
+    func stopResync() {
+        resyncTask?.cancel()
+        resyncTask = nil
     }
 
     deinit {
-        indicatorRefreshTask?.cancel()
-    }
-
-    /// Notes which edge of the resized window each neighbor follows, inferred from the change
-    /// the geometry just produced.
-    private func recordConstraints(old previous: CGRect, new: CGRect, neighborID: CGWindowID, target: CGRect, resizedID: CGWindowID) {
-        let epsilon: CGFloat = 0.5
-        let matchTolerance: CGFloat = 1.5
-        var set = constraints[resizedID] ?? []
-
-        if abs(new.minX - previous.minX) > epsilon {
-            if abs(new.minX - (target.maxX + gap)) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .trailing, isPositive: true))
-            } else if abs(new.minX - target.minX) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .leading, isPositive: true))
-            }
-        }
-
-        if abs(new.maxX - previous.maxX) > epsilon {
-            if abs(new.maxX - target.maxX) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .trailing, isPositive: false))
-            } else if abs(new.maxX - (target.minX - gap)) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .leading, isPositive: false))
-            }
-        }
-
-        if abs(new.minY - previous.minY) > epsilon {
-            if abs(new.minY - (target.maxY + gap)) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .bottom, isPositive: true))
-            } else if abs(new.minY - target.minY) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .top, isPositive: true))
-            }
-        }
-
-        if abs(new.maxY - previous.maxY) > epsilon {
-            if abs(new.maxY - target.maxY) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .bottom, isPositive: false))
-            } else if abs(new.maxY - (target.minY - gap)) <= matchTolerance {
-                set.insert(EdgeConstraint(neighborID: neighborID, edge: .top, isPositive: false))
-            }
-        }
-
-        constraints[resizedID] = set
+        resyncTask?.cancel()
     }
 }

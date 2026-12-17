@@ -4,11 +4,13 @@
 //
 //  Pure geometry behind adjacent-edge coupled resizing: when a resize moves an edge of a
 //  window that is flush with another window, the neighbor's shared border moves along too.
-//  Kept free of AppKit/AX/Defaults dependencies so it can be unit-tested in isolation.
+//  Kept free of AppKit/AX/Defaults dependencies so it can be unit-tested in isolation
+//  (SwiftUI is only imported for `Edge`, which this file shares with the rest of Loop).
 //
 
 import CoreGraphics
 import Foundation
+import SwiftUI
 
 /// Pure frame math for adjacent-edge coupled resizing. All rects must share one coordinate
 /// space (Loop compares window frames against `NSScreen.cgSafeScreenFrame`, i.e. CG coordinates).
@@ -25,6 +27,18 @@ enum AdjacentEdgeMath {
     struct Adjustment: Equatable, Sendable {
         let id: CGWindowID
         let frame: CGRect
+        /// Which edge of the resized window this neighbor was coupled to, matched before any
+        /// clamping — nil when the adjustment comes from a caller that doesn't track edges.
+        var edge: Edge?
+        /// Which side of that edge the neighbor lies on.
+        var isPositive: Bool?
+
+        init(id: CGWindowID, frame: CGRect, edge: Edge? = nil, isPositive: Bool? = nil) {
+            self.id = id
+            self.frame = frame
+            self.edge = edge
+            self.isPositive = isPositive
+        }
     }
 
     /// Edges within this distance of each other are considered flush.
@@ -66,6 +80,7 @@ enum AdjacentEdgeMath {
     ///   - neighbors: Candidate windows on the same screen.
     ///   - bounds: The bounds (screen frame) coupled windows must stay within.
     ///   - tolerance: Maximum distance between edges to count as flush.
+    ///   - gap: The padding gap Loop keeps between tiled windows at a shared edge.
     static func adjustments(
         original: CGRect,
         target: CGRect,
@@ -81,25 +96,21 @@ enum AdjacentEdgeMath {
         }
 
         var frames: [CGWindowID: CGRect] = [:]
+        var coupled: [CGWindowID: (edge: Edge, isPositive: Bool)] = [:]
         for neighbor in neighbors {
             frames[neighbor.id] = neighbor.frame
         }
 
-        adjustHorizontal(original: original, target: target, neighbors: neighbors, frames: &frames, bounds: bounds, tolerance: tolerance, gap: gap)
-        adjustVertical(original: original, target: target, neighbors: neighbors, frames: &frames, bounds: bounds, tolerance: tolerance, gap: gap)
+        adjustHorizontal(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap)
+        adjustVertical(original: original, target: target, neighbors: neighbors, frames: &frames, coupled: &coupled, bounds: bounds, tolerance: tolerance, gap: gap)
 
         let originalFrames = Dictionary(uniqueKeysWithValues: neighbors.map { ($0.id, $0.frame) })
         return frames
-            .compactMap { id, frame in
+            .compactMap { id, frame -> Adjustment? in
                 guard frame != originalFrames[id] else { return nil }
-                return Adjustment(id: id, frame: frame)
+                return Adjustment(id: id, frame: frame, edge: coupled[id]?.edge, isPositive: coupled[id]?.isPositive)
             }
             .sorted { $0.id < $1.id }
-    }
-
-    /// Which edge of the resized window a neighbor was coupled to.
-    enum CoupledEdge: Hashable, Sendable {
-        case leading, trailing, top, bottom
     }
 
     /// The frame a coupled neighbor should end up with once the resized window settles.
@@ -109,70 +120,52 @@ enum AdjacentEdgeMath {
     static func snappedFrame(
         for neighbor: Neighbor,
         target: CGRect,
-        edge: CoupledEdge,
+        edge: Edge,
         isPositive: Bool,
         gap: CGFloat,
         bounds: CGRect
     ) -> CGRect {
-        var frame = neighbor.frame
-        let minWidth = max(neighbor.minimumSize.width, hardMinimumSize.width)
-        let minHeight = max(neighbor.minimumSize.height, hardMinimumSize.height)
+        let horizontal: Bool
+        let newLine: CGFloat
+        let appliedGap: CGFloat
+        let minimum: CGFloat
 
         switch (edge, isPositive) {
         case (.trailing, true):
-            var minX = max(target.maxX + gap, bounds.minX)
-            var width = frame.maxX - minX
-            if width < minWidth {
-                width = minWidth
-                minX = frame.maxX - minWidth
-            }
-            frame = CGRect(x: minX, y: frame.minY, width: width, height: frame.height)
-
+            (horizontal, newLine, appliedGap) = (true, target.maxX, gap)
+            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.trailing, false):
-            let maxX = min(target.maxX, bounds.maxX)
-            frame = CGRect(x: frame.minX, y: frame.minY, width: max(minWidth, maxX - frame.minX), height: frame.height)
-
+            (horizontal, newLine, appliedGap) = (true, target.maxX, 0)
+            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.leading, true):
-            var minX = max(target.minX, bounds.minX)
-            var width = frame.maxX - minX
-            if width < minWidth {
-                width = minWidth
-                minX = frame.maxX - minWidth
-            }
-            frame = CGRect(x: minX, y: frame.minY, width: width, height: frame.height)
-
+            (horizontal, newLine, appliedGap) = (true, target.minX, 0)
+            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.leading, false):
-            let maxX = min(target.minX - gap, bounds.maxX)
-            frame = CGRect(x: frame.minX, y: frame.minY, width: max(minWidth, maxX - frame.minX), height: frame.height)
-
+            (horizontal, newLine, appliedGap) = (true, target.minX, -gap)
+            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.bottom, true):
-            var minY = max(target.maxY + gap, bounds.minY)
-            var height = frame.maxY - minY
-            if height < minHeight {
-                height = minHeight
-                minY = frame.maxY - minHeight
-            }
-            frame = CGRect(x: frame.minX, y: minY, width: frame.width, height: height)
-
+            (horizontal, newLine, appliedGap) = (false, target.maxY, gap)
+            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.bottom, false):
-            let maxY = min(target.maxY, bounds.maxY)
-            frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: max(minHeight, maxY - frame.minY))
-
+            (horizontal, newLine, appliedGap) = (false, target.maxY, 0)
+            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.top, true):
-            var minY = max(target.minY, bounds.minY)
-            var height = frame.maxY - minY
-            if height < minHeight {
-                height = minHeight
-                minY = frame.maxY - minHeight
-            }
-            frame = CGRect(x: frame.minX, y: minY, width: frame.width, height: height)
-
+            (horizontal, newLine, appliedGap) = (false, target.minY, 0)
+            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.top, false):
-            let maxY = min(target.minY - gap, bounds.maxY)
-            frame = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: max(minHeight, maxY - frame.minY))
+            (horizontal, newLine, appliedGap) = (false, target.minY, -gap)
+            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         }
 
-        return frame
+        return clampedFrame(
+            neighbor.frame,
+            horizontal: horizontal,
+            newLine: newLine,
+            gap: appliedGap,
+            isPositive: isPositive,
+            minimum: minimum,
+            bounds: bounds
+        )
     }
 
     // MARK: - Horizontal axis (leading/trailing edges)
@@ -182,6 +175,7 @@ enum AdjacentEdgeMath {
         target: CGRect,
         neighbors: [Neighbor],
         frames: inout [CGWindowID: CGRect],
+        coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
         gap: CGFloat
@@ -197,6 +191,7 @@ enum AdjacentEdgeMath {
                 isTrailing: true,
                 neighbors: neighbors,
                 frames: &frames,
+                coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
                 gap: gap
@@ -214,6 +209,7 @@ enum AdjacentEdgeMath {
                 isTrailing: false,
                 neighbors: neighbors,
                 frames: &frames,
+                coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
                 gap: gap
@@ -228,6 +224,7 @@ enum AdjacentEdgeMath {
         target: CGRect,
         neighbors: [Neighbor],
         frames: inout [CGWindowID: CGRect],
+        coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
         gap: CGFloat
@@ -243,6 +240,7 @@ enum AdjacentEdgeMath {
                 isTrailing: true,
                 neighbors: neighbors,
                 frames: &frames,
+                coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
                 gap: gap
@@ -260,6 +258,7 @@ enum AdjacentEdgeMath {
                 isTrailing: false,
                 neighbors: neighbors,
                 frames: &frames,
+                coupled: &coupled,
                 bounds: bounds,
                 tolerance: tolerance,
                 gap: gap
@@ -290,62 +289,85 @@ enum AdjacentEdgeMath {
         isTrailing: Bool,
         neighbors: [Neighbor],
         frames: inout [CGWindowID: CGRect],
+        coupled: inout [CGWindowID: (edge: Edge, isPositive: Bool)],
         bounds: CGRect,
         tolerance: CGFloat,
         gap: CGFloat
     ) {
         let candidates = connectedCandidates(
-            candidatesOnLine(neighbors: neighbors, line: line, horizontal: horizontal, tolerance: tolerance),
+            candidatesOnLine(neighbors: neighbors, line: line, horizontal: horizontal, tolerance: tolerance, gap: gap),
             seedSpanMin: seedSpanMin,
             seedSpanMax: seedSpanMax,
             tolerance: tolerance
         )
 
+        let edge: Edge = horizontal ? (isTrailing ? .trailing : .leading) : (isTrailing ? .bottom : .top)
+
         for candidate in candidates {
             guard candidate.neighbor.resizable, let frame = frames[candidate.neighbor.id] else { continue }
 
-            // Resize in place, keeping the window's far edge fixed
-            // Windows on the far side of the line keep the padding gap; windows sharing
-            // the dragged window's own edge simply end on the line.
-            let gapOnPositiveSide = isTrailing ? gap : 0
-            let gapOnNegativeSide = isTrailing ? 0 : -gap
+            // Resize in place, keeping the window's far edge fixed. Windows on the far side
+            // of the line keep the padding gap; windows sharing the dragged window's own edge
+            // simply end on the line.
+            let gapOnSide = candidate.isPositive
+                ? (isTrailing ? gap : 0)
+                : (isTrailing ? 0 : -gap)
 
-            if horizontal {
-                let minWidth = max(candidate.neighbor.minimumSize.width, hardMinimumSize.width)
-                if candidate.isPositive {
-                    var minX = max(newLine + gapOnPositiveSide, bounds.minX)
-                    var width = frame.maxX - minX
-                    if width < minWidth {
-                        width = minWidth
-                        minX = frame.maxX - minWidth
-                    }
-                    frames[candidate.neighbor.id] = CGRect(x: minX, y: frame.minY, width: width, height: frame.height)
-                } else {
-                    let maxX = min(newLine + gapOnNegativeSide, bounds.maxX)
-                    var width = maxX - frame.minX
-                    if width < minWidth {
-                        width = minWidth
-                    }
-                    frames[candidate.neighbor.id] = CGRect(x: frame.minX, y: frame.minY, width: width, height: frame.height)
+            let minimum = horizontal
+                ? max(candidate.neighbor.minimumSize.width, hardMinimumSize.width)
+                : max(candidate.neighbor.minimumSize.height, hardMinimumSize.height)
+
+            frames[candidate.neighbor.id] = clampedFrame(
+                frame,
+                horizontal: horizontal,
+                newLine: newLine,
+                gap: gapOnSide,
+                isPositive: candidate.isPositive,
+                minimum: minimum,
+                bounds: bounds
+            )
+            coupled[candidate.neighbor.id] = (edge, candidate.isPositive)
+        }
+    }
+
+    /// Resizes `frame` in place so its near edge sits `gap` past `newLine`, keeping the far
+    /// edge fixed, never shrinking below `minimum`, and staying inside `bounds`.
+    private static func clampedFrame(
+        _ frame: CGRect,
+        horizontal: Bool,
+        newLine: CGFloat,
+        gap: CGFloat,
+        isPositive: Bool,
+        minimum: CGFloat,
+        bounds: CGRect
+    ) -> CGRect {
+        if horizontal {
+            if isPositive {
+                var minX = max(newLine + gap, bounds.minX)
+                var width = frame.maxX - minX
+                if width < minimum {
+                    width = minimum
+                    minX = frame.maxX - minimum
                 }
+                return CGRect(x: minX, y: frame.minY, width: width, height: frame.height)
             } else {
-                let minHeight = max(candidate.neighbor.minimumSize.height, hardMinimumSize.height)
-                if candidate.isPositive {
-                    var minY = max(newLine + gapOnPositiveSide, bounds.minY)
-                    var height = frame.maxY - minY
-                    if height < minHeight {
-                        height = minHeight
-                        minY = frame.maxY - minHeight
-                    }
-                    frames[candidate.neighbor.id] = CGRect(x: frame.minX, y: minY, width: frame.width, height: height)
-                } else {
-                    let maxY = min(newLine + gapOnNegativeSide, bounds.maxY)
-                    var height = maxY - frame.minY
-                    if height < minHeight {
-                        height = minHeight
-                    }
-                    frames[candidate.neighbor.id] = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: height)
+                let maxX = min(newLine + gap, bounds.maxX)
+                let width = max(minimum, maxX - frame.minX)
+                return CGRect(x: frame.minX, y: frame.minY, width: width, height: frame.height)
+            }
+        } else {
+            if isPositive {
+                var minY = max(newLine + gap, bounds.minY)
+                var height = frame.maxY - minY
+                if height < minimum {
+                    height = minimum
+                    minY = frame.maxY - minimum
                 }
+                return CGRect(x: frame.minX, y: minY, width: frame.width, height: height)
+            } else {
+                let maxY = min(newLine + gap, bounds.maxY)
+                let height = max(minimum, maxY - frame.minY)
+                return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: height)
             }
         }
     }
@@ -354,7 +376,8 @@ enum AdjacentEdgeMath {
         neighbors: [Neighbor],
         line: CGFloat,
         horizontal: Bool,
-        tolerance: CGFloat
+        tolerance: CGFloat,
+        gap: CGFloat
     ) -> [LineCandidate] {
         neighbors.compactMap { neighbor in
             let nearMin = horizontal ? neighbor.frame.minX : neighbor.frame.minY
@@ -362,11 +385,13 @@ enum AdjacentEdgeMath {
             let spanMin = horizontal ? neighbor.frame.minY : neighbor.frame.minX
             let spanMax = horizontal ? neighbor.frame.maxY : neighbor.frame.maxX
 
-            if abs(nearMin - line) <= tolerance {
+            // Match around both expected positions — flush with the line, or one padding gap
+            // away from it — so the tolerance doesn't have to grow with the padding
+            if abs(nearMin - line) <= tolerance || abs(nearMin - (line + gap)) <= tolerance {
                 return LineCandidate(neighbor: neighbor, isPositive: true, spanMin: spanMin, spanMax: spanMax)
             }
 
-            if abs(nearMax - line) <= tolerance {
+            if abs(nearMax - line) <= tolerance || abs(nearMax - (line - gap)) <= tolerance {
                 return LineCandidate(neighbor: neighbor, isPositive: false, spanMin: spanMin, spanMax: spanMax)
             }
 

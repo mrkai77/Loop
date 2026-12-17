@@ -57,11 +57,11 @@ enum WindowOcclusion {
                 return false
             }
 
-            // A second entry at the same place is the same window listed twice (some apps
-            // keep an invisible twin of their window), not something covering it
+            // A second entry with the same ID is the same window listed twice, not something
+            // covering it. A different window at the same place is a real stacked window and
+            // does cover the one behind it.
             return frontToBack[..<index].contains { entry in
-                !entry.frame.isAtSamePlace(as: frame, tolerance: tolerance)
-                    && entry.frame.intersects(probe)
+                entry.id != id && entry.frame.intersects(probe)
             }
         }
     }
@@ -69,15 +69,5 @@ enum WindowOcclusion {
     /// Builds a snapshot from windows that are already in front-to-back order.
     static func snapshot(frontToBack: [(id: CGWindowID, frame: CGRect)]) -> Snapshot {
         Snapshot(frontToBack: frontToBack.map { LayeredWindow(id: $0.id, frame: $0.frame) })
-    }
-}
-
-private extension CGRect {
-    /// Whether two rects describe the same position and size, up to `tolerance`.
-    func isAtSamePlace(as other: CGRect, tolerance: CGFloat) -> Bool {
-        abs(origin.x - other.origin.x) < tolerance
-            && abs(origin.y - other.origin.y) < tolerance
-            && abs(width - other.width) < tolerance
-            && abs(height - other.height) < tolerance
     }
 }

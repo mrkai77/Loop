@@ -85,11 +85,18 @@ struct WindowOcclusionTests {
     }
 
     @Test func duplicateOfTheSameWindowDoesNotCover() {
-        // Some apps keep an invisible twin of their window right in front of it: the same
-        // place twice is the same window listed twice, not something covering it
-        let order = snapshot([window(3, left), window(1, left)])
+        // The same window ID listed twice is one window, not something covering itself
+        let order = snapshot([window(1, left), window(1, left)])
 
         #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func differentWindowAtTheSamePlaceCovers() {
+        // Two different windows stacked at the same spot (common with Loop tiling): the one
+        // behind is hidden and must not be treated as visible
+        let order = snapshot([window(3, left), window(1, left)])
+
+        #expect(order.isCovered(id: 1, frame: left))
         #expect(!order.isCovered(id: 3, frame: left))
     }
 

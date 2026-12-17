@@ -5,6 +5,7 @@
 
 import CoreGraphics
 @testable import Loop
+import SwiftUI
 import Testing
 
 struct AdjacentEdgeMathTests {
@@ -25,13 +26,14 @@ struct AdjacentEdgeMathTests {
         neighbors: [AdjacentEdgeMath.Neighbor],
         tolerance: CGFloat = AdjacentEdgeMath.defaultTolerance
     ) -> [AdjacentEdgeMath.Adjustment] {
+        // Frame-only view: edge reporting is covered by the dedicated tests below
         AdjacentEdgeMath.adjustments(
             original: original,
             target: target,
             neighbors: neighbors,
             bounds: bounds,
             tolerance: tolerance
-        )
+        ).map { .init(id: $0.id, frame: $0.frame) }
     }
 
     // MARK: - Horizontal axis
@@ -192,7 +194,7 @@ struct AdjacentEdgeMathTests {
             gap: 10
         )
 
-        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1010, y: 0, width: 700, height: 600))])
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1010, y: 0, width: 700, height: 600), edge: .trailing, isPositive: true)])
     }
 
     @Test func leadingEdgeKeepsThePaddingGap() {
@@ -209,7 +211,7 @@ struct AdjacentEdgeMathTests {
             gap: 10
         )
 
-        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 0, y: 0, width: 990, height: 600))])
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 0, y: 0, width: 990, height: 600), edge: .leading, isPositive: false)])
     }
 
     // MARK: - Final snap after a drag
@@ -278,5 +280,64 @@ struct AdjacentEdgeMathTests {
 
         // Would be 100pt wide; clamped to the 400pt minimum with its far edge fixed
         #expect(result == CGRect(x: 1020, y: 0, width: 400, height: 600))
+    }
+
+    // MARK: - Matched edge reporting
+
+    @Test func adjustmentReportsTheMatchedEdge() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 1120, height: 600))
+
+        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds)
+
+        #expect(result.count == 1)
+        #expect(result[0].edge == .trailing)
+        #expect(result[0].isPositive == true)
+    }
+
+    @Test func clampedNeighborStillReportsTheMatchedEdge() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1400, height: 600)
+        // Clamped to its 400pt minimum, so the resulting frame is not at the target line —
+        // the matched edge must still be reported, before clamping
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600), minimumSize: CGSize(width: 400, height: 100))
+
+        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds)
+
+        #expect(result.count == 1)
+        #expect(result[0].frame == CGRect(x: 1300, y: 0, width: 400, height: 600))
+        #expect(result[0].edge == .trailing)
+        #expect(result[0].isPositive == true)
+    }
+
+    // MARK: - Padding gap matching
+
+    @Test func paddedNeighborCouplesAtThePaddingDistance() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
+
+        // Exactly one padding gap away from the border: couples and keeps the gap
+        let padded = neighbor(2, CGRect(x: 840, y: 0, width: 1080, height: 600))
+        let result = AdjacentEdgeMath.adjustments(
+            original: a,
+            target: target,
+            neighbors: [padded],
+            bounds: bounds,
+            tolerance: 10,
+            gap: 40
+        )
+
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1040, y: 0, width: 880, height: 600), edge: .trailing, isPositive: true)])
+    }
+
+    @Test func windowBetweenFlushAndPaddingDistanceDoesNotCouple() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
+
+        // 22pt away with 40pt padding: neither flush nor at the padding distance
+        let inBetween = neighbor(3, CGRect(x: 822, y: 0, width: 1098, height: 600))
+
+        #expect(AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [inBetween], bounds: bounds, tolerance: 10, gap: 40).isEmpty)
     }
 }

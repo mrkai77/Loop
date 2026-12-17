@@ -30,7 +30,7 @@ final class PreviewViewModel: ObservableObject {
 
     func updateContext(with context: ResizeContext, isScreenSwitch: Bool) {
         if #available(macOS 26.0, *), let window = context.window {
-            overrideCornerRadii = Self.cornerRadii(for: window)
+            overrideCornerRadii = Self.getCornerRadius(for: window)
         } else {
             overrideCornerRadii = nil
         }
@@ -139,9 +139,8 @@ final class PreviewViewModel: ObservableObject {
         }
     }
 
-    /// The window's own corner radii, when the system exposes them and the user opted in.
     @available(macOS 26.0, *)
-    static func cornerRadii(for window: Window) -> RectangleCornerRadii? {
+    private static func getCornerRadius(for window: Window) -> RectangleCornerRadii? {
         var cornerRadii: RectangleCornerRadii? = nil
 
         if Defaults[.previewUseWindowCornerRadius],
