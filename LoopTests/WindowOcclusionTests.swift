@@ -55,19 +55,27 @@ struct WindowOcclusionTests {
 
     // MARK: - Overlap
 
-    @Test func windowBehindAnOverlappingOneIsCovered() {
-        let overlay = CGRect(x: 400, y: 200, width: 600, height: 400)
+    @Test func windowBehindAMostlyCoveringOneIsCovered() {
+        let overlay = CGRect(x: 0, y: 0, width: 700, height: 600)
         let order = snapshot([window(3, overlay), window(1, left)])
 
         #expect(order.isCovered(id: 1, frame: left))
         #expect(!order.isCovered(id: 3, frame: overlay))
     }
 
-    @Test func partialCoverageIsEnough() {
+    @Test func partialOverlapDoesNotCover() {
+        // A window tucked behind a smaller one stays a candidate: most of it is visible
+        let overlay = CGRect(x: 400, y: 200, width: 600, height: 400)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func sliverDoesNotCover() {
         let sliver = CGRect(x: 0, y: 0, width: 40, height: 600)
         let order = snapshot([window(3, sliver), window(1, left)])
 
-        #expect(order.isCovered(id: 1, frame: left))
+        #expect(!order.isCovered(id: 1, frame: left))
     }
 
     @Test func windowInsideAnotherIsCovered() {

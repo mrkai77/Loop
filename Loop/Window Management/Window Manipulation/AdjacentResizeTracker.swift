@@ -198,7 +198,7 @@ final class AdjacentResizeTracker {
 
         let nonResizableIDs = neighbors.compactMap { $0.neighbor.resizable ? nil : $0.neighbor.id }
         log.info("Tracking \(tracked.map(\.window.cgWindowID)) for adjacent resize coupling, grabbed edges \(anchoredEdges.mapValues { $0.map { String(describing: $0) } })")
-        log.info("Coupling neighbors \(neighbors.map(\.neighbor.id)), non-resizable \(nonResizableIDs), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground, tolerance \(tolerance), gap \(gap)")
+        log.info("Coupling neighbors \(neighbors.map { "\($0.neighbor.id)\($0.neighbor.frame)" }), non-resizable \(nonResizableIDs), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground, tolerance \(tolerance), gap \(gap)")
 
         // Apps can settle their frame after the last mouse event; keep followers matched to
         // the master while the drag is alive, not just when a new delta arrives.

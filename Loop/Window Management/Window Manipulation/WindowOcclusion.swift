@@ -37,12 +37,13 @@ enum WindowOcclusion {
             frontToBack.isEmpty
         }
 
-        /// Whether a window in front of `id` overlaps `frame`.
+        /// Whether a window in front of `id` mostly hides it.
         ///
         /// Windows that merely sit next to each other (Loop's tiled layout, with or without
-        /// padding) do not overlap, so they never hide one another. A sliver of overlap is
-        /// ignored as well, so rounding between the window server's bounds and the
-        /// Accessibility API's frames cannot hide a window.
+        /// padding) do not overlap, so they never hide one another. A window that something
+        /// in front of it only partly covers stays a candidate: a shared border or a window
+        /// tucked behind a smaller one leaves most of it visible, and that visible part is
+        /// exactly what the user grabs and moves.
         /// - Parameter tolerance: How far (in points) a window in front has to reach into
         ///   `frame` before it counts as covering it.
         func isCovered(id: CGWindowID, frame: CGRect, tolerance: CGFloat = 1) -> Bool {
@@ -57,11 +58,16 @@ enum WindowOcclusion {
                 return false
             }
 
+            let halfArea = probe.width * probe.height / 2
+
             // A second entry with the same ID is the same window listed twice, not something
-            // covering it. A different window at the same place is a real stacked window and
-            // does cover the one behind it.
+            // covering it. A different window counts as covering it when it hides at least
+            // half of it, so a sliver or a partial overlap never drops a window.
             return frontToBack[..<index].contains { entry in
-                entry.id != id && entry.frame.intersects(probe)
+                guard entry.id != id else { return false }
+                let overlap = entry.frame.intersection(probe)
+                guard !overlap.isNull, !overlap.isEmpty else { return false }
+                return overlap.width * overlap.height >= halfArea
             }
         }
     }
