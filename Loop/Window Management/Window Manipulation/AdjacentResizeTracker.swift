@@ -269,7 +269,9 @@ final class AdjacentResizeTracker {
 
         for constraint in edgeConstraints {
             guard let index = neighbors.firstIndex(where: { $0.neighbor.id == constraint.neighborID }) else { continue }
-            let neighbor = neighbors[index]
+            var neighbor = neighbors[index]
+            // Keep the far edge fixed against where the window actually is
+            neighbor.neighbor.frame = neighbor.window.frame
 
             let snapped = AdjacentEdgeMath.snappedFrame(
                 for: neighbor.neighbor,
@@ -350,7 +352,8 @@ final class AdjacentResizeTracker {
 
             for constraint in edgeConstraints {
                 guard let index = neighbors.firstIndex(where: { $0.neighbor.id == constraint.neighborID }) else { continue }
-                let neighbor = neighbors[index]
+                var neighbor = neighbors[index]
+                neighbor.neighbor.frame = neighbor.window.frame
 
                 let snapped = AdjacentEdgeMath.snappedFrame(
                     for: neighbor.neighbor,
@@ -375,6 +378,13 @@ final class AdjacentResizeTracker {
         resizeDetected = true
 
         guard !neighbors.isEmpty else { return }
+
+        // Match against where the neighbors are now, not against the frames booked earlier:
+        // a stored frame drifts as soon as a tick updates it, and then the window stops being
+        // recognized on the border it is still sitting on
+        for index in neighbors.indices where neighbors[index].neighbor.id != resizedID {
+            neighbors[index].neighbor.frame = neighbors[index].window.frame
+        }
 
         let adjustments = AdjacentEdgeMath.adjustments(
             original: original,
@@ -423,6 +433,7 @@ final class AdjacentResizeTracker {
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == adjustment.id }) {
                 tracked[trackedIndex].frame = applied
             }
+            log.info("Adjacent resize: moved \(adjustment.id) to \(applied)")
         }
     }
 
