@@ -136,7 +136,7 @@ struct AdjacentEdgeMathTests {
         // follows the same divider in addition to the horizontal one
         #expect(result == [
             AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1000, y: 0, width: 920, height: 1080)),
-            AdjacentEdgeMath.Adjustment(id: 3, frame: CGRect(x: 0, y: 700, width: 1000, height: 380)),
+            AdjacentEdgeMath.Adjustment(id: 3, frame: CGRect(x: 0, y: 700, width: 1000, height: 380))
         ])
     }
 

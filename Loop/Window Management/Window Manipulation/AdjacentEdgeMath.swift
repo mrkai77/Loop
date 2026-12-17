@@ -390,7 +390,7 @@ enum AdjacentEdgeMath {
         // Seed with windows that actually overlap the resized window along the line; windows
         // that merely touch it at a corner are picked up by the chain below instead.
         for (index, candidate) in candidates.enumerated()
-        where perpendicularOverlap(candidate.spanMin, candidate.spanMax, seedSpanMin, seedSpanMax) > 0 {
+            where perpendicularOverlap(candidate.spanMin, candidate.spanMax, seedSpanMin, seedSpanMax) > 0 {
             included.insert(index)
             queue.append(index)
         }
@@ -412,7 +412,6 @@ enum AdjacentEdgeMath {
         // Overlapping or touching spans, allowing a gap up to the tolerance
         min(aMax, bMax) - max(aMin, bMin) >= -tolerance
     }
-
 
     // MARK: - Helpers
 

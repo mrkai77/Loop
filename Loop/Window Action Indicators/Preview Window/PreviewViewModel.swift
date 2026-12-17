@@ -139,8 +139,8 @@ final class PreviewViewModel: ObservableObject {
         }
     }
 
-    @available(macOS 26.0, *)
     /// The window's own corner radii, when the system exposes them and the user opted in.
+    @available(macOS 26.0, *)
     static func cornerRadii(for window: Window) -> RectangleCornerRadii? {
         var cornerRadii: RectangleCornerRadii? = nil
 

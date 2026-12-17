@@ -82,9 +82,9 @@ final class AdjacentResizeTracker {
         }
 
         self.screen = screen
-        bounds = screen.cgSafeScreenFrame
-        tolerance = AdjacentWindowCoupling.effectiveTolerance(for: screen)
-        gap = AdjacentWindowCoupling.effectiveGap(for: screen)
+        self.bounds = screen.cgSafeScreenFrame
+        self.tolerance = AdjacentWindowCoupling.effectiveTolerance(for: screen)
+        self.gap = AdjacentWindowCoupling.effectiveGap(for: screen)
 
         let allWindows = WindowUtility.windowList()
         let windowByID = Dictionary(uniqueKeysWithValues: allWindows.map { ($0.cgWindowID, $0) })
@@ -156,12 +156,12 @@ final class AdjacentResizeTracker {
             }
         }
 
-        tracked = candidateIDs.compactMap { id in
+        self.tracked = candidateIDs.compactMap { id in
             guard let candidate = windowByID[id] else { return nil }
             return Tracked(window: candidate, frame: candidate.frame)
         }
 
-        anchoredEdges = tracked.reduce(into: [:]) { result, trackedWindow in
+        self.anchoredEdges = tracked.reduce(into: [:]) { result, trackedWindow in
             let edges = Self.edges(of: trackedWindow.frame, near: cursor, slop: slop)
             if !edges.isEmpty {
                 result[trackedWindow.window.cgWindowID] = edges
@@ -174,10 +174,10 @@ final class AdjacentResizeTracker {
         // start of the drag. On a shared border both sides are anchored (the hit test can pick
         // either), so the first frame change decides and the choice is locked from then on.
         if anchoredEdges.count == 1 {
-            masterID = anchoredEdges.keys.first
+            self.masterID = anchoredEdges.keys.first
         }
 
-        neighbors = allWindows.compactMap { candidate in
+        self.neighbors = allWindows.compactMap { candidate in
             guard !candidate.isOwnWindow,
                   !candidate.isAppExcluded,
                   visibleIDs.contains(candidate.cgWindowID),
@@ -205,11 +205,11 @@ final class AdjacentResizeTracker {
         // the window while the drag is alive, not just when a new delta arrives
         // Main actor, like every other entry point: the tracker's state is mutated by the
         // mouse monitors and by `finish()`, so this loop must not run beside them
-        indicatorRefreshTask = Task { @MainActor [weak self] in
+        self.indicatorRefreshTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(80))
                 guard !Task.isCancelled, let self else { return }
-                self.resyncIndicator()
+                resyncIndicator()
             }
         }
     }
@@ -404,7 +404,6 @@ final class AdjacentResizeTracker {
                 tracked[trackedIndex].frame = applied
             }
         }
-
     }
 
     /// Edges of `frame` that sit within `slop` of `point`. The cursor may be inside or just
