@@ -166,7 +166,7 @@ final class WindowDragManager {
 
         // A tracker left over from an earlier drag must never handle this one
         if adjacentResizeTracker != nil {
-            log.info("Adjacent resize: discarding the tracker of the previous drag")
+            log.debug("Adjacent resize: discarding the tracker of the previous drag")
             adjacentResizeTracker?.stopResync()
             adjacentResizeTracker = nil
         }
@@ -179,7 +179,7 @@ final class WindowDragManager {
         dragStartCursor = cursor
         dragStartWindowID = window?.cgWindowID
         dragStartWindowFrame = window?.frame
-        log.info("Adjacent resize: mouse down at \(cursor)")
+        log.debug("Adjacent resize: mouse down at \(cursor)")
         adjacentResizeTracker = AdjacentResizeTracker(
             window: window,
             cursor: cursor,
@@ -296,7 +296,7 @@ final class WindowDragManager {
             if self.adjacentResizeTracker == nil {
                 let cursor = self.dragStartCursor ?? self.currentMousePosition
                 let initialFrame = self.dragStartWindowID == window.cgWindowID ? self.dragStartWindowFrame : nil
-                log.info("Adjacent resize: fallback tracker for \(window.cgWindowID) at \(cursor)")
+                log.debug("Adjacent resize: fallback tracker for \(window.cgWindowID) at \(cursor)")
                 self.adjacentResizeTracker = AdjacentResizeTracker(
                     window: window,
                     cursor: cursor,

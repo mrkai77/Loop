@@ -85,7 +85,7 @@ final class AdjacentResizeTracker {
             ?? NSScreen.screenWithMouse
             ?? NSScreen.main
         else {
-            Log.info("Adjacent resize: no screen for \(String(describing: window)) at \(cursor)")
+            Log.debug("Adjacent resize: no screen for \(String(describing: window)) at \(cursor)")
             return nil
         }
 
@@ -102,7 +102,7 @@ final class AdjacentResizeTracker {
            !window.isOwnWindow,
            !window.isAppExcluded,
            Self.edges(of: window.frame, near: cursor, slop: slop).isEmpty {
-            Log.info("Adjacent resize: click at \(cursor) is \(window.frame) away from every edge of \(window.cgWindowID)")
+            Log.debug("Adjacent resize: click at \(cursor) is \(window.frame) away from every edge of \(window.cgWindowID)")
             return nil
         }
 
@@ -127,7 +127,7 @@ final class AdjacentResizeTracker {
         }
 
         guard !seeds.isEmpty else {
-            Log.info("Adjacent resize: no window with an edge at \(cursor), \(allWindows.count) scanned, \(visibleIDs.count) in the foreground")
+            Log.debug("Adjacent resize: no window with an edge at \(cursor), \(allWindows.count) scanned, \(visibleIDs.count) in the foreground")
             return nil
         }
 
@@ -169,7 +169,7 @@ final class AdjacentResizeTracker {
         }
 
         guard !anchoredEdges.isEmpty else {
-            Log.info("Adjacent resize: no grabbed edge at \(cursor) on tracked \(tracked.map(\.window.cgWindowID)), slop \(slop)")
+            Log.debug("Adjacent resize: no grabbed edge at \(cursor) on tracked \(tracked.map(\.window.cgWindowID)), slop \(slop)")
             return nil
         }
 
@@ -202,8 +202,8 @@ final class AdjacentResizeTracker {
         }
 
         let nonResizableIDs = neighbors.compactMap { $0.neighbor.resizable ? nil : $0.neighbor.id }
-        log.info("Tracking \(tracked.map(\.window.cgWindowID)) for adjacent resize coupling, grabbed edges \(anchoredEdges.mapValues { $0.map { String(describing: $0) } })")
-        log.info("Coupling neighbors \(neighbors.map { "\($0.neighbor.id)\($0.neighbor.frame)" }), non-resizable \(nonResizableIDs), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground, tolerance \(tolerance), gap \(gap)")
+        log.debug("Tracking \(tracked.map(\.window.cgWindowID)) for adjacent resize coupling, grabbed edges \(anchoredEdges.mapValues { $0.map { String(describing: $0) } })")
+        log.debug("Coupling neighbors \(neighbors.map { "\($0.neighbor.id)\($0.neighbor.frame)" }), non-resizable \(nonResizableIDs), \(visibleIDs.count) of \(allWindows.count) window(s) in the foreground, tolerance \(tolerance), gap \(gap)")
 
         // Apps can settle their frame after the last mouse event; keep followers matched to
         // the master while the drag is alive, not just when a new delta arrives.
@@ -252,7 +252,7 @@ final class AdjacentResizeTracker {
             guard !moved.isDisjoint(with: anchors) else {
                 if !didLogIgnoredResize {
                     didLogIgnoredResize = true
-                    log.info("Ignored resize of \(tracked[index].window.cgWindowID): moved \(moved.map { String(describing: $0) }), grabbed \(anchors.map { String(describing: $0) })")
+                    log.debug("Ignored resize of \(tracked[index].window.cgWindowID): moved \(moved.map { String(describing: $0) }), grabbed \(anchors.map { String(describing: $0) })")
                 }
                 continue
             }
@@ -303,7 +303,6 @@ final class AdjacentResizeTracker {
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == constraint.neighborID }) {
                 tracked[trackedIndex].frame = applied
             }
-            log.info("Adjacent resize: follower \(constraint.neighborID) to \(applied)")
         }
     }
 
@@ -412,7 +411,7 @@ final class AdjacentResizeTracker {
             if !didLogEmptyAdjustments {
                 didLogEmptyAdjustments = true
                 let live = neighbors.map { "\($0.neighbor.id)\($0.neighbor.frame)" }
-                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no new neighbors; live \(live)")
+                log.debug("Resize of \(resizedID) \(original) -> \(target) coupled no new neighbors; live \(live)")
             }
             return
         }
@@ -443,7 +442,7 @@ final class AdjacentResizeTracker {
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == adjustment.id }) {
                 tracked[trackedIndex].frame = applied
             }
-            log.info("Adjacent resize: moved \(adjustment.id) to \(applied), asked \(adjustment.frame)")
+            log.debug("Adjacent resize: moved \(adjustment.id) to \(applied), asked \(adjustment.frame)")
         }
     }
 
