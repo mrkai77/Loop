@@ -171,8 +171,10 @@ final class WindowDragManager {
             adjacentResizeTracker = nil
         }
 
-        // Use the event's own location, and resolve the window before the drag moves anything
-        let cursor = event.location.flipY(screen: NSScreen.screens[0])
+        // Use the event's own location, and resolve the window before the drag moves anything.
+        // A CGEvent location is already in the global top-left space that window frames use —
+        // only NSEvent.mouseLocation needs flipping.
+        let cursor = event.location
         let window = WindowUtility.windowAtPosition(cursor)
         dragStartCursor = cursor
         dragStartWindowID = window?.cgWindowID
