@@ -2633,7 +2633,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bijna maximaliseren"
+            "value" : "Maximaliseer bijna"
           }
         },
         "pl" : {
@@ -9907,7 +9907,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beschikbare ruimte opvullen"
+            "value" : "Vul beschikbare ruimte"
           }
         },
         "pl" : {
@@ -10530,7 +10530,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Focussen op volgende in vensterstapel"
+            "value" : "Focus op volgende in vensterstapel"
           }
         },
         "pl" : {
@@ -11775,7 +11775,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bodem laten groeien"
+            "value" : "Groei onder"
           }
         },
         "pl" : {
@@ -11953,7 +11953,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Links groeien"
+            "value" : "Groei links"
           }
         },
         "pl" : {
@@ -12042,7 +12042,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts groeien"
+            "value" : "Groei rechts"
           }
         },
         "pl" : {
@@ -12131,7 +12131,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boven groeien"
+            "value" : "Groei boven"
           }
         },
         "pl" : {
@@ -12574,7 +12574,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verstoppen"
+            "value" : "Verberg"
           }
         },
         "pl" : {
@@ -21965,7 +21965,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoogte maximaliseren"
+            "value" : "Maximaliseer hoogte"
           }
         },
         "pl" : {
@@ -22054,7 +22054,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breedte maximaliseren"
+            "value" : "Maximaliseer breedte"
           }
         },
         "pl" : {
@@ -22320,7 +22320,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anderen minimaliseren"
+            "value" : "Minimaliseer andere"
           }
         },
         "pl" : {
@@ -23032,7 +23032,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaatsen naar Bureaublad %lld"
+            "value" : "Verplaats naar bureaublad %lld"
           }
         },
         "pl" : {
@@ -23121,7 +23121,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaatsen naar volgende Space"
+            "value" : "Verplaats naar volgende Space"
           }
         },
         "pl" : {
@@ -23210,7 +23210,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaatsen naar vorige Space"
+            "value" : "Verplaats naar vorige Space"
           }
         },
         "pl" : {
@@ -35409,7 +35409,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krimp Bodem"
+            "value" : "Krimp onder"
           }
         },
         "pl" : {
@@ -35498,7 +35498,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horizontaal krimpen"
+            "value" : "Krimp horizontaal"
           }
         },
         "pl" : {
@@ -35676,7 +35676,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechts krimpen"
+            "value" : "Krimp rechts"
           }
         },
         "pl" : {
@@ -35765,7 +35765,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krimp Top"
+            "value" : "Krimp boven"
           }
         },
         "pl" : {
@@ -35854,7 +35854,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verticaal krimpen"
+            "value" : "Krimp verticaal"
           }
         },
         "pl" : {
@@ -40737,7 +40737,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ongedaan maken"
+            "value" : "Herstel"
           }
         },
         "pl" : {
@@ -41360,7 +41360,7 @@
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uit vensteropberging halen"
+            "value" : "Haal uit vensteropberging"
           }
         },
         "pl" : {
