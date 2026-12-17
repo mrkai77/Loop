@@ -413,7 +413,8 @@ final class AdjacentResizeTracker {
         guard !adjustments.isEmpty else {
             if !didLogEmptyAdjustments {
                 didLogEmptyAdjustments = true
-                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no new neighbors; scan had \(neighbors.count)")
+                let live = neighbors.map { "\($0.neighbor.id)\($0.neighbor.frame)" }
+                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no new neighbors; live \(live)")
             }
             return
         }
@@ -444,7 +445,7 @@ final class AdjacentResizeTracker {
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == adjustment.id }) {
                 tracked[trackedIndex].frame = applied
             }
-            log.info("Adjacent resize: moved \(adjustment.id) to \(applied)")
+            log.info("Adjacent resize: moved \(adjustment.id) to \(applied), asked \(adjustment.frame)")
         }
     }
 
