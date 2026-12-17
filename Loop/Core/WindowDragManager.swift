@@ -160,25 +160,29 @@ final class WindowDragManager {
     }
 
     private func leftMouseDown(_ event: CGEvent) {
-        guard Defaults[.resizeAdjacentWindows], adjacentResizeTracker == nil else {
+        guard Defaults[.resizeAdjacentWindows] else {
             return
         }
 
-        // Use the event's own location: the live cursor may already have moved by the time
-        // the task runs
-        let cursor = event.location.flipY(screen: NSScreen.screens[0])
-        log.info("Adjacent resize: mouse down at \(cursor)")
-        Task {
-            let window = WindowUtility.windowAtPosition(cursor)
-            dragStartCursor = cursor
-            dragStartWindowID = window?.cgWindowID
-            dragStartWindowFrame = window?.frame
-            adjacentResizeTracker = AdjacentResizeTracker(
-                window: window,
-                cursor: cursor,
-                initialFrame: dragStartWindowFrame
-            )
+        // A tracker left over from an earlier drag must never handle this one
+        if adjacentResizeTracker != nil {
+            log.info("Adjacent resize: discarding the tracker of the previous drag")
+            adjacentResizeTracker?.stopResync()
+            adjacentResizeTracker = nil
         }
+
+        // Use the event's own location, and resolve the window before the drag moves anything
+        let cursor = event.location.flipY(screen: NSScreen.screens[0])
+        let window = WindowUtility.windowAtPosition(cursor)
+        dragStartCursor = cursor
+        dragStartWindowID = window?.cgWindowID
+        dragStartWindowFrame = window?.frame
+        log.info("Adjacent resize: mouse down at \(cursor)")
+        adjacentResizeTracker = AdjacentResizeTracker(
+            window: window,
+            cursor: cursor,
+            initialFrame: dragStartWindowFrame
+        )
     }
 
     private func leftMouseDragged(event _: CGEvent) {
