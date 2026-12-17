@@ -478,6 +478,15 @@ final class Window {
         }
     }
 
+    /// The window's minimum size as reported by the Accessibility API, if the app exposes one.
+    var minimumSize: CGSize? {
+        let attribute = NSAccessibility.Attribute(rawValue: "AXMinSize")
+        guard let size: CGSize = try? axWindow.getValue(attribute), size.width > 0, size.height > 0 else {
+            return nil
+        }
+        return size
+    }
+
     var frame: CGRect {
         CGRect(origin: position, size: size)
     }

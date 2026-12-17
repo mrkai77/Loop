@@ -17,16 +17,19 @@ final class WindowDragManager {
 
     private var resizeContext: ResizeContext?
     private var initialWindowFrame: CGRect?
+    private var adjacentResizeTracker: AdjacentResizeTracker?
 
     /// This is to avoid repeated window resolution attempts during a non-window drag (e.g. in games).
     private var didFailToResolveDraggedWindow: Bool = false
 
     private let previewController = PreviewController()
 
+    private var leftMouseDownMonitor: PassiveEventMonitor?
     private var leftMouseDraggedMonitor: PassiveEventMonitor?
     private var leftMouseUpMonitor: PassiveEventMonitor?
 
     private var determineDraggedWindowTask: Task<(), Never>?
+    private var adjacentResizeObserverTask: Task<(), Never>?
     private var accessibilityCheckerTask: Task<(), Never>?
     private var missionControlSyncTask: Task<(), Never>?
 
@@ -38,6 +41,7 @@ final class WindowDragManager {
     private var shouldMonitorDragActions: Bool {
         Defaults[.windowSnapping] ||
             Defaults[.restoreWindowFrameOnDrag] ||
+            Defaults[.resizeAdjacentWindows] ||
             !Defaults[.stashManagerStashedWindows].isEmpty
     }
 
@@ -51,6 +55,18 @@ final class WindowDragManager {
                 if status {
                     setupListeners()
                 } else {
+                    removeListeners()
+                }
+            }
+        }
+
+        adjacentResizeObserverTask = Task {
+            for await enabled in Defaults.updates(.resizeAdjacentWindows) {
+                guard !Task.isCancelled else { return }
+
+                if enabled {
+                    setupListeners()
+                } else if !shouldMonitorDragActions {
                     removeListeners()
                 }
             }
@@ -75,6 +91,8 @@ final class WindowDragManager {
         accessibilityCheckerTask = nil
         missionControlSyncTask?.cancel()
         missionControlSyncTask = nil
+        adjacentResizeObserverTask?.cancel()
+        adjacentResizeObserverTask = nil
         removeListeners()
         resetDragState()
         previewController.close()
@@ -82,6 +100,14 @@ final class WindowDragManager {
 
     private func setupListeners() {
         removeListeners()
+
+        // Resolving the edge and the window on mouse-down gives a clean baseline before the
+        // first drag event, so a fast first movement can't be missed
+        let leftMouseDownMonitor = PassiveEventMonitor(
+            "adjacent_resize_left_mouse_down_monitor",
+            events: [.leftMouseDown],
+            callback: leftMouseDown
+        )
 
         let leftMouseDraggedMonitor = PassiveEventMonitor(
             "snapping_left_mouse_dragged_monitor",
@@ -95,19 +121,34 @@ final class WindowDragManager {
             callback: leftMouseUp
         )
 
+        leftMouseDownMonitor.start()
         leftMouseDraggedMonitor.start()
         leftMouseUpMonitor.start()
 
+        self.leftMouseDownMonitor = leftMouseDownMonitor
         self.leftMouseDraggedMonitor = leftMouseDraggedMonitor
         self.leftMouseUpMonitor = leftMouseUpMonitor
     }
 
     private func removeListeners() {
+        leftMouseDownMonitor?.stop()
         leftMouseUpMonitor?.stop()
         leftMouseDraggedMonitor?.stop()
 
+        leftMouseDownMonitor = nil
         leftMouseUpMonitor = nil
         leftMouseDraggedMonitor = nil
+    }
+
+    private func leftMouseDown(_: CGEvent) {
+        guard Defaults[.resizeAdjacentWindows], adjacentResizeTracker == nil else {
+            return
+        }
+
+        Task {
+            let window = WindowUtility.windowAtPosition(currentMousePosition)
+            adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: currentMousePosition)
+        }
     }
 
     private func leftMouseDragged(event _: CGEvent) {
@@ -120,6 +161,8 @@ final class WindowDragManager {
             if resizeContext == nil, !didFailToResolveDraggedWindow {
                 setCurrentDraggingWindow()
             }
+
+            adjacentResizeTracker?.tick()
 
             if let window = resizeContext?.window,
                let initialFrame = initialWindowFrame,
@@ -152,14 +195,18 @@ final class WindowDragManager {
     }
 
     private func leftMouseUp(_: CGEvent) {
-        guard Defaults[.windowSnapping] else {
+        guard shouldMonitorDragActions else {
             return
         }
 
         Task {
             previewController.close()
 
-            if let context = resizeContext,
+            // Snapping is only one of the features that monitors drags; resetting the drag
+            // state matters for all of them (adjacent resize coupling in particular), so the
+            // snap apply is the only part gated on the setting.
+            if Defaults[.windowSnapping],
+               let context = resizeContext,
                !context.action.direction.isNoOp,
                let window = context.window,
                let initialFrame = initialWindowFrame,
@@ -169,6 +216,11 @@ final class WindowDragManager {
                 } catch {
                     log.error("Failed to snap window: \(error.localizedDescription)")
                 }
+            }
+
+            // Close any gap the app's final frame left behind before dropping the tracker
+            if let tracker = adjacentResizeTracker {
+                await tracker.finish()
             }
 
             resetDragState()
@@ -200,6 +252,9 @@ final class WindowDragManager {
             )
             await context.refreshResolvedState()
             self.resizeContext = context
+            if self.adjacentResizeTracker == nil {
+                self.adjacentResizeTracker = AdjacentResizeTracker(window: window, cursor: currentMousePosition)
+            }
 
             log.info("Determined window being dragged: \(window)")
         }
@@ -207,6 +262,8 @@ final class WindowDragManager {
 
     private func resetDragState() {
         resizeContext = nil
+        adjacentResizeTracker?.hideIndicators()
+        adjacentResizeTracker = nil
         didFailToResolveDraggedWindow = false
         initialWindowFrame = nil
         determineDraggedWindowTask?.cancel()

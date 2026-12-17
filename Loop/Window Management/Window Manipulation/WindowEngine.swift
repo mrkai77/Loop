@@ -36,6 +36,9 @@ enum WindowEngine {
         let targetFrame = context.getTargetFrame().padded
         log.info("Resizing \(window) to \(targetFrame)")
 
+        // Frame before any mutation, used as the baseline for adjacent-edge coupling
+        let originalFrame = window.frame
+
         // Record first frame if needed
         await WindowRecords.shared.recordFirstIfNeeded(
             for: window,
@@ -70,12 +73,14 @@ enum WindowEngine {
         }
 
         let finalFrame: CGRect
+        var usedSystemWindowManager = false
 
         // Attempt system window manager if possible
         if !willChangeScreens, useSystemWM,
            #available(macOS 15, *),
            await resizeWithSystemWindowManager(window: window, to: context.action) {
             finalFrame = window.frame
+            usedSystemWindowManager = true
         } else {
             if context.resolvedWindowProperties?.isFullscreen ?? true {
                 // Otherwise, we obviously need to disable fullscreen to resize the window
@@ -114,6 +119,22 @@ enum WindowEngine {
                 window,
                 resolvedProperties: postResizeProperties,
                 context.action
+            )
+        }
+
+        // Adjacent-edge coupling: when the resize moved an edge that is flush with another
+        // window, move that window's shared border along too (opt-in via `resizeAdjacentWindows`).
+        if !willChangeScreens,
+           !usedSystemWindowManager,
+           context.action.direction != .undo,
+           let screen = context.screen {
+            await AdjacentWindowCoupling.apply(
+                window: window,
+                originalFrame: originalFrame,
+                targetFrame: finalFrame,
+                screen: screen,
+                bounds: context.paddedBounds,
+                action: context.action
             )
         }
 

@@ -32434,6 +32434,9 @@
         }
       }
     },
+    "Resize adjacent windows" : {
+
+    },
     "Respect Stage Manager" : {
       "localizations" : {
         "ar" : {

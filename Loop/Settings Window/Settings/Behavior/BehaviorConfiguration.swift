@@ -17,6 +17,7 @@ struct BehaviorConfigurationView: View {
     @Default(.windowSnapping) var windowSnapping
     @Default(.suppressMissionControlOnTopDrag) var suppressMissionControlOnTopDrag
     @Default(.restoreWindowFrameOnDrag) var restoreWindowFrameOnDrag
+    @Default(.resizeAdjacentWindows) var resizeAdjacentWindows
     @Default(.useSystemWindowManagerWhenAvailable) var useSystemWindowManagerWhenAvailable
     @Default(.useScreenWithCursor) var useScreenWithCursor
     @Default(.resizeWindowUnderCursor) var resizeWindowUnderCursor
@@ -43,6 +44,7 @@ struct BehaviorConfigurationView: View {
             value: [
                 resizeWindowUnderCursor,
                 windowSnapping,
+                resizeAdjacentWindows,
                 respectStageManager
             ]
         )
@@ -79,6 +81,8 @@ struct BehaviorConfigurationView: View {
             }
 
             LuminareToggle("Move to cursor’s screen", isOn: $useScreenWithCursor)
+
+            LuminareToggle("Resize adjacent windows", isOn: $resizeAdjacentWindows)
 
             // Enabling the system window manager will override this option.
             if !useSystemWindowManagerWhenAvailable {
