@@ -29,9 +29,9 @@ enum AdjacentEdgeMath {
         let frame: CGRect
         /// Which edge of the resized window this neighbor was coupled to, matched before any
         /// clamping — nil when the adjustment comes from a caller that doesn't track edges.
-        var edge: Edge?
+        let edge: Edge?
         /// Which side of that edge the neighbor lies on.
-        var isPositive: Bool?
+        let isPositive: Bool?
 
         init(id: CGWindowID, frame: CGRect, edge: Edge? = nil, isPositive: Bool? = nil) {
             self.id = id
@@ -43,9 +43,6 @@ enum AdjacentEdgeMath {
 
     /// Edges within this distance of each other are considered flush.
     static let defaultTolerance: CGFloat = 6
-    /// Minimum overlap on the perpendicular axis for two windows to count as sharing a border,
-    /// so windows that merely touch at a corner are not coupled.
-    static let minimumPerpendicularOverlap: CGFloat = 20
     /// A coupled neighbor is never resized below this, even if it reports a smaller minimum.
     static let hardMinimumSize = CGSize(width: 100, height: 100)
     /// Edge movements smaller than this are ignored.

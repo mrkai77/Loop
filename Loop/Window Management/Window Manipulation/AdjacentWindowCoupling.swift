@@ -78,7 +78,8 @@ enum AdjacentWindowCoupling {
 
     /// Flush tolerance: how close two window edges must be to count as sharing a border.
     /// Matching is done around both expected positions (flush, and `padding.window` apart),
-    /// so this stays the base threshold rather than growing with the padding.
+    /// so this stays the base threshold rather than growing with the padding — which is also
+    /// why, unlike `effectiveGap(for:)`, it takes no screen.
     static func effectiveTolerance() -> CGFloat {
         Defaults[.adjacentEdgeThreshold]
     }

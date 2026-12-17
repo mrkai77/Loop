@@ -64,8 +64,9 @@ final class AdjacentResizeTracker {
         AdjacentWindowCoupling.isTriggerKeyHeld
     }
 
-    /// Extra distance (in points) from a window edge that still counts as grabbing it, on
-    /// top of half the padding gap.
+    /// Extra distance (in points) from a window edge that still counts as grabbing it.
+    /// Half the padding gap is added on top, because with padding the cursor sits in the gap
+    /// between two frames rather than on either edge.
     static let edgeSlop: CGFloat = 10
 
     /// - Parameters:
@@ -127,8 +128,16 @@ final class AdjacentResizeTracker {
             for other in allWindows where !candidateIDs.contains(other.cgWindowID)
                 && visibleIDs.contains(other.cgWindowID) {
                 let otherFrame = frames[other.cgWindowID] ?? other.frame
-                let horizontalContact = abs(otherFrame.minX - frame.maxX) <= tolerance || abs(otherFrame.maxX - frame.minX) <= tolerance
-                let verticalContact = abs(otherFrame.minY - frame.maxY) <= tolerance || abs(otherFrame.maxY - frame.minY) <= tolerance
+                // Match flush and padding-distance contact, like the geometry does, so a
+                // padded neighbor on the far side of the gap is still tracked
+                let horizontalContact = abs(otherFrame.minX - frame.maxX) <= tolerance
+                    || abs(otherFrame.minX - (frame.maxX + gap)) <= tolerance
+                    || abs(otherFrame.maxX - frame.minX) <= tolerance
+                    || abs(otherFrame.maxX - (frame.minX - gap)) <= tolerance
+                let verticalContact = abs(otherFrame.minY - frame.maxY) <= tolerance
+                    || abs(otherFrame.minY - (frame.maxY + gap)) <= tolerance
+                    || abs(otherFrame.maxY - frame.minY) <= tolerance
+                    || abs(otherFrame.maxY - (frame.minY - gap)) <= tolerance
                 if horizontalContact || verticalContact {
                     candidateIDs.insert(other.cgWindowID)
                 }
@@ -350,7 +359,8 @@ final class AdjacentResizeTracker {
         let adjustments = AdjacentEdgeMath.adjustments(
             original: original,
             target: target,
-            neighbors: neighbors.map(\.neighbor),
+            // The resized window is never its own neighbor, like in the coupling path
+            neighbors: neighbors.map(\.neighbor).filter { $0.id != resizedID },
             bounds: bounds,
             tolerance: tolerance,
             gap: gap

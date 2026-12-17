@@ -15,10 +15,10 @@ import Foundation
 /// cannot see should neither be grabbed nor be moved along.
 ///
 /// The stacking order comes from the window server, which lists its windows front to back;
-/// `WindowUtility.windowList()` preserves that order. Only windows Loop can actually see are
-/// considered: some apps keep extra windows that the window server lists but that have no
-/// accessible counterpart (an invisible twin covering the real window, a backing window, …),
-/// and those must not hide a window the user is looking at.
+/// `WindowUtility.windowList()` preserves that order. A window counts as covered when a
+/// different window in front of it overlaps it; the same window listed twice is one window.
+/// Only the windows `WindowUtility.windowList()` returns take part, so windows the window
+/// server lists but Loop has no accessible counterpart for cannot hide anything.
 enum WindowOcclusion {
     /// One window in the front-to-back order.
     struct LayeredWindow: Equatable, Sendable {

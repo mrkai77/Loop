@@ -37,8 +37,15 @@ enum WindowEngine {
         log.info("Resizing \(window) to \(targetFrame)")
 
         // Baselines for adjacent-edge coupling, captured before any mutation so the window
-        // list and occlusion state still describe the layout the resize started from
-        let couplingEnabled = Defaults[.resizeAdjacentWindows] && !willChangeScreens
+        // list and occlusion state still describe the layout the resize started from.
+        // Actions that only move the window, and undo, can never couple: skip their scan.
+        let direction = context.action.direction
+        let couplingEnabled = Defaults[.resizeAdjacentWindows]
+            && !willChangeScreens
+            && direction != .undo
+            && !direction.willMove
+            && !direction.willCenter
+            && !direction.willChangeSpace
         let originalFrame = couplingEnabled ? window.frame : nil
         let couplingScan = couplingEnabled ? AdjacentWindowCoupling.scanWindows() : nil
 
@@ -127,7 +134,7 @@ enum WindowEngine {
         // window, move that window's shared border along too (opt-in via `resizeAdjacentWindows`).
         // Pure moves don't couple: only an actual resize may drag a shared border along.
         if let originalFrame, let couplingScan,
-           context.action.direction != .undo,
+           direction != .undo,
            AdjacentEdgeMath.isResize(from: originalFrame, to: finalFrame),
            let screen = context.screen {
             await AdjacentWindowCoupling.apply(
