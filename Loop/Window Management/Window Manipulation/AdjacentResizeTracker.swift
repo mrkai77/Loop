@@ -305,6 +305,7 @@ final class AdjacentResizeTracker {
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == constraint.neighborID }) {
                 tracked[trackedIndex].frame = applied
             }
+            log.info("Adjacent resize: follower \(constraint.neighborID) to \(applied)")
         }
     }
 
@@ -404,15 +405,18 @@ final class AdjacentResizeTracker {
             // Dragging an edge moves the aligned edges of the windows beside it as well
             includeAlignedEdges: true
         )
+        // Keep the windows coupled earlier in the drag glued to the master even when this
+        // delta jumped past the flush tolerance: a fast drag leaves no neighbour edge on the
+        // line, and only the recorded constraints can still place the followers
+        enforceFollowers(target: target, masterID: resizedID)
+
         guard !adjustments.isEmpty else {
             if !didLogEmptyAdjustments {
                 didLogEmptyAdjustments = true
-                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no neighbors; scan had \(neighbors.count)")
+                log.info("Resize of \(resizedID) \(original) -> \(target) coupled no new neighbors; scan had \(neighbors.count)")
             }
             return
         }
-
-        enforceFollowers(target: target, masterID: resizedID)
 
         for adjustment in adjustments where adjustment.id != resizedID {
             guard let index = neighbors.firstIndex(where: { $0.neighbor.id == adjustment.id }) else { continue }
