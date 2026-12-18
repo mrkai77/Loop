@@ -57,7 +57,7 @@ struct InitialWindowPlacementTests {
     @Test func backgroundTabCannotBeReclaimedAfterTimingOut() {
         var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [])
         #expect(tracker.claim(2) == true)
-        tracker.captureLaunchWindows([1])
+        tracker.captureLaunchWindows([1]) { _ in .unknown }
         #expect(tracker.readiness(for: 2, isListed: false, hasMultipleTabs: false) == .wait)
         #expect(tracker.readiness(for: 1, isListed: true, hasMultipleTabs: true) == .ready)
         // Closing the other tab can make AX report the same ID as a standalone window.
@@ -67,29 +67,111 @@ struct InitialWindowPlacementTests {
     @Test(arguments: [true, false])
     func launchSnapshotCanContainSeveralRestoredGroups(delayed: Bool) {
         var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: delayed ? [] : [1, 2])
-        tracker.captureLaunchWindows([1, 2])
+        tracker.captureLaunchWindows([1, 2]) { _ in .unknown }
         #expect(tracker.readiness(for: 1, isListed: true, hasMultipleTabs: true) == .ready)
         #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .ready)
-        tracker.captureLaunchWindows([3])
+        tracker.captureLaunchWindows([3]) { _ in .unknown }
         #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: true) == .skip)
         #expect(tracker.readiness(for: 4, isListed: true, hasMultipleTabs: false) == .ready)
+    }
+
+    @Test func staggeredGroupsArePlacedOnceButAddingATabDoesNotMoveThem() {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1])
+        #expect(tracker.claim(1) == true)
+        #expect(tracker.readiness(for: 1, isListed: true, hasMultipleTabs: true) == .ready)
+        tracker.captureLaunchWindows([1, 2]) { _ in .unknown }
+        #expect(tracker.claim(2) == true)
+        #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .ready)
+
+        // Selecting a new tab in the second group hides window 2 from the AX list.
+        tracker.captureLaunchWindows([1, 3]) { _ in .unknown }
+        #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: true) == .skip)
+        #expect(tracker.claim(2) == false)
+    }
+
+    @Test func switchingTabsDoesNotBlockAnotherGroupFromRestoring() {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1])
+        tracker.captureLaunchWindows([2]) { _ in .unknown }
+        tracker.finishLaunchIfUnresolved()
+        // More AX notifications for the replacement tab must not make it eligible.
+        tracker.captureLaunchWindows([2]) { _ in .unknown }
+        tracker.captureLaunchWindows([2, 3]) { _ in .unknown }
+        #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .skip)
+        #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: true) == .ready)
+    }
+
+    @Test func switchingBackToAnOldTabDuringRestoreOnlySkipsThatTab() {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1])
+        tracker.captureLaunchWindows([2]) { _ in .switchedTo(2) }
+        // Switching back to tab 1 and restoring group 3 produced one AX list.
+        tracker.captureLaunchWindows([1, 3]) { _ in .switchedTo(1) }
+        #expect(tracker.readiness(for: 1, isListed: true, hasMultipleTabs: true) == .skip)
+        #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: true) == .ready)
+    }
+
+    @Test func partialWindowListCannotMakeAReplacementTabEligible() {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1, 2])
+        let captured = tracker.captureLaunchWindows([1]) { _ in .unknown }
+        #expect(!captured)
+        tracker.captureLaunchWindows([1, 3]) { _ in .unknown }
+        #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: true) == .skip)
+    }
+
+    @Test(arguments: [true, false])
+    func restoredGroupAfterSplash(splashClosed: Bool) {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1])
+        tracker.captureLaunchWindows(splashClosed ? [2] : [1, 2]) { $0 == 1 && splashClosed ? .closed : .unknown }
+        #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .ready)
+    }
+
+    @Test func finishingLaunchAllowsPendingGroupsButRejectsLaterTabs() {
+        var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [1])
+        tracker.finishLaunch()
+        tracker.captureLaunchWindows([1, 2]) { _ in .unknown }
+        #expect(tracker.readiness(for: 1, isListed: true, hasMultipleTabs: true) == .ready)
+        #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .skip)
+        #expect(tracker.readiness(for: 3, isListed: true, hasMultipleTabs: false) == .ready)
+    }
+
+    @Test func onlyAddedRemovedAndChangedRulesAffectObservers() {
+        let old = WindowAction(.maximize)
+        var edited = old
+        edited.pick(.rightHalf)
+        let changes = InitialWindowFrames.observationChanges(
+            from: [1: WindowAction(.leftHalf).semanticKey, 2: old.semanticKey, 3: old.semanticKey],
+            to: [1: WindowAction(.leftHalf).semanticKey, 2: edited.semanticKey, 4: old.semanticKey]
+        )
+        #expect(changes.remove == [2, 3])
+        #expect(changes.add == [2, 4])
+    }
+
+    @Test func unchangedRulesNeedNoNewBaselineAndPermissionLossRemovesAll() {
+        let current: [pid_t: WindowAction.SemanticKey] = [
+            1: WindowAction(.leftHalf).semanticKey,
+            2: WindowAction(.maximize).semanticKey
+        ]
+        let unchanged = InitialWindowFrames.observationChanges(from: current, to: current)
+        #expect(unchanged.remove.isEmpty && unchanged.add.isEmpty)
+        let revoked = InitialWindowFrames.observationChanges(from: current, to: [:])
+        #expect(revoked.remove == [1, 2])
+        #expect(revoked.add.isEmpty)
     }
 
     @Test func skippedLaunchWindowDoesNotLetALaterTabMoveTheGroup() {
         var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [])
         #expect(tracker.claim(1) == true)
-        tracker.captureLaunchWindows([1])
+        tracker.captureLaunchWindows([1]) { _ in .unknown }
         // A minimized window skips the resize checks entirely.
-        tracker.captureLaunchWindows([2])
+        tracker.captureLaunchWindows([2]) { _ in .unknown }
         #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .skip)
         #expect(tracker.claim(1) == false)
     }
 
     @Test func emptyLaunchListCannotAuthorizeATabAfterTimeout() {
         var tracker = InitialWindowFrames.WindowTracker(start: .launch, listed: [])
-        tracker.captureLaunchWindows([])
+        tracker.captureLaunchWindows([]) { _ in .unknown }
         tracker.finishLaunchIfUnresolved()
-        tracker.captureLaunchWindows([2])
+        tracker.captureLaunchWindows([2]) { _ in .unknown }
         #expect(tracker.readiness(for: 2, isListed: true, hasMultipleTabs: true) == .skip)
     }
 

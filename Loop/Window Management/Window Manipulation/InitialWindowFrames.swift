@@ -102,20 +102,35 @@ enum InitialWindowFrames {
         case running(existing: Set<CGWindowID>)
     }
 
-    /// The first nonempty AX list identifies the selected windows of restored groups.
-    /// A later tab has its own ID, but resizing it would move an existing group.
+    /// Rebuild only observations whose effective action changed. This includes apps
+    /// that became excluded or lost access, but leaves unrelated AX retries intact.
+    static func observationChanges(
+        from current: [pid_t: WindowAction.SemanticKey],
+        to desired: [pid_t: WindowAction.SemanticKey]
+    ) -> (remove: Set<pid_t>, add: Set<pid_t>) {
+        let changed = Set(current.keys).union(desired.keys).filter { current[$0] != desired[$0] }
+        return (changed.intersection(current.keys), changed.intersection(desired.keys))
+    }
+
+    /// AX lists the selected window of each native tab group. Restoring another
+    /// group adds a window, whereas selecting a tab replaces a live window.
     struct WindowTracker {
         private var seen: Set<CGWindowID>
-        private var launchIDs: Set<CGWindowID>?
+        private var launchIDs: Set<CGWindowID>
+        private var lastListed: Set<CGWindowID>?
+
+        var isRestoring: Bool { lastListed != nil }
 
         init(start: ObservationStart, listed: Set<CGWindowID>) {
             switch start {
             case .launch:
                 self.seen = []
-                self.launchIDs = listed.isEmpty ? nil : listed
+                self.launchIDs = listed
+                self.lastListed = listed
             case let .running(existing):
                 self.seen = existing.union(listed)
                 self.launchIDs = []
+                self.lastListed = nil
             }
         }
 
@@ -125,19 +140,50 @@ enum InitialWindowFrames {
             id != kCGNullWindowID && seen.insert(id).inserted
         }
 
-        /// AX may be empty when the workspace announces a launch. Capture the
-        /// entire first batch, even when its first window cannot be resized.
-        mutating func captureLaunchWindows(_ listed: Set<CGWindowID>) {
-            if launchIDs == nil, !listed.isEmpty {
-                launchIDs = listed
-            }
+        enum MissingWindow {
+            case closed
+            case switchedTo(CGWindowID)
+            case unknown
         }
 
-        /// If AX never listed a launch window during the retries, a later tab
-        /// must not inherit the opportunity to place a restored group.
+        /// A closed splash window can disappear as documents open. A tab switch
+        /// can also coincide with a restore, so exclude the replacement tab only.
+        /// Returns whether the caller should retain the new AX snapshot.
+        @discardableResult
+        mutating func captureLaunchWindows(
+            _ listed: Set<CGWindowID>,
+            missingWindow: (CGWindowID) -> MissingWindow
+        ) -> Bool {
+            guard let lastListed, !listed.isEmpty else { return false }
+            var restored = listed.subtracting(lastListed)
+            for id in lastListed.subtracting(listed) {
+                switch missingWindow(id) {
+                case .closed:
+                    continue
+                case let .switchedTo(selected) where listed.contains(selected):
+                    restored.remove(selected)
+                default:
+                    // AX may return a partial list before the new tab is visible.
+                    // Keep the previous snapshot until a replacement appears.
+                    guard !listed.isSubset(of: lastListed) else { return false }
+                    restored.removeAll()
+                }
+            }
+            launchIDs.formIntersection(listed)
+            launchIDs.formUnion(restored)
+            self.lastListed = listed
+            return true
+        }
+
+        /// Windows already identified at launch can finish their readiness retries.
+        mutating func finishLaunch() {
+            lastListed = nil
+        }
+
+        /// An unlisted window that times out must not authorize a later tab.
         mutating func finishLaunchIfUnresolved() {
-            if launchIDs == nil {
-                launchIDs = []
+            if lastListed?.isEmpty == true {
+                finishLaunch()
             }
         }
 
@@ -146,7 +192,7 @@ enum InitialWindowFrames {
             guard isListed else {
                 return .wait
             }
-            if hasMultipleTabs, launchIDs?.contains(id) != true {
+            if hasMultipleTabs, !launchIDs.contains(id) {
                 return .skip
             }
             return .ready
@@ -154,7 +200,7 @@ enum InitialWindowFrames {
     }
 
     /// Check direct window children only; do not search through app content.
-    static func hasMultipleWindowTabs(_ window: AXUIElement) throws -> Bool {
+    static func windowTabGroup(_ window: AXUIElement) throws -> AXUIElement? {
         let children: [AXUIElement] = try window.getValue(.children) ?? []
         for child in children {
             let error = AXUIElementSetMessagingTimeout(child, 0.1)
@@ -167,10 +213,10 @@ enum InitialWindowFrames {
             }
             let tabs: [AXUIElement] = try child.getValue(.tabs) ?? []
             if tabs.count > 1 {
-                return true
+                return child
             }
         }
-        return false
+        return nil
     }
 
     /// Wait briefly for accessibility readiness; cancellation ends the wait.
