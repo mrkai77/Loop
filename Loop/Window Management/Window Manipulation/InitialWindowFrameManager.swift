@@ -12,11 +12,14 @@ final class InitialWindowFrameManager {
 
     private final class Observation {
         let observer: AXObserver
-        var seen = Set<AXUIElement>()
-        var pending: [AXUIElement: (token: UUID, task: Task<(), Never>)] = [:]
+        let application: AXUIElement
+        var tracker: InitialWindowFrames.WindowTracker
+        var pending: [UUID: Task<(), Never>] = [:]
 
-        init(observer: AXObserver) {
+        init(observer: AXObserver, application: AXUIElement, tracker: InitialWindowFrames.WindowTracker) {
             self.observer = observer
+            self.application = application
+            self.tracker = tracker
         }
     }
 
@@ -61,7 +64,7 @@ final class InitialWindowFrameManager {
                 return
             }
             MainActor.assumeIsolated {
-                self?.register(app, includeExisting: true)
+                self?.register(app, start: .launch)
             }
         }
         workspaceObservers.append(launchObserver)
@@ -109,9 +112,16 @@ final class InitialWindowFrameManager {
         for pid in Set(observations.keys).union(registrations.keys) {
             remove(pid)
         }
-        // Configuration changes establish a fresh baseline, never rearrange existing windows.
-        for app in NSWorkspace.shared.runningApplications {
-            register(app, includeExisting: false)
+        // Take one snapshot for all configured apps before starting any observers.
+        let apps = NSWorkspace.shared.runningApplications.filter { action(for: $0) != nil }
+        guard !apps.isEmpty,
+              let snapshot = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]]
+        else {
+            return
+        }
+        let existing = InitialWindowFrames.windowIDsByPID(in: snapshot)
+        for app in apps {
+            register(app, start: .running(existing: existing[app.processIdentifier] ?? []))
         }
     }
 
@@ -120,11 +130,11 @@ final class InitialWindowFrameManager {
         guard let observation = observations.removeValue(forKey: pid) else {
             return
         }
-        observation.pending.values.forEach { $0.task.cancel() }
+        observation.pending.values.forEach { $0.cancel() }
         CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observation.observer), .commonModes)
     }
 
-    private func register(_ app: NSRunningApplication, includeExisting: Bool) {
+    private func register(_ app: NSRunningApplication, start: InitialWindowFrames.ObservationStart) {
         let pid = app.processIdentifier
         guard action(for: app) != nil,
               observations[pid] == nil,
@@ -151,7 +161,7 @@ final class InitialWindowFrameManager {
                 guard !Task.isCancelled, action(for: app) != nil else {
                     return
                 }
-                if install(app, includeExisting: includeExisting) {
+                if install(app, start: start) {
                     return
                 }
             }
@@ -159,14 +169,14 @@ final class InitialWindowFrameManager {
         registrations[pid] = (token, task)
     }
 
-    private func install(_ app: NSRunningApplication, includeExisting: Bool) -> Bool {
+    private func install(_ app: NSRunningApplication, start: InitialWindowFrames.ObservationStart) -> Bool {
         let pid = app.processIdentifier
         let application = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(application, 0.1)
         var observer: AXObserver?
-        let result = AXObserverCreate(pid, { observer, element, notification, _ in
+        let result = AXObserverCreate(pid, { observer, element, _, _ in
             MainActor.assumeIsolated {
-                InitialWindowFrameManager.shared.receive(observer, element: element, notification: notification as String)
+                InitialWindowFrameManager.shared.receive(observer, element: element)
             }
         }, &observer)
         guard result == .success,
@@ -175,36 +185,32 @@ final class InitialWindowFrameManager {
         else {
             return false
         }
-        guard let windows: [AXUIElement] = try? application.getValue(.windows) else {
+        let windows: [AXUIElement]? = try? application.getValue(.windows)
+        // A running app may have no AX windows while hidden. Its CG baseline is sufficient.
+        if case .launch = start, windows == nil {
             AXObserverRemoveNotification(observer, application, kAXWindowCreatedNotification as CFString)
             return false
         }
-        let observation = Observation(observer: observer)
-        if !includeExisting {
-            observation.seen = Set(windows)
-        }
+        let listed = Set((windows ?? []).compactMap { try? $0.getWindowID() })
+        let tracker = InitialWindowFrames.WindowTracker(start: start, listed: listed)
+        let observation = Observation(observer: observer, application: application, tracker: tracker)
         observations[pid] = observation
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
-        for window in windows {
-            AXObserverAddNotification(observer, window, kAXUIElementDestroyedNotification as CFString, nil)
-            if includeExisting {
+        if case .launch = start, let windows {
+            for window in windows {
                 created(window, app: app, observation: observation)
             }
         }
         return true
     }
 
-    private func receive(_ observer: AXObserver, element: AXUIElement, notification: String) {
-        guard let (pid, observation) = observations.first(where: { CFEqual($0.value.observer, observer) }) else {
+    private func receive(_ observer: AXObserver, element: AXUIElement) {
+        guard let (pid, observation) = observations.first(where: { CFEqual($0.value.observer, observer) }),
+              let app = NSRunningApplication(processIdentifier: pid)
+        else {
             return
         }
-        if notification == kAXUIElementDestroyedNotification {
-            observation.pending.removeValue(forKey: element)?.task.cancel()
-            observation.seen.remove(element)
-        } else if notification == kAXWindowCreatedNotification, let app = NSRunningApplication(processIdentifier: pid) {
-            AXObserverAddNotification(observer, element, kAXUIElementDestroyedNotification as CFString, nil)
-            created(element, app: app, observation: observation)
-        }
+        created(element, app: app, observation: observation)
     }
 
     private func readableFrame(_ element: AXUIElement) -> CGRect? {
@@ -220,23 +226,39 @@ final class InitialWindowFrameManager {
     }
 
     private func created(_ element: AXUIElement, app: NSRunningApplication, observation: Observation) {
-        guard observation.seen.insert(element).inserted, let configured = action(for: app) else {
+        guard let configured = action(for: app) else {
             return
         }
         AXUIElementSetMessagingTimeout(element, 0.1)
+        var windowID: CGWindowID?
         var initialFrame = readableFrame(element)
         let pid = app.processIdentifier
         let token = UUID()
-        let task = Task {
+        observation.pending[token] = Task {
             defer {
-                if observation.pending[element]?.token == token {
-                    observation.pending[element] = nil
+                observation.pending[token] = nil
+                if windowID != nil {
+                    observation.tracker.finishLaunchIfUnresolved()
                 }
             }
             _ = await InitialWindowFrames.waitUntilReady {
                 guard observations[pid] === observation, action(for: app) == configured else {
                     return .skip
                 }
+                if windowID == nil {
+                    guard let id = try? element.getWindowID(), id != kCGNullWindowID else {
+                        return .wait
+                    }
+                    guard observation.tracker.claim(id) else {
+                        return .skip
+                    }
+                    windowID = id
+                }
+                guard let windows: [AXUIElement] = try? observation.application.getValue(.windows) else {
+                    return .wait
+                }
+                let listed = Set(windows.compactMap { try? $0.getWindowID() })
+                observation.tracker.captureLaunchWindows(listed)
                 guard let frame = readableFrame(element) else {
                     return .wait
                 }
@@ -257,16 +279,22 @@ final class InitialWindowFrameManager {
                     else {
                         return .skip
                     }
-                    // Native tabs can publish a new AX window even though the user
-                    // is still in the same window. Do not reposition the tab group.
-                    guard try !InitialWindowFrames.hasMultipleWindowTabs(element) else {
-                        return .skip
-                    }
                     // Window.isResizable returns true on AX errors; automatic placement must wait instead.
                     guard try element.canSetValue(.size),
                           let candidate = try? Window(element: element, pid: pid)
                     else {
                         return .wait
+                    }
+                    guard candidate.cgWindowID == windowID else {
+                        return .skip
+                    }
+                    let readiness = try observation.tracker.readiness(
+                        for: candidate.cgWindowID,
+                        isListed: listed.contains(candidate.cgWindowID),
+                        hasMultipleTabs: InitialWindowFrames.hasMultipleWindowTabs(element)
+                    )
+                    guard readiness == .ready else {
+                        return readiness
                     }
                     guard readableFrame(element) == frame else {
                         return .skip
@@ -277,7 +305,6 @@ final class InitialWindowFrameManager {
                 }
             }
         }
-        observation.pending[element] = (token, task)
     }
 
     private func place(_ window: Window) -> InitialWindowFrames.Readiness {
