@@ -137,6 +137,9 @@ extension CGKeyCode {
 
     static let kVK_Globe_Emoji: CGKeyCode = 0xB3
 
+    /// Not a physical key. Tools like Logi Options+ send it with modifier flags to press modifiers alone, with no `flagsChanged` event
+    static let kVK_Placeholder: CGKeyCode = 0xFFFF
+
     /// ISO keyboards only
     static let kVK_ISO_Section: CGKeyCode = 0x0A
 
@@ -155,10 +158,6 @@ extension CGKeyCode {
     /// This function attempts to try and restore the "original" key.
     /// - Parameter isFnPressed: whether Fn is physically held, as tracked by ``FnKeyState``.
     func baseKey(isFnPressed: Bool) -> CGKeyCode {
-        if self == .kVK_ANSI_KeypadEnter {
-            return .kVK_Return
-        }
-
         if isFnPressed {
             switch self {
             case .kVK_Home: return .kVK_LeftArrow

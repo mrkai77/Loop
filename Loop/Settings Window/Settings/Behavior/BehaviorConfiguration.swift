@@ -122,12 +122,10 @@ struct BehaviorConfigurationView: View {
             if #available(macOS 15, *) {
                 LuminareToggle(isOn: $windowSnapping) {
                     if SystemWindowManager.MoveAndResize.snappingEnabled {
-                        Text("Snap by dragging to screen edges")
-                            .padding(.trailing, 4)
-                            .luminareToolTip(attachedTo: .topTrailing) {
-                                Text("macOS’s “Tile by dragging windows to screen edges” is turned on,\nwhich conflicts with Loop’s window snapping.")
-                                    .padding(6)
-                            }
+                        HStack(spacing: 6) {
+                            Text("Snap by dragging to screen edges")
+                            LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text("Conflicts with “Tile by dragging windows to screen edges” in System Settings."))
+                        }
                     } else {
                         Text("Snap by dragging to screen edges")
                     }
@@ -151,9 +149,11 @@ struct BehaviorConfigurationView: View {
                     "Stage strip size",
                     value: $stageStripSize.doubleBinding,
                     in: 50...250,
-                    format: .number.precision(.fractionLength(0...0)),
+                    sliderStep: SettingUnit.points.sliderStep,
+                    showSliderTicks: SettingUnit.points.showsSliderTicks,
+                    format: SettingUnit.points.format,
                     clampsUpper: false,
-                    suffix: Text("px", comment: "Unit symbol: pixels")
+                    suffix: SettingUnit.points.symbol
                 )
             }
         }
@@ -167,9 +167,11 @@ struct BehaviorConfigurationView: View {
                 String(localized: "Peek size", comment: "Thickness of the visible portion of the window when stashed"),
                 value: $stashedWindowVisiblePadding.doubleBinding,
                 in: 1...100,
-                format: .number.precision(.fractionLength(0...0)),
+                sliderStep: SettingUnit.points.sliderStep,
+                showSliderTicks: SettingUnit.points.showsSliderTicks,
+                format: SettingUnit.points.format,
                 clampsUpper: false,
-                suffix: Text("px", comment: "Unit symbol: pixels")
+                suffix: SettingUnit.points.symbol
             )
 
             LuminareToggle("Focus next window when stashing", isOn: $shiftFocusWhenStashed)

@@ -84,6 +84,8 @@ extension WindowAction {
             .systemImage("backward.end.fill")
         case .hide:
             .systemImage("eye.slash")
+        case .close:
+            .systemImage("xmark")
         case .fullscreen:
             .systemImage("arrow.up.left.and.arrow.down.right")
         case .minimize, .minimizeOthers:

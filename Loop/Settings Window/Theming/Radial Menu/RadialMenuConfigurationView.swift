@@ -18,7 +18,13 @@ struct RadialMenuConfigurationView: View {
     @Default(.radialMenuThickness) private var radialMenuThickness
     @Default(.enableRadialMenuCustomization) private var enableRadialMenuCustomization
     @Default(.radialMenuActions) private var radialMenuActions
-    @State private var selectedRadialMenuActions: Set<RadialMenuAction> = []
+    @BindingLinks private var linkResolver
+    @State private var selectedRadialMenuActions: Set<RadialMenuBinding> = []
+
+    private var selectedAction: WindowAction? {
+        guard selectedRadialMenuActions.count == 1, let selected = selectedRadialMenuActions.first else { return nil }
+        return radialMenuActions.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     var body: some View {
         LuminareForm {
@@ -30,10 +36,12 @@ struct RadialMenuConfigurationView: View {
                         "Corner radius",
                         value: $radialMenuCornerRadius.doubleBinding,
                         in: 30...50,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: true,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
                     .onChange(of: radialMenuCornerRadius) { _ in
                         if radialMenuCornerRadius - 1 < radialMenuThickness {
@@ -45,10 +53,12 @@ struct RadialMenuConfigurationView: View {
                         "Thickness",
                         value: $radialMenuThickness.doubleBinding,
                         in: 10...35,
-                        format: .number.precision(.fractionLength(0...0)),
+                        sliderStep: SettingUnit.points.sliderStep,
+                        showSliderTicks: SettingUnit.points.showsSliderTicks,
+                        format: SettingUnit.points.format,
                         clampsUpper: true,
                         clampsLower: true,
-                        suffix: Text("px", comment: "Unit symbol: pixels")
+                        suffix: SettingUnit.points.symbol
                     )
                     .onChange(of: radialMenuThickness) { _ in
                         if radialMenuThickness + 1 > radialMenuCornerRadius {
@@ -66,14 +76,10 @@ struct RadialMenuConfigurationView: View {
                 ) {
                     LuminareButtonRow {
                         Button(String(localized: "Add", comment: "Used to add items to a list")) {
-                            radialMenuActions.insert(.custom(.init(.noAction)), at: 0)
+                            radialMenuActions.insert(RadialMenuBinding(), at: 0)
                         }
 
-                        Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                            radialMenuActions.removeAll(where: selectedRadialMenuActions.contains)
-                        }
-                        .disabled(selectedRadialMenuActions.isEmpty)
-                        .keyboardShortcut(.delete)
+                        BindingRemoveButton(selection: Set(selectedRadialMenuActions.map(\.identity)))
                     }
                     .luminareRoundingBehavior(top: true)
 
@@ -98,7 +104,7 @@ struct RadialMenuConfigurationView: View {
                         .padding()
                     }
                     .luminareRoundingBehavior(bottom: true)
-                    .onChange(of: selectedRadialMenuActions, perform: userSelectionChanged)
+                    .onChange(of: selectedAction, perform: userSelectionChanged)
                     .onChange(of: windowModel.previewedParentAction ?? windowModel.previewedAction, perform: previewedActionChanged)
                     .onDisappear {
                         windowModel.isPreviewingUserSelection = false
@@ -108,7 +114,7 @@ struct RadialMenuConfigurationView: View {
         }
     }
 
-    private func moveAction(_ action: RadialMenuAction, down: Bool) {
+    private func moveAction(_ action: RadialMenuBinding, down: Bool) {
         guard
             let index = radialMenuActions.firstIndex(where: { $0.id == action.id })
         else { return }
@@ -122,10 +128,10 @@ struct RadialMenuConfigurationView: View {
         )
     }
 
-    private func userSelectionChanged(_ newValue: Set<RadialMenuAction>) {
-        if newValue.count == 1, let resolved = newValue.first?.resolved {
+    private func userSelectionChanged(_ newValue: WindowAction?) {
+        if let newValue {
             windowModel.isPreviewingUserSelection = true
-            windowModel.setPreviewedAction(to: resolved)
+            windowModel.setPreviewedAction(to: newValue)
         } else {
             windowModel.isPreviewingUserSelection = false
         }
@@ -136,7 +142,9 @@ struct RadialMenuConfigurationView: View {
             return
         }
 
-        if let match = radialMenuActions.first(where: { $0.associatedActionId == newAction.id }) {
+        let resolver = BindingLinkResolver.current
+        if let match = radialMenuActions.first(where: { $0.id == newAction.id })
+            ?? radialMenuActions.first(where: { $0.runs(newAction, with: resolver) }) {
             selectedRadialMenuActions = [match]
         } else {
             selectedRadialMenuActions = []

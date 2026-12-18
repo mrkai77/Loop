@@ -83,7 +83,7 @@ enum IconManager {
             } else {
                 content.body = String(
                     localized: "Icon Unlock Message",
-                    defaultValue: "You've unlocked a new icon: \(icon.name)!",
+                    defaultValue: "You’ve unlocked a new icon: \(icon.name)!",
                     comment: "Default message shown when a new icon is unlocked"
                 )
             }

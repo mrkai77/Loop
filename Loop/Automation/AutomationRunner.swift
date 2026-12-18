@@ -88,13 +88,17 @@ struct AutomationRunner {
             return await run(WindowAction(direction), target: .action(direction.automationKey), options: options)
 
         case let .binding(kind, id):
-            let bindings = LoopAutomationCatalog().bindings(of: kind)
-            guard let binding = bindings.first(where: { $0.id?.lowercased() == id.lowercased() }) else {
+            guard let binding = LoopAutomationCatalog().binding(of: kind, id: id) else {
                 return .failure(.notFound, message: "Unknown \(kind.noun): \(id)", suggesting: .list(kind.listSubject))
             }
 
             guard let action = binding.action, !action.direction.isNoOp else {
                 return .failure(.failed, message: "\(target) doesn’t run an action")
+            }
+
+            // Keeps the id it was called by, so the call still finds it after a rename
+            if let id = binding.id {
+                BindingStore.keep(id, for: binding.identity)
             }
 
             return await run(action, target: target, options: options)
@@ -104,12 +108,12 @@ struct AutomationRunner {
     /// Runs the first keybind with this name, like `action/<name>` and `keybind/<name>` did.
     /// `action/` only matched custom and stash actions by name, so a cycle can't take over a built-in action's name.
     private func runKeybind(named name: String, scope: AutomationRequest.LegacyNameScope, options: LoopTargetOptions) async -> LoopAutomationResponse {
-        let bindings = LoopAutomationCatalog().keyBindings.filter { binding in
-            scope == .keybinds || binding.action?.direction.isCustomizable == true
-        }
-        if let binding = bindings.first(where: { $0.action?.name?.lowercased() == name.lowercased() }),
-           let target = binding.target {
-            return await run(target, options: options)
+        // Runs it without saving its id, as the caller finds it by name
+        if let binding = LoopAutomationCatalog().legacyKeybind(named: name, scope: scope), let target = binding.target {
+            guard let action = binding.action, !action.direction.isNoOp else {
+                return .failure(.failed, message: "\(target) doesn’t run an action")
+            }
+            return await run(action, target: target, options: options)
         }
 
         if scope == .customOrBuiltIn, let direction = LoopAutomationCatalog.builtInAction(named: name) {
@@ -204,7 +208,7 @@ struct AutomationRunner {
     /// The action after a cycle's screen switching action, unless it switches screens too, which keybinds also stop at
     static func cycleAction(after action: WindowAction, in cycle: WindowAction) -> WindowAction? {
         guard cycle.direction == .cycle,
-              let actions = cycle.cycle,
+              let actions = cycle.cycleActions,
               let index = actions.firstIndex(where: { $0.id == action.id })
         else {
             return nil

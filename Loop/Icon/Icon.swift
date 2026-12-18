@@ -89,7 +89,7 @@ extension Icon {
         unlockMessage: String(
             localized: "Icon Unlock Message: Holo",
             defaultValue: """
-            You've already looped 25 times! As a reward, here's new icon: \(.init(localized: .init("Icon Name: Holo", defaultValue: "Holo"))). Continue to loop more to unlock new icons!
+            You’ve already looped 25 times! As a reward, here’s new icon: \(.init(localized: .init("Icon Name: Holo", defaultValue: "Holo"))). Continue to loop more to unlock new icons!
             """,
             comment: "Message that is shown when a new icon is unlocked"
         )

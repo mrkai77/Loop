@@ -103,11 +103,13 @@ final class AdvancedConfigurationModel: ObservableObject {
 
     /// Resets keybinds to default values.
     func resetKeybinds() {
+        BindingStore.unlinkBeforeReplacing(with: Keybind.defaults)
         Defaults.reset(.keybinds)
         showSuccessIndicator(\.showResetKeybindsSuccessIndicator)
     }
 
     func resetRadialMenuActions() {
+        BindingStore.unlinkBeforeReplacing(with: RadialMenuBinding.defaults)
         Defaults.reset(.radialMenuActions)
         showSuccessIndicator(\.showResetRadialMenuActionsSuccessIndicator)
     }
@@ -271,27 +273,21 @@ struct AdvancedConfigurationView: View {
             // The macOS window manager's own animation setting applies instead
             if !isSystemWindowManagerIntegrated {
                 LuminareToggle(isOn: $animateWindowResizes) {
-                    Text("Animate window resizing")
-                        .padding(.trailing, 4)
-                        .luminareToolTip(attachedTo: .topTrailing, hidden: !showLowPowerModeWarning) {
-                            HStack(spacing: 4) {
-                                Text("To save power, window animations are\nunavailable in Low Power Mode.")
-                                    .multilineTextAlignment(.leading)
-
+                    HStack(spacing: 6) {
+                        Text("Animate window resizing")
+                        if showLowPowerModeWarning {
+                            LuminareToolTip(
+                                systemImage: "exclamationmark.triangle.fill",
+                                text: Text("To save power, window animations are unavailable in Low Power Mode."),
+                                buttonTitle: Text("Open Battery Settings", comment: "Button in the tooltip explaining that window animations are off in Low Power Mode, which opens the Battery pane of System Settings")
+                            ) {
                                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.battery") {
-                                    Button {
-                                        openURL(url)
-                                    } label: {
-                                        Image(systemName: "arrow.up.forward")
-                                            .foregroundStyle(.secondary)
-                                            .padding(4)
-                                    }
-                                    .buttonStyle(.plain)
+                                    openURL(url)
                                 }
                             }
-                            .padding(6)
                         }
-                        .animation(luminareAnimation, value: showLowPowerModeWarning)
+                    }
+                    .animation(luminareAnimation, value: showLowPowerModeWarning)
                 }
             }
 
@@ -317,10 +313,11 @@ struct AdvancedConfigurationView: View {
                 "Size increment",
                 value: $sizeIncrement.doubleBinding,
                 in: 5...50,
-                step: 5,
-                format: .number.precision(.fractionLength(0...0)),
+                sliderStep: SettingUnit.points.sliderStep,
+                showSliderTicks: SettingUnit.points.showsSliderTicks,
+                format: SettingUnit.points.format,
                 clampsUpper: false,
-                suffix: Text("px", comment: "Unit symbol: pixels")
+                suffix: SettingUnit.points.symbol
             )
         }
     }
@@ -447,14 +444,12 @@ struct AdvancedConfigurationView: View {
                             .foregroundStyle(.green)
                     }
 
-                    Text("`loop` command", comment: "Label of the command-line tool row in Advanced settings. `loop` is the command’s name, so it isn’t translated.")
-                        .padding(.trailing, 4)
-                        .luminareToolTip(attachedTo: .topTrailing, hidden: model.commandLineToolInstallStatus.settingsWarning == nil) {
-                            if let warning = model.commandLineToolInstallStatus.settingsWarning {
-                                Text(warning)
-                                    .padding(6)
-                            }
+                    HStack(spacing: 6) {
+                        Text("`loop` command", comment: "Label of the command-line tool row in Advanced settings. `loop` is the command’s name, so it isn’t translated.")
+                        if let warning = model.commandLineToolInstallStatus.settingsWarning {
+                            LuminareToolTip(systemImage: "exclamationmark.triangle.fill", text: Text(warning))
                         }
+                    }
                 }
             }
         }
@@ -469,9 +464,12 @@ struct AdvancedConfigurationView: View {
                         .foregroundStyle(.green)
                 }
 
-                // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access
-                if #available(macOS 27, *) {
-                    Text("Device Control and Data Access", comment: "Name of the privacy pane in macOS 27 and later, shown as a permission in settings")
+                // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access,
+                // and macOS 27.3 moved the permission into System & App Protection Override
+                if #available(macOS 27.3, *) {
+                    Text("System & App Protection Override", comment: "Name of the privacy pane in macOS 27.3 and later, shown as a permission in settings")
+                } else if #available(macOS 27, *) {
+                    Text("Device Control and Data Access", comment: "Name of the privacy pane in macOS 27 before 27.3, shown as a permission in settings")
                 } else {
                     Text("Accessibility access", comment: "Name of the privacy pane in macOS 26 and earlier, shown as a permission in settings")
                 }

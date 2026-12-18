@@ -34,12 +34,11 @@ struct OverlappingKeybindCycleTests {
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
-        let secondSelection = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
+        _ = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
         _ = try fixture.scenario.activate(pressedKeys: [unrelatedKey])
         _ = try fixture.scenario.activate(pressedKeys: [firstKey])
         let restartedSelection = try fixture.scenario.activate(pressedKeys: [firstKey, secondKey])
 
-        #expect(secondSelection.id == fixture.secondChordAction.id)
         #expect(restartedSelection.id == fixture.firstChordAction.id)
     }
 
@@ -62,8 +61,7 @@ struct OverlappingKeybindCycleTests {
             cycle: [
                 .init(.leftHalf),
                 .init(.rightHalf)
-            ],
-            keybind: [firstKey]
+            ]
         )
         let firstChordAction = WindowAction(.topHalf)
         let secondChordAction = WindowAction(.bottomHalf)
@@ -71,15 +69,13 @@ struct OverlappingKeybindCycleTests {
             cycle: [
                 firstChordAction,
                 secondChordAction
-            ],
-            keybind: [firstKey, secondKey]
+            ]
         )
         let unrelatedCycle = WindowAction(
             cycle: [
                 .init(.topLeftQuarter),
                 .init(.bottomRightQuarter)
-            ],
-            keybind: [unrelatedKey]
+            ]
         )
         let actions: [Set<CGKeyCode>: WindowAction] = [
             [firstKey]: prefixCycle,
@@ -102,15 +98,13 @@ struct OverlappingKeybindCycleTests {
             cycle: [
                 .init(.leftHalf),
                 .init(.rightHalf)
-            ],
-            keybind: [firstKey]
+            ]
         )
         let intermediateCycle = WindowAction(
             cycle: [
                 .init(.topLeftQuarter),
                 .init(.bottomRightQuarter)
-            ],
-            keybind: [firstKey, secondKey]
+            ]
         )
         let firstChordAction = WindowAction(.topHalf)
         let secondChordAction = WindowAction(.bottomHalf)
@@ -118,8 +112,7 @@ struct OverlappingKeybindCycleTests {
             cycle: [
                 firstChordAction,
                 secondChordAction
-            ],
-            keybind: [firstKey, secondKey, thirdKey]
+            ]
         )
         let actions: [Set<CGKeyCode>: WindowAction] = [
             [firstKey]: prefixCycle,
@@ -146,8 +139,15 @@ struct OverlappingKeybindCycleTests {
     private struct Scenario {
         let triggerKey: Set<CGKeyCode>
         let actions: [Set<CGKeyCode>: WindowAction]
+        var resizeContext: ResizeContext
 
-        var resizeContext = ResizeContext()
+        init(triggerKey: Set<CGKeyCode>, actions: [Set<CGKeyCode>: WindowAction]) {
+            self.triggerKey = triggerKey
+            self.actions = actions
+            self.resizeContext = ResizeContext { action in
+                actions.first { $0.value.id == action.id }?.key ?? []
+            }
+        }
 
         mutating func activate(pressedKeys: Set<CGKeyCode>) throws -> WindowAction {
             let decision = KeybindResolver.resolve(

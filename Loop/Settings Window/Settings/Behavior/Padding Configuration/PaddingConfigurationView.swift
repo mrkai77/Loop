@@ -125,9 +125,11 @@ struct PaddingConfigurationView: View {
                 }
             ),
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -139,9 +141,11 @@ struct PaddingConfigurationView: View {
             String(localized: "Top", comment: "Label for a slider in Loop’s padding settings"),
             value: $paddingModel.top.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -151,9 +155,11 @@ struct PaddingConfigurationView: View {
             String(localized: "Bottom", comment: "Label for a slider in Loop’s padding settings"),
             value: $paddingModel.bottom.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -163,9 +169,11 @@ struct PaddingConfigurationView: View {
             String(localized: "Right", comment: "Label for a slider in Loop’s padding settings"),
             value: $paddingModel.right.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -175,9 +183,11 @@ struct PaddingConfigurationView: View {
             String(localized: "Left", comment: "Label for a slider in Loop’s padding settings"),
             value: $paddingModel.left.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -190,9 +200,11 @@ struct PaddingConfigurationView: View {
             String(localized: "Window gaps", comment: "Label for a slider in Loop’s padding settings"),
             value: $paddingModel.window.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
             clampsUpper: false,
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         )
@@ -201,17 +213,17 @@ struct PaddingConfigurationView: View {
         LuminareSlider(
             value: $paddingModel.externalBar.doubleBinding,
             in: range,
-            format: .number.precision(.fractionLength(0...1)),
-            suffix: Text("px", comment: "Unit symbol: pixels"),
+            sliderStep: SettingUnit.points.sliderStep,
+            showSliderTicks: SettingUnit.points.showsSliderTicks,
+            format: SettingUnit.points.format,
+            suffix: SettingUnit.points.symbol,
             onEditingChanged: handleSliderEditingChanged,
             onEditingCommit: commitSliderChanges
         ) {
-            Text("External bar", comment: "Label for a slider in Loop’s padding settings")
-                .padding(.trailing, 4)
-                .luminareToolTip(attachedTo: .topTrailing) {
-                    Text("Use this if you use a custom menu bar.")
-                        .padding(6)
-                }
+            HStack(spacing: 6) {
+                Text("External bar", comment: "Label for a slider in Loop’s padding settings")
+                LuminareToolTip(systemImage: "info.circle.fill", text: Text("Leaves room for a custom menu bar."))
+            }
         }
         .luminareSliderLayout(.compact(textBoxWidth: 76))
     }

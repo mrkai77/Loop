@@ -20,6 +20,12 @@ struct GesturesConfigurationView: View {
 
     @Default(.enableGestures) private var enableGestures
     @Default(.gestures) private var gestures
+    @BindingLinks private var linkResolver
+
+    private var selectedAction: WindowAction? {
+        guard model.selectedGestures.count == 1, let selected = model.selectedGestures.first else { return nil }
+        return gestures.first { $0.id == selected.id }?.resolvedAction(with: linkResolver)
+    }
 
     private var conflictingGestureIDs: Set<UUID> {
         GestureBinding.conflictingIDs(in: gestures)
@@ -56,12 +62,7 @@ struct GesturesConfigurationView: View {
                     )
                 }
 
-                Button(String(localized: "Remove", comment: "Used to remove items from a list"), role: .destructive) {
-                    let selectedIDs = Set(model.selectedGestures.map(\.id))
-                    gestures.removeAll { selectedIDs.contains($0.id) }
-                }
-                .disabled(model.selectedGestures.isEmpty)
-                .keyboardShortcut(.delete)
+                BindingRemoveButton(selection: Set(model.selectedGestures.map(\.identity)))
             }
             .luminareRoundingBehavior(top: true)
 
@@ -86,10 +87,8 @@ struct GesturesConfigurationView: View {
                 .padding()
             }
             .luminareRoundingBehavior(bottom: true)
-            .onChange(of: model.selectedGestures, initial: true) {
-                if model.selectedGestures.count == 1,
-                   case let .singleAction(actionType) = model.selectedGestures.first?.action,
-                   let action = actionType.resolvedAction {
+            .onChange(of: selectedAction, initial: true) {
+                if let action = selectedAction {
                     windowModel.isPreviewingUserSelection = true
                     windowModel.setPreviewedAction(to: action)
                 } else {

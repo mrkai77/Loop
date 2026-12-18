@@ -104,12 +104,19 @@ final class AccessibilityManager {
         resetInputMonitoring()
 
         let alert = NSAlert()
-        // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access
-        alert.messageText = if #available(macOS 27, *) {
+        // macOS 27 renamed the Accessibility privacy pane to Device Control and Data Access,
+        // and macOS 27.3 moved the permission into System & App Protection Override
+        alert.messageText = if #available(macOS 27.3, *) {
+            .init(
+                localized: "Accessibility Request: Title (macOS 27.3)",
+                defaultValue: "\(Bundle.main.appName) Needs to Override System Protections",
+                comment: "Title of the alert asking for permission in macOS 27.3 and later. Uses the wording of the Override System Protections button in System Settings"
+            )
+        } else if #available(macOS 27, *) {
             .init(
                 localized: "Accessibility Request: Title (macOS 27)",
                 defaultValue: "\(Bundle.main.appName) Needs Device Control and Data Access",
-                comment: "Title of the alert asking for permission, using the name of the privacy pane in macOS 27 and later"
+                comment: "Title of the alert asking for permission, using the name of the privacy pane in macOS 27 before 27.3"
             )
         } else {
             .init(
@@ -133,6 +140,12 @@ final class AccessibilityManager {
 
         let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as NSString: true]
         let status = AXIsProcessTrustedWithOptions(options)
+
+        // macOS 27.3 moved this permission into System & App Protection Override, which takes several steps
+        // in System Settings, so walk the user through them.
+        if !status, #available(macOS 27.3, *) {
+            PermissionGuideManager.shared.start()
+        }
 
         return status
     }
