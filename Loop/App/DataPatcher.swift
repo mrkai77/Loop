@@ -62,6 +62,29 @@ enum DataPatcher {
                 Defaults[.previewBackgroundStyle] = .custom
             }
         }
+
+        runPatchIfNeeded(patch: .fnReturnAsReturn, initialPatches: initialPatches) {
+            Defaults[.keybinds] = fnReturnAsReturn(Defaults[.keybinds], triggerKey: Defaults[.triggerKey])
+        }
+    }
+
+    static func fnReturnAsReturn(_ keybinds: [Keybind], triggerKey: Set<CGKeyCode>) -> [Keybind] {
+        var usedKeys = Set(keybinds.map(\.keys))
+        return keybinds.map { keybind in
+            let fnIsHeld = keybind.keys.contains(.kVK_Function)
+                || (!keybind.bypassTriggerKey && triggerKey.contains(.kVK_Function))
+            guard fnIsHeld, keybind.keys.contains(.kVK_ANSI_KeypadEnter) else { return keybind }
+
+            var keys = keybind.keys
+            keys.remove(.kVK_ANSI_KeypadEnter)
+            keys.insert(.kVK_Return)
+            // Leave it alone rather than duplicate a keybind that already uses Return
+            guard usedKeys.insert(keys).inserted else { return keybind }
+
+            var migrated = keybind
+            migrated.keys = keys
+            return migrated
+        }
     }
 
     private static func runPatchIfNeeded(patch: Patches, initialPatches: Patches, with callback: () -> ()) {
@@ -90,6 +113,10 @@ enum DataPatcher {
 
         /// The preview background now defaults to the system style, so users who customized it keep the custom style.
         static let keepCustomizedPreviewBackground = Self(rawValue: 1 << 4)
+
+
+        /// Keybinds that hold Fn use Return instead of keypad Enter, since Fn + Return reports keypad Enter.
+        static let fnReturnAsReturn = Self(rawValue: 1 << 5)
     }
 }
 
