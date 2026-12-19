@@ -14,7 +14,11 @@ import Scribe
 class BaseEventTapMonitor: EventMonitorProtocol, Identifiable, Equatable {
     // Allow at most 5 restarts within any 2 second window before giving up
     private static let restartWindow: Duration = .seconds(2)
+    private static let cascadePause: TimeInterval = 2
     private static let maxRestartsInWindow = 5
+
+    /// Delay between attempts to re-enable a tap that the system still reports as disabled.
+    private static let reenableRetryDelay: TimeInterval = 1
 
     let id = UUID()
 
@@ -28,6 +32,9 @@ class BaseEventTapMonitor: EventMonitorProtocol, Identifiable, Equatable {
     private var refconRetainOutstanding: Bool = false
 
     private var restartTimestamps: [ContinuousClock.Instant] = []
+
+    /// True while a delayed re-enable check is queued on `EventTapThread`.
+    private var isReenableCheckScheduled = false
 
     deinit {
         tearDownEventTap()
@@ -92,6 +99,10 @@ class BaseEventTapMonitor: EventMonitorProtocol, Identifiable, Equatable {
 
     /// Re-enables the tap after the system disabled it.
     /// If it's restarting too frequently, pauses first so a stalled tap doesn't keep interrupting input.
+    ///
+    /// Re-enabling can silently fail while the system still wants taps off, for example while secure
+    /// event input is active (password fields, the lock screen, display sleep). Because a disabled tap
+    /// receives no further events, a failed re-enable would otherwise leave it disabled until Loop restarts.
     func attemptRestart() {
         let now = ContinuousClock.now
         let windowStart = now - Self.restartWindow
@@ -100,21 +111,66 @@ class BaseEventTapMonitor: EventMonitorProtocol, Identifiable, Equatable {
 
         guard restartTimestamps.count > Self.maxRestartsInWindow else {
             start()
+            scheduleReenableCheckIfNeeded()
             return
         }
 
         let identifier = readableIdentifier ?? id.uuidString
-        log.warn("Event tap '\(identifier)' restart cascade detected, pausing for \(Self.restartWindow)")
+        log.warn("Event tap '\(identifier)' restart cascade detected, pausing for \(Self.cascadePause)s")
         restartTimestamps.removeAll()
 
+        scheduleReenableCheck(after: Self.cascadePause)
+    }
+
+    /// Schedules another re-enable attempt if the system did not accept the latest one.
+    private func scheduleReenableCheckIfNeeded() {
+        guard let eventTap, isEnabled, !CGEvent.tapIsEnabled(tap: eventTap) else { return }
+
+        let identifier = readableIdentifier ?? id.uuidString
+        log.warn("Event tap '\(identifier)' is still disabled, retrying every \(Self.reenableRetryDelay)s until it is re-enabled")
+
+        scheduleReenableCheck(after: Self.reenableRetryDelay)
+    }
+
+    /// Runs ``retryReenableTap()`` on `EventTapThread` after `delay`.
+    /// - Parameter delay: how long to wait before checking the tap's state again.
+    private func scheduleReenableCheck(after delay: TimeInterval) {
+        guard !isReenableCheckScheduled else { return }
+        isReenableCheckScheduled = true
+
         let runLoop = EventTapThread.shared.runLoop
-        DispatchQueue.global().asyncAfter(deadline: .now() + .seconds(2)) { [weak self] in
+        DispatchQueue.global().asyncAfter(deadline: .now() + delay) { [weak self] in
             CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes as CFTypeRef) { [weak self] in
-                guard let self, isEnabled else { return }
-                start()
+                guard let self else { return }
+                isReenableCheckScheduled = false
+                retryReenableTap()
             }
             CFRunLoopWakeUp(runLoop)
         }
+    }
+
+    /// Re-enables the tap if the system still reports it as disabled, and keeps checking until it takes effect.
+    private func retryReenableTap() {
+        guard isEnabled, let eventTap else { return }
+
+        guard CFMachPortIsValid(eventTap) else {
+            let identifier = readableIdentifier ?? id.uuidString
+            log.warn("Event tap '\(identifier)' mach port is invalid, tearing down")
+            tearDownEventTap()
+            return
+        }
+
+        guard !CGEvent.tapIsEnabled(tap: eventTap) else { return }
+
+        CGEvent.tapEnable(tap: eventTap, enable: true)
+
+        guard !CGEvent.tapIsEnabled(tap: eventTap) else {
+            let identifier = readableIdentifier ?? id.uuidString
+            log.info("Event tap '\(identifier)' was re-enabled after retrying")
+            return
+        }
+
+        scheduleReenableCheck(after: Self.reenableRetryDelay)
     }
 
     private func tearDownEventTap() {
