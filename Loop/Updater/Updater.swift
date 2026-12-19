@@ -76,6 +76,13 @@ final class Updater: ObservableObject {
         return Defaults[.updatesEnabled]
     }
 
+    static func canInstallAutomatically(isActive: Bool, windows: [NSWindow]) -> Bool {
+        // MenuBarExtra keeps a non-key status bar window visible even when Loop is idle.
+        !isActive && windows.allSatisfy { window in
+            !window.isVisible || (window.level == .statusBar && !window.canBecomeKey)
+        }
+    }
+
     private func updateStateChanged() {
         autoPresentUpdateWindowTask?.cancel()
         autoPresentUpdateWindowTask = nil
@@ -83,8 +90,7 @@ final class Updater: ObservableObject {
         if updateState == .available {
             // If automatic updates are enabled, never auto-present the update window
             if automaticallyUpdate {
-                // Only install if Loop is not in use
-                if !NSApp.isActive, NSApp.windows.allSatisfy({ !$0.isVisible }) {
+                if Self.canInstallAutomatically(isActive: NSApp.isActive, windows: NSApp.windows) {
                     log.info("Automatic updates enabled, installing update...")
                     Task {
                         do {
@@ -95,7 +101,7 @@ final class Updater: ObservableObject {
                         }
                     }
                 } else {
-                    log.info("Automatic updates enabled, but Loop is active. Skipping installation.")
+                    log.info("Loop is active or has a visible window. Skipping automatic installation.")
                 }
 
                 return
