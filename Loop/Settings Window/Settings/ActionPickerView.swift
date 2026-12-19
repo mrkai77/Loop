@@ -10,13 +10,21 @@ import Luminare
 import SwiftUI
 
 /// Picks an action, or a link to another binding that holds one.
-/// Bindings of `owner`'s kind are left out, as only cycle steps link to their own kind
 struct ActionPickerView: View {
     enum Item: Hashable, Identifiable {
         case direction(WindowDirection)
         case binding(BindingIdentity)
 
         var id: Self { self }
+    }
+
+    private enum Context {
+        /// Bindings may link to another kind, never their own.
+        case binding(BindingIdentity)
+        /// A cycle already repeats its steps and cannot contain another cycle.
+        case cycleStep
+        /// Each app stores its own fixed frame, so placement cannot follow a binding link.
+        case initialPlacement
     }
 
     @BindingLinks private var resolver
@@ -27,40 +35,59 @@ struct ActionPickerView: View {
     @FocusState private var isSearchFocused: Bool
 
     @Binding private var selection: Item
-    /// `nil` for a cycle step
-    private let owner: BindingIdentity?
+    private let context: Context
 
     init(selection: Binding<Item>, owner: BindingIdentity?) {
         self._selection = selection
-        self.owner = owner
+        self.context = owner.map(Context.binding) ?? .cycleStep
     }
 
-    private var isInCycle: Bool {
-        owner == nil
+    init(placement: Binding<WindowDirection>) {
+        self._selection = Binding(
+            get: { .direction(placement.wrappedValue) },
+            set: { item in
+                if case let .direction(direction) = item {
+                    placement.wrappedValue = direction
+                }
+            }
+        )
+        self.context = .initialPlacement
     }
 
     private var directionSections: [PickerSection<Item>] {
         PickerSection.windowDirections.compactMap { section in
-            // A cycle already repeats its steps
-            let items = isInCycle ? section.items.filter { !WindowAction($0).allowsRapidRepeat } : section.items
+            let items = switch context {
+            case .binding: section.items
+            case .cycleStep: section.items.filter { !WindowAction($0).allowsRapidRepeat }
+            case .initialPlacement: section.items.filter(InitialWindowFrames.supports)
+            }
             return items.isEmpty ? nil : PickerSection(section.title, items.map(Item.direction))
         }
     }
 
     private var moreSection: PickerSection<Item> {
-        PickerSection(
+        var items: [Item] = [.direction(.custom)]
+        if case .binding = context {
+            items.append(.direction(.cycle))
+        }
+        return PickerSection(
             String(localized: "More", comment: "Section header in the action picker of the Keybinds tab"),
-            isInCycle ? [Item.direction(.custom)] : [Item.direction(.custom), .direction(.cycle)]
+            items
         )
     }
 
     private var linkSections: [PickerSection<Item>] {
+        if case .initialPlacement = context { return [] }
         let resolver = resolver
 
         func section(_ title: String, _ bindings: [BindingIdentity]) -> PickerSection<Item>? {
             let items = bindings
-                .filter { $0.kind != owner?.kind }
-                .filter { isInCycle ? resolver.canBeLinked(fromCycle: $0) : resolver.canBeLinked($0) }
+                .filter { binding in
+                    if case let .binding(owner) = context {
+                        return binding.kind != owner.kind && resolver.canBeLinked(binding)
+                    }
+                    return resolver.canBeLinked(fromCycle: binding)
+                }
                 .map(Item.binding)
             return items.isEmpty ? nil : PickerSection(title, items)
         }
