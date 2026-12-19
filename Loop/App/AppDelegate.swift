@@ -5,7 +5,6 @@
 //  Created by Kai Azim on 2023-10-05.
 //
 
-import Darwin
 import Defaults
 import Scribe
 import SwiftUI
@@ -63,8 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             await dataPatcherTask.value
 
-            let stalePIDs = broadcastTerminateToOtherInstances()
-            await waitForInstancesToExit(pids: stalePIDs, timeout: .seconds(3))
+            let priorInstances = requestPriorInstancesToQuit()
+            await waitForInstancesToExit(priorInstances, timeout: .seconds(3))
             LoopManager.shared.start()
             // After older instances exit, as they remove their socket file while quitting
             LoopSocketManager.shared.start()
@@ -88,64 +87,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] notification in
             guard let self else { return }
 
-            // Ignore our own broadcast (for obvious reasons)
-            if let senderPID = notification.userInfo?["pid"] as? Int,
-               senderPID == Int(ProcessInfo.processInfo.processIdentifier) {
-                return
-            }
+            // A broadcast meant for an older instance can also reach a later launch.
+            guard let senderPID = notification.userInfo?["pid"] as? pid_t,
+                  let sender = NSRunningApplication(processIdentifier: senderPID),
+                  NSRunningApplication.current.isEarlierInstance(than: sender) else { return }
 
             log.info("Received terminate broadcast from newer Loop instance, shutting down")
             NSApp.terminate(nil)
         }
     }
 
-    /// Sends the terminate notification to any other running Loop instances, and returns their PIDs.
-    @discardableResult
-    private func broadcastTerminateToOtherInstances() -> [pid_t] {
-        let currentPID = ProcessInfo.processInfo.processIdentifier
-        let bundleId = Bundle.main.bundleIdentifier ?? "com.MrKai77.Loop"
-
-        let otherInstances = NSWorkspace.shared.runningApplications.filter {
-            $0.bundleIdentifier == bundleId && $0.processIdentifier != currentPID
+    /// Startup tasks can finish out of order. Only ask instances launched before this one to quit.
+    private func requestPriorInstancesToQuit() -> [NSRunningApplication] {
+        let current = NSRunningApplication.current
+        let priorInstances = NSWorkspace.shared.runningApplications.filter {
+            $0.isEarlierInstance(than: current)
         }
 
-        guard !otherInstances.isEmpty else {
-            log.info("No other Loop instances found")
+        guard !priorInstances.isEmpty else {
+            log.info("No prior Loop instances found")
             return []
         }
 
-        log.info("Found \(otherInstances.count) other Loop instance(s), broadcasting terminate notification")
+        log.info("Found \(priorInstances.count) prior Loop instance(s), broadcasting terminate notification")
 
         DistributedNotificationCenter.default().post(
             name: Self.terminateNotificationName,
             object: nil,
-            userInfo: ["pid": Int(currentPID)]
+            userInfo: ["pid": Int(current.processIdentifier)]
         )
 
-        return otherInstances.map(\.processIdentifier)
+        return priorInstances
     }
 
-    /// Waits until all provided PIDs have exited, or until the timeout is reached.
-    private func waitForInstancesToExit(pids: [pid_t], timeout: Duration) async {
-        guard !pids.isEmpty else { return }
+    /// Keep the original application identities throughout the wait so PID reuse can't redirect a forced quit.
+    private func waitForInstancesToExit(_ instances: [NSRunningApplication], timeout: Duration) async {
+        guard !instances.isEmpty else { return }
 
         let deadline = ContinuousClock.now + timeout
 
         while ContinuousClock.now < deadline {
-            let allGone = pids.allSatisfy { NSRunningApplication(processIdentifier: $0) == nil }
-            if allGone {
+            if instances.allSatisfy(\.isTerminated) {
                 log.info("All prior Loop instances have exited")
                 return
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
 
-        let surviving = pids.filter { NSRunningApplication(processIdentifier: $0) != nil }
-        if !surviving.isEmpty {
-            log.warn("Timed out waiting for prior Loop instances to exit, force killing \(surviving.count) instance(s)")
-            for pid in surviving {
-                kill(pid, SIGKILL)
-            }
+        for instance in instances where !instance.isTerminated {
+            log.warn("Timed out waiting for prior Loop instance \(instance.processIdentifier), forcing it to quit")
+            instance.forceTerminate()
         }
     }
 
@@ -205,5 +196,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 URLSchemePresenter.present(LoopAutomationResponse(error: error), for: nil)
             }
         }
+    }
+}
+
+private extension NSRunningApplication {
+    /// An unknown or identical launch date gives us no basis for terminating another process.
+    func isEarlierInstance(than other: NSRunningApplication) -> Bool {
+        guard let bundleIdentifier, bundleIdentifier == other.bundleIdentifier,
+              let launchDate, let otherLaunchDate = other.launchDate else { return false }
+        return launchDate < otherLaunchDate
     }
 }
