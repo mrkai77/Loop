@@ -165,6 +165,7 @@ extension CGKeyCode {
             case .kVK_PageDown: return .kVK_DownArrow
             case .kVK_PageUp: return .kVK_UpArrow
             case .kVK_ForwardDelete: return .kVK_Delete
+            case .kVK_ANSI_KeypadEnter: return .kVK_Return
             default: break
             }
         }
