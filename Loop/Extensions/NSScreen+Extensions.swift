@@ -14,6 +14,17 @@ extension NSScreen {
         return deviceDescription[key] as? CGDirectDisplayID
     }
 
+    /// The SkyLight display holding this screen's spaces
+    var managedDisplay: SkyLightToolBelt.ManagedDisplay? {
+        guard let displayID,
+              let uuid = CGDisplayCreateUUIDFromDisplayID(displayID)?.takeRetainedValue(),
+              let identifier = CFUUIDCreateString(nil, uuid) as String?
+        else {
+            return nil
+        }
+        return SkyLightToolBelt.copyDisplaysWithSpaces().first { $0.identifier.caseInsensitiveCompare(identifier) == .orderedSame }
+    }
+
     var displayMode: CGDisplayMode? {
         guard
             let id = displayID,

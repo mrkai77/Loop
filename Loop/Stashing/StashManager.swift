@@ -88,7 +88,8 @@ final class StashManager {
 
     /// Every window Loop has stashed, whether it's peeking or revealed
     var stashedWindowIDs: Set<CGWindowID> {
-        Set(store.stashed.keys)
+        pruneClosedStashes()
+        return Set(store.stashed.keys)
     }
 
     func onWindowManipulated(_ id: CGWindowID) {
@@ -104,10 +105,13 @@ final class StashManager {
     }
 
     func onConfigurationChanged() async {
+        pruneClosedStashes()
         let stashedWindows = Array(store.stashed.values)
 
         for stashedWindow in stashedWindows {
             let updated = await stashedWindow.updatingStashedFrame(peekSize: stashedWindowVisiblePadding)
+            // Only skip windows unstashed meanwhile, so the latest of overlapping updates still lands
+            guard store.stashed[updated.window.cgWindowID] != nil else { continue }
 
             store.setStashedWindow(cgWindowID: updated.window.cgWindowID, to: updated)
 
@@ -118,8 +122,9 @@ final class StashManager {
 
     /// Returns the stashed window matching the given action and screen, if one exists.
     func stashedWindow(for action: WindowAction, on screen: NSScreen) -> StashedWindowInfo? {
-        guard action.direction == .stash,
-              let stashedWindow = store.stashedWindow(for: action, on: screen),
+        guard action.direction == .stash else { return nil }
+        pruneClosedStashes()
+        guard let stashedWindow = store.stashedWindow(for: action, on: screen, inSpace: StashSpaceMatcher.currentSpaceID(on: screen)),
               !stashedWindow.window.isWindowHidden, !stashedWindow.window.isApplicationHidden
         else {
             return nil
@@ -147,7 +152,8 @@ final class StashManager {
     }
 
     func getRevealedFrameForStashedWindow(id: CGWindowID) async -> CGRect? {
-        store.stashed[id]?.revealedFrame
+        pruneClosedStashes()
+        return store.stashed[id]?.revealedFrame
     }
 }
 
@@ -202,6 +208,8 @@ extension StashManager {
             if let stashedWindow = store.stashed[window.cgWindowID] {
                 let currentScreen = ScreenUtility.screenContaining(window) ?? screen
                 let updated = await stashedWindow.updatingFrames(screen: currentScreen, peekSize: stashedWindowVisiblePadding)
+                // The window may have closed or been unstashed while the frames were recomputed
+                guard store.stashed[window.cgWindowID] == stashedWindow else { return }
                 store.setStashedWindow(cgWindowID: window.cgWindowID, to: updated)
 
                 // If the window frame is fully on screen while the window ID is not in the `store.revealed` set, we add it.
@@ -261,6 +269,7 @@ extension StashManager {
     }
 
     func restoreAllStashedWindows() {
+        pruneClosedStashes()
         let stashedWindowIDs = Array(store.stashed.keys)
 
         for stashedWindowID in stashedWindowIDs {
@@ -294,6 +303,8 @@ private extension StashManager {
     func revealWindow(_ window: StashedWindowInfo) async {
         let windowID = window.window.cgWindowID
 
+        // The window may have been unstashed while a reveal was pending
+        guard isManaged(windowID) else { return }
         guard !store.isWindowRevealed(windowID) else { return }
         guard !shouldThrottle(windowID: windowID) else { return }
 
@@ -301,6 +312,10 @@ private extension StashManager {
         for revealedWindowId in store.revealed {
             guard revealedWindowId != windowID else { continue }
             guard let revealedWindow = store.stashed[revealedWindowId] else { break }
+            guard StashSpaceMatcher.shareSpace(
+                SkyLightToolBelt.copySpaces(forWindows: [revealedWindowId]),
+                SkyLightToolBelt.copySpaces(forWindows: [windowID])
+            ) else { continue }
 
             // Run on another thread to prevent this window's reveal from delaying
             Task {
@@ -551,7 +566,13 @@ private extension StashManager {
     private func getZSortedStashedWindows() -> [StashedWindowInfo] {
         // Leverage the fact that WindowEngine returns windows sorted by z-index.
         // Map WindowEngine.windowList to store.stashed to retrieve the stashed windows in z-index order.
-        WindowUtility.windowList().compactMap { store.stashed[$0.cgWindowID] }
+        WindowUtility.windowList().compactMap { window in
+            guard let stashedWindow = store.stashed[window.cgWindowID] else { return nil }
+            let screen = ScreenUtility.screenContaining(window) ?? NSScreen.main
+            let currentSpaceID = screen.map { StashSpaceMatcher.currentSpaceID(on: $0) } ?? SkyLightToolBelt.activeSpaceID()
+            guard StashSpaceMatcher.matches(SkyLightToolBelt.copySpaces(forWindows: [window.cgWindowID]), currentSpaceID) else { return nil }
+            return stashedWindow
+        }
     }
 
     /// Determines whether a revealed window should be hidden based on the mouse location.
@@ -582,11 +603,16 @@ private extension StashManager {
     /// If there is not enough space, the stashed window will be unstashed (i.e., made fully visible and removed from the stash)
     /// and replaced by `windowToStash`
     func unstashOverlappingWindows(_ windowToStash: StashedWindowInfo) async {
+        pruneClosedStashes()
         let newFrame = windowToStash.revealedFrame
 
         for (id, stashedWindow) in store.stashed {
             // windowToStash is already managed by StashManager. Can't overlap with itself.
             guard id != windowToStash.window.cgWindowID else { continue }
+            guard StashSpaceMatcher.shareSpace(
+                SkyLightToolBelt.copySpaces(forWindows: [stashedWindow.window.cgWindowID]),
+                SkyLightToolBelt.copySpaces(forWindows: [windowToStash.window.cgWindowID])
+            ) else { continue }
             // if windowToStash is not on the same edge of the screen as stashWindow, no need to check for overlap.
             guard windowToStash.action.stashEdge == stashedWindow.action.stashEdge else { continue }
 
@@ -686,10 +712,18 @@ private extension StashManager {
         store.stashed[windowID] != nil
     }
 
+    private func pruneClosedStashes() {
+        for id in Array(store.stashed.keys) where StashedWindowsStore.isConfirmedMissing(id) {
+            log.info("Removing closed stashed window \(id).")
+            unmanage(windowID: id)
+            WindowTransformAnimation.activeAnimationByWindow[id]?.cancel()
+        }
+    }
+
     /// Cleanup references of the given window ID from the stash manager.
     func unmanage(windowID: CGWindowID) {
         store.setStashedWindow(cgWindowID: windowID, to: nil)
-        store.markWindowAsRevealed(windowID)
+        store.markWindowAsHidden(windowID)
         lastRevealTime.removeValue(forKey: windowID)
         transitionIDs.removeValue(forKey: windowID)
 
