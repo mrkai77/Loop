@@ -69,7 +69,8 @@ final class WindowActionEngine {
     /// - Throws: `CancellationError` if a new action is applied to the same window
     @concurrent
     func apply(context: ResizeContext) async throws -> Result {
-        guard let windowID = context.window?.cgWindowID else {
+        // Desktop switches act on the display, so they don't need a window
+        guard !context.action.direction.switchesDesktop, let windowID = context.window?.cgWindowID else {
             return try await performApply(context: context)
         }
 
@@ -109,6 +110,10 @@ final class WindowActionEngine {
         // Focus actions: find and focus the target window
         if direction.willFocusWindow {
             return await handleFocusAction(context.action, currentWindow: context.window)
+        }
+
+        if direction.switchesDesktop, let destination = direction.spaceDestination {
+            return await SpaceSwitcher.shared.switchDesktop(destination) ? .noOp : .failed
         }
 
         // Cross-space throws
@@ -213,27 +218,6 @@ final class WindowActionEngine {
 
     // MARK: - Cross-Space Window Throw
 
-    enum SpaceDestination: CustomStringConvertible {
-        case previousSpace
-        case nextSpace
-        case desktop(UInt)
-
-        var description: String {
-            switch self {
-            case .previousSpace: "previous space"
-            case .nextSpace: "next space"
-            case let .desktop(n): "desktop \(n)"
-            }
-        }
-
-        var desktopNumber: UInt? {
-            if case let .desktop(number) = self {
-                return number
-            }
-            return nil
-        }
-    }
-
     /// Whether the window could be moved, which it can't when that desktop doesn't exist
     private func throwWindow(_ window: Window, to space: SpaceDestination) async -> Bool {
         guard #available(macOS 14.0, *) else {
@@ -255,7 +239,6 @@ final class WindowActionEngine {
             return false
         }
 
-        SkyLightToolBelt.moveWindow(window.cgWindowID, toSpace: targetSpace.id)
-        return true
+        return await DockWindowMover.shared.moveWindow(window, toSpace: targetSpace.id)
     }
 }

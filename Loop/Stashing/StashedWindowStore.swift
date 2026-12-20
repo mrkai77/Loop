@@ -49,7 +49,7 @@ final class StashedWindowsStore {
     }
 
     /// Return the stashed window that match the given `action` and `screen`
-    func stashedWindow(for action: WindowAction, on screen: NSScreen, inSpace spaceID: UInt64? = SkyLightToolBelt.activeSpaceID()) -> StashedWindowInfo? {
+    func stashedWindow(for action: WindowAction, on screen: NSScreen, inSpace spaceID: UInt64?) -> StashedWindowInfo? {
         stashed.values.first {
             $0.action.stashID == action.stashID
                 && $0.screen.isSameScreen(screen)
@@ -125,9 +125,9 @@ final class StashedWindowsStore {
         var restored = 0
 
         let visibleWindowIDs = Set(windows.map(\.cgWindowID))
-        let previousPending = failedToRestore
+        let previousPendingCount = failedToRestore.count
         failedToRestore = failedToRestore.filter { visibleWindowIDs.contains($0.key) || !Self.isConfirmedMissing($0.key) }
-        let removedMissingWindows = failedToRestore.count != previousPending.count
+        let removedMissingWindows = failedToRestore.count != previousPendingCount
 
         log.info("Space changed. Attempting to restore windows.")
 
@@ -169,9 +169,7 @@ final class StashedWindowsStore {
     }
 
     static func persistedActions(stashed: [CGWindowID: StashedWindowInfo], pending: [CGWindowID: WindowAction]) -> [CGWindowID: WindowAction] {
-        var actions = pending
-        actions.merge(stashed.mapValues { $0.action.withID($0.action.stashID) }) { _, current in current }
-        return actions
+        pending.merging(stashed.mapValues { $0.action.withID($0.action.stashID) }) { _, current in current }
     }
 
     private func getStashedWindow(for windowId: CGWindowID, in windows: [Window], action: WindowAction) async -> StashedWindowInfo? {

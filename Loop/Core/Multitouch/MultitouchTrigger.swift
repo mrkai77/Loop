@@ -14,15 +14,17 @@ import SwiftUI
 @Loggable
 @MainActor
 final class MultitouchTrigger {
-    private let openCallback: (WindowAction, Window) async throws -> LoopOpenResult
+    private let openCallback: (WindowAction, TargetWindow) async throws -> LoopOpenResult
     private let closeCallback: (Bool) -> ()
     private let changeActionCallback: (WindowAction, _ reverse: Bool, _ canAdvanceCycle: Bool) -> ()
     private let checkIfLoopOpen: () -> Bool
+    private let canSelectWithoutWindow: (WindowAction) -> Bool
 
     private let gestureMonitor = SubsurfaceMonitor()
     private(set) lazy var systemGestureFilter = SystemGestureFilter(
         gestureMonitor: gestureMonitor,
-        isCursorInTitlebar: { [weak self] touchID in self?.targetResolver.isCursorInTitlebar(touchID: touchID) ?? false }
+        isCursorInTitlebar: { [weak self] touchID in self?.targetResolver.isCursorInTitlebar(touchID: touchID) ?? false },
+        isCursorOverExcludedApp: { [weak self] touchID in self?.targetResolver.isCursorOverExcludedApp(touchID: touchID) ?? false }
     )
     private lazy var gestureBlocker = MultitouchGestureBlocker(systemGestureFilter: systemGestureFilter)
 
@@ -53,15 +55,17 @@ final class MultitouchTrigger {
     private static let unresolvedLinkAction: WindowAction = .init(.noAction)
 
     init(
-        openCallback: @escaping (WindowAction, Window) async throws -> LoopOpenResult,
+        openCallback: @escaping (WindowAction, TargetWindow) async throws -> LoopOpenResult,
         closeCallback: @escaping (Bool) -> (),
         changeAction: @escaping (WindowAction, _ reverse: Bool, _ canAdvanceCycle: Bool) -> (),
-        checkIfLoopOpen: @escaping () -> Bool
+        checkIfLoopOpen: @escaping () -> Bool,
+        canSelectWithoutWindow: @escaping (WindowAction) -> Bool
     ) {
         self.openCallback = openCallback
         self.closeCallback = closeCallback
         self.changeActionCallback = changeAction
         self.checkIfLoopOpen = checkIfLoopOpen
+        self.canSelectWithoutWindow = canSelectWithoutWindow
     }
 
     func start() {
@@ -171,7 +175,8 @@ final class MultitouchTrigger {
             return false
         }
 
-        let allowsRapidRepeat = resolvedWindowAction(from: gesture)?.allowsRapidRepeat == true
+        let resolvedAction = resolvedWindowAction(from: gesture)
+        let allowsRapidRepeat = resolvedAction?.allowsRapidRepeat == true
         let activationContext = targetResolver.activationContext(
             for: gesture,
             touchID: systemGestureFilter.currentTouchID,
@@ -191,9 +196,12 @@ final class MultitouchTrigger {
         guard session.begin(
             activationContext: activationContext,
             gesture: gesture,
-            loopWasAlreadyOpen: loopWasAlreadyOpen
+            loopWasAlreadyOpen: loopWasAlreadyOpen,
+            needsWindow: needsWindow(gesture, resolvedAction: resolvedAction, fingerCount: fingerCount, context: activationContext)
         ) else {
-            if !activationContext.allows(gesture) {
+            if activationContext.startedOverExcludedApp {
+                log.info("Rejected \(gesture): started over an excluded app")
+            } else if !activationContext.allows(gesture) {
                 log.info("Rejected \(gesture): titlebar-only gesture didn't start on a window's titlebar")
             } else {
                 log.info("Rejected \(gesture): no target window")
@@ -362,9 +370,9 @@ final class MultitouchTrigger {
         if session.hasActivated { return true }
 
         var openedLoop = false
-        if let window = session.pendingTargetWindow {
+        if let target = session.pendingTarget {
             do {
-                let result = try await openCallback(.init(.noSelection), window)
+                let result = try await openCallback(.init(.noSelection), target)
                 openedLoop = result == .opened
             } catch {
                 log.info("Failed to open Loop for \(fingerCount)-finger gesture: \(error.localizedDescription)")
@@ -484,6 +492,20 @@ extension MultitouchTrigger {
         changeAction(resolve(action), reverse: reverse, canAdvanceCycle: canAdvanceCycle)
     }
 
+    /// A radial menu only needs a window if none of its slots or eligible directional overrides can run without one
+    private func needsWindow(
+        _ gesture: GestureBinding,
+        resolvedAction: WindowAction?,
+        fingerCount: Int,
+        context: MultitouchGestureActivationContext
+    ) -> Bool {
+        if let resolvedAction { return !canSelectWithoutWindow(resolvedAction) }
+        guard gesture.kind == .radialMenu else { return true }
+        let overrides = recognizerRegistry.entry(for: fingerCount)?.directionalGestures.filter(context.allows) ?? []
+        let reachable = radialMenuActions.map(resolve) + overrides.compactMap(resolvedWindowAction)
+        return !reachable.contains(where: canSelectWithoutWindow)
+    }
+
     func resolvedWindowAction(from gesture: GestureBinding) -> WindowAction? {
         guard gesture.bindingTarget != nil else { return nil }
         return resolve(gesture)
@@ -497,7 +519,7 @@ extension MultitouchTrigger {
     func triggerSwitchedGesture(_ gesture: GestureBinding, session: MultitouchGestureSession) {
         triggerSingleAction(from: gesture, canAdvanceCycle: !session.isRevisitingAction)
 
-        if let window = session.pendingTargetWindow,
+        if case let .window(window)? = session.pendingTarget,
            resolvedWindowAction(from: gesture)?.allowsRapidRepeat == true {
             targetResolver.rememberRepeatableWindow(window, allowsRapidRepeat: true)
         }

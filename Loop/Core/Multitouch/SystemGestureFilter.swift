@@ -58,7 +58,8 @@ final class SystemGestureFilter {
         var isTouching = false
         var hasLookedUpTouch = false
         var titlebarLookup = TitlebarLookup.pending
-        var isMissionControlShowing = false
+        /// The Dock keeps gestures while Mission Control is showing, and excluded apps keep them entirely
+        var dockKeepsTouch = false
         /// Absent while undecided
         var owners: [Int: Owner] = [:]
         var sequenceGeneration = 0
@@ -98,6 +99,7 @@ final class SystemGestureFilter {
 
     private let gestureMonitor: SubsurfaceMonitor
     private let isCursorInTitlebar: @MainActor (_ touchID: Int) -> Bool
+    private let isCursorOverExcludedApp: @MainActor (_ touchID: Int) -> Bool
     private let state = OSAllocatedUnfairLock(initialState: State())
     private var eventMonitor: ActiveEventMonitor?
     private var contactsTask: Task<(), Never>?
@@ -112,10 +114,12 @@ final class SystemGestureFilter {
 
     init(
         gestureMonitor: SubsurfaceMonitor,
-        isCursorInTitlebar: @escaping @MainActor (_ touchID: Int) -> Bool
+        isCursorInTitlebar: @escaping @MainActor (_ touchID: Int) -> Bool,
+        isCursorOverExcludedApp: @escaping @MainActor (_ touchID: Int) -> Bool
     ) {
         self.gestureMonitor = gestureMonitor
         self.isCursorInTitlebar = isCursorInTitlebar
+        self.isCursorOverExcludedApp = isCursorOverExcludedApp
     }
 
     /// Starts filtering, or updates the claimed gestures if already running.
@@ -168,7 +172,7 @@ final class SystemGestureFilter {
 
     func canClaimCurrentTouch(fingerCount: Int) -> Bool {
         state.withLock { state in
-            !state.isRunning || (!state.isMissionControlShowing && state.owners[fingerCount] != .dock)
+            !state.isRunning || (!state.dockKeepsTouch && state.owners[fingerCount] != .dock)
         }
     }
 
@@ -176,8 +180,7 @@ final class SystemGestureFilter {
     func claimCurrentTouch(fingerCount: Int) -> Bool {
         state.withLock { state in
             guard state.isRunning else { return true }
-            // The Dock keeps its gestures while Mission Control is showing, so they can dismiss it
-            guard !state.isMissionControlShowing, state.owners[fingerCount] != .dock else { return false }
+            guard !state.dockKeepsTouch, state.owners[fingerCount] != .dock else { return false }
             state.owners[fingerCount] = .loop
             return true
         }
@@ -201,7 +204,7 @@ final class SystemGestureFilter {
             }
 
             guard state.owners[state.fingerCount] != .dock,
-                  !state.isMissionControlShowing,
+                  !state.dockKeepsTouch,
                   let claims = state.claims[state.fingerCount]
             else {
                 return .apps
@@ -236,7 +239,7 @@ final class SystemGestureFilter {
             }
 
             guard state.owners[state.fingerCount] != .dock,
-                  !state.isMissionControlShowing,
+                  !state.dockKeepsTouch,
                   let claims = state.claims[state.fingerCount]
             else {
                 return .apps
@@ -286,7 +289,7 @@ final class SystemGestureFilter {
             state.owners.removeAll()
             state.hasLookedUpTouch = false
             state.titlebarLookup = .pending
-            state.isMissionControlShowing = false
+            state.dockKeepsTouch = false
             state.sequenceGeneration += 1
             if state.isTouching {
                 state.touchID += 1
@@ -312,7 +315,7 @@ final class SystemGestureFilter {
                 state.isTouching = isTouching
                 state.hasLookedUpTouch = false
                 state.titlebarLookup = .pending
-                state.isMissionControlShowing = false
+                state.dockKeepsTouch = false
                 state.owners.removeAll()
 
                 if isTouching {
@@ -334,13 +337,13 @@ final class SystemGestureFilter {
 
         guard let lookupTouchID else { return }
 
-        Task { @MainActor [isCursorInTitlebar, state] in
+        Task { @MainActor [isCursorInTitlebar, isCursorOverExcludedApp, state] in
             let isInTitlebar = isCursorInTitlebar(lookupTouchID)
-            let isMissionControlShowing = MissionControl.isShowing
+            let dockKeepsTouch = MissionControl.isShowing || isCursorOverExcludedApp(lookupTouchID)
             state.withLock { state in
                 guard state.touchID == lookupTouchID else { return }
                 state.titlebarLookup = isInTitlebar ? .inside : .outside
-                state.isMissionControlShowing = isMissionControlShowing
+                state.dockKeepsTouch = dockKeepsTouch
             }
         }
     }
@@ -353,6 +356,8 @@ final class SystemGestureFilter {
         guard event.getIntegerValueField(.gestureHIDType) == CGEventField.GestureHIDType.dockSwipe.rawValue else {
             return forward
         }
+
+        guard !event.isPostedByLoop else { return forward }
 
         // Dock swipes posted by other apps are theirs to manage
         let sourceProcessID = event.getIntegerValueField(.eventSourceUnixProcessID)
@@ -430,9 +435,9 @@ final class SystemGestureFilter {
             return true
         }
 
-        if state.withLock(\.isMissionControlShowing) {
+        if state.withLock(\.dockKeepsTouch) {
             sequence = .passing
-            log.debug("Dock swipe (\(fingerCount) fingers, \(motion)): Dock, Mission Control is showing")
+            log.debug("Dock swipe (\(fingerCount) fingers, \(motion)): Dock, Mission Control is showing or the touch started over an excluded app")
             return true
         }
 

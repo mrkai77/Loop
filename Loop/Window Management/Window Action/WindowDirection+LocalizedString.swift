@@ -113,10 +113,16 @@ extension WindowDirection {
             String(localized: "Top Screen", comment: "Window action")
         case .bottomScreen:
             String(localized: "Bottom Screen", comment: "Window action")
+        case .switchToNextSpace:
+            String(localized: "Switch to Next Desktop", comment: "Window action")
+        case .switchToPreviousSpace:
+            String(localized: "Switch to Previous Desktop", comment: "Window action")
+        case .switchToSpace1, .switchToSpace2, .switchToSpace3, .switchToSpace4, .switchToSpace5, .switchToSpace6, .switchToSpace7, .switchToSpace8, .switchToSpace9, .switchToSpace10, .switchToSpace11, .switchToSpace12, .switchToSpace13, .switchToSpace14, .switchToSpace15, .switchToSpace16:
+            String(localized: "Switch to Desktop \(Int(spaceDestination?.desktopNumber ?? 0))", comment: "Window action")
         case .nextSpace:
-            String(localized: "Move to Next Space", comment: "Window action")
+            String(localized: "Move Window to Next Desktop", comment: "Window action")
         case .previousSpace:
-            String(localized: "Move to Previous Space", comment: "Window action")
+            String(localized: "Move Window to Previous Desktop", comment: "Window action")
         case .moveToSpace1, .moveToSpace2, .moveToSpace3, .moveToSpace4,
              .moveToSpace5, .moveToSpace6, .moveToSpace7, .moveToSpace8,
              .moveToSpace9, .moveToSpace10, .moveToSpace11, .moveToSpace12,
@@ -186,7 +192,7 @@ extension WindowDirection {
     private var moveToDesktopName: String {
         let desktopNumber = Int(spaceDestination?.desktopNumber ?? 0)
         return String(
-            localized: "Move to Desktop \(desktopNumber)",
+            localized: "Move Window to Desktop \(desktopNumber)",
             comment: "Window action; moves the current window to the Mission Control desktop identified by the number."
         )
     }

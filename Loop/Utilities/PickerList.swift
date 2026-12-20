@@ -65,6 +65,7 @@ struct PickerList<Content, V>: View where Content: View, V: Hashable, V: Identif
                 }
             } header: {
                 Text(section.title)
+                    .fontWeight(.medium)
                     .foregroundStyle(.secondary)
                     .padding([.top, .horizontal], 6)
             }
@@ -181,10 +182,20 @@ extension PickerSection where V == WindowDirection {
 
     /// `allDesktops` lists every desktop action, like the CLI does, instead of only as many as there are desktops right now
     static func windowDirections(allDesktops: Bool) -> [PickerSection<WindowDirection>] {
-        let spaceSwitching = allDesktops ? WindowDirection.spaceSwitching : visibleSpaceSwitchingDirections()
-        let spaceSwitchingSections: [PickerSection<WindowDirection>] = spaceSwitching.isEmpty ? [] : [
-            .init(String(localized: "Space Switching", comment: "Section header in the action picker of the Keybinds tab"), spaceSwitching)
-        ]
+        // Moving windows between desktops needs macOS 14
+        let windowMoves = if #available(macOS 14.0, *) {
+            allDesktops ? WindowDirection.desktopMoves : visibleDirections(WindowDirection.desktopMoves)
+        } else {
+            [WindowDirection]()
+        }
+        let desktopSwitches = allDesktops ? WindowDirection.desktopSwitches : visibleDirections(WindowDirection.desktopSwitches)
+        var spaceSwitchingSections: [PickerSection<WindowDirection>] = []
+        if !windowMoves.isEmpty {
+            spaceSwitchingSections.append(.init(String(localized: "Move Window to Desktop", comment: "Section header in the action picker of the Keybinds tab"), windowMoves))
+        }
+        if !desktopSwitches.isEmpty {
+            spaceSwitchingSections.append(.init(String(localized: "Switch Desktop", comment: "Section header in the action picker of the Keybinds tab"), desktopSwitches))
+        }
 
         return [
             .init(String(localized: "General", comment: "Section header in the action picker of the Keybinds tab"), WindowDirection.general),
@@ -205,19 +216,13 @@ extension PickerSection where V == WindowDirection {
         ]
     }
 
-    private static func visibleSpaceSwitchingDirections() -> [WindowDirection] {
-        guard #available(macOS 14.0, *) else {
-            return []
-        }
-
+    /// Hides numbered actions past the desktops that exist, and everything with only one desktop
+    private static func visibleDirections(_ directions: [WindowDirection]) -> [WindowDirection] {
         let maximumDesktopCount = SkyLightToolBelt.maximumDesktopCount()
         guard maximumDesktopCount > 1 else {
             return []
         }
 
-        let visibleNumberedActions = WindowDirection.numberedSpaceSwitching
-            .prefix(maximumDesktopCount)
-
-        return WindowDirection.relativeSpaceSwitching + visibleNumberedActions
+        return directions.filter { ($0.spaceDestination?.desktopNumber ?? 0) <= UInt(maximumDesktopCount) }
     }
 }

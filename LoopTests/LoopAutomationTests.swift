@@ -122,7 +122,13 @@ struct WindowDirectionAutomationKeyTests {
 
     @Test @MainActor func everyDesktopIsListedWhateverTheCurrentCount() {
         let keys = LoopAutomationCatalog.builtInActions().map(\.direction.automationKey)
-        for direction in WindowDirection.spaceSwitching {
+        // Moving windows between desktops needs macOS 14, so the picker and the CLI both hide it before then
+        let expected = if #available(macOS 14.0, *) {
+            WindowDirection.spaceSwitching
+        } else {
+            WindowDirection.desktopSwitches
+        }
+        for direction in expected {
             #expect(keys.contains(direction.automationKey), "\(direction)")
         }
         #expect(Set(keys).count == keys.count)

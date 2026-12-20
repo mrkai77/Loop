@@ -11,7 +11,7 @@ import SwiftUI
 /// A wrapper for functions defined in `SkyLightSymbolLoader`
 @Loggable(style: .static)
 enum SkyLightToolBelt {
-    struct ManagedDisplay: Equatable {
+    struct ManagedDisplay {
         let identifier: String
         let spaces: [ManagedSpace]
         let currentSpace: ManagedSpace
@@ -487,6 +487,94 @@ enum SkyLightToolBelt {
         return spaceID == 0 ? nil : spaceID
     }
 
+    /// Returns the UUID of the display showing the active menu bar, or `nil` if SkyLight cannot resolve it.
+    static func activeMenuBarDisplayIdentifier() -> String? {
+        guard let SLSMainConnectionID = SkyLightSymbolLoader.SLSMainConnectionID,
+              let SLSCopyActiveMenuBarDisplayIdentifier = SkyLightSymbolLoader.SLSCopyActiveMenuBarDisplayIdentifier
+        else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLSCopyActiveMenuBarDisplayIdentifier(SLSMainConnectionID())?.takeRetainedValue() as String?
+    }
+
+    /// A Mission Control shortcut, by its symbolic hotkey ID.
+    enum SymbolicHotKey: Int32 {
+        case moveLeftASpace = 79
+        case moveRightASpace = 81
+        case switchToDesktop1 = 118, switchToDesktop2, switchToDesktop3, switchToDesktop4,
+             switchToDesktop5, switchToDesktop6, switchToDesktop7, switchToDesktop8,
+             switchToDesktop9, switchToDesktop10, switchToDesktop11, switchToDesktop12,
+             switchToDesktop13, switchToDesktop14, switchToDesktop15, switchToDesktop16
+
+        /// Nil outside desktops 1–16
+        init?(desktopNumber: Int) {
+            guard (1...16).contains(desktopNumber) else { return nil }
+            self.init(rawValue: Int32(117 + desktopNumber))
+        }
+    }
+
+    /// Returns the key and modifiers bound to a symbolic hotkey, or `nil` if it has no binding.
+    static func symbolicHotKey(_ hotKey: SymbolicHotKey) -> (key: CGKeyCode, flags: CGEventFlags)? {
+        guard let SLSGetSymbolicHotKeyValue = SkyLightSymbolLoader.SLSGetSymbolicHotKeyValue else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        var character: UInt16 = 0
+        var keyCode: UInt16 = 0
+        var modifiers: UInt32 = 0
+        guard SLSGetSymbolicHotKeyValue(hotKey.rawValue, &character, &keyCode, &modifiers) == .success,
+              keyCode != .max,
+              modifiers != 0
+        else {
+            return nil
+        }
+
+        return (CGKeyCode(keyCode), CGEventFlags(rawValue: UInt64(modifiers)))
+    }
+
+    /// Whether a symbolic hotkey is enabled in System Settings, or `nil` if SkyLight cannot resolve it.
+    static func isSymbolicHotKeyEnabled(_ hotKey: SymbolicHotKey) -> Bool? {
+        guard let SLSIsSymbolicHotKeyEnabled = SkyLightSymbolLoader.SLSIsSymbolicHotKeyEnabled else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLSIsSymbolicHotKeyEnabled(hotKey.rawValue)
+    }
+
+    /// - Returns: Whether this operation was successful.
+    static func setSymbolicHotKey(_ hotKey: SymbolicHotKey, enabled: Bool) -> Bool {
+        guard let SLSSetSymbolicHotKeyEnabled = SkyLightSymbolLoader.SLSSetSymbolicHotKeyEnabled else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return false
+        }
+
+        return SLSSetSymbolicHotKeyEnabled(hotKey.rawValue, enabled) == .success
+    }
+
+    /// Serializes an event, including fields `CGEvent` doesn't expose.
+    static func eventData(for event: CGEvent) -> Data? {
+        guard let SLEventCreateData = SkyLightSymbolLoader.SLEventCreateData else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLEventCreateData(nil, event)?.takeRetainedValue() as Data?
+    }
+
+    /// Creates an event from data made by `eventData(for:)`.
+    static func event(from data: Data) -> CGEvent? {
+        guard let SLEventCreateFromData = SkyLightSymbolLoader.SLEventCreateFromData else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLEventCreateFromData(nil, data as CFData)?.takeRetainedValue()
+    }
+
     /// Resolves the desktop space adjacent to the window's current desktop.
     /// - Parameters:
     ///   - windowID: The target window.
@@ -494,9 +582,7 @@ enum SkyLightToolBelt {
     static func desktopSpace(forWindow windowID: CGWindowID, offset: Int) -> ManagedSpace? {
         guard offset != 0,
               let currentSpaceID = copySpace(forWindow: windowID),
-              let display = copyDisplaysWithSpaces().first(where: { display in
-                  display.spaces.contains { $0.id == currentSpaceID }
-              })
+              let display = copyDisplay(containing: currentSpaceID)
         else {
             return nil
         }
@@ -519,9 +605,7 @@ enum SkyLightToolBelt {
     static func desktopSpace(forWindow windowID: CGWindowID, desktopNumber: UInt) -> ManagedSpace? {
         guard desktopNumber > 0,
               let currentSpaceID = copySpace(forWindow: windowID),
-              let display = copyDisplaysWithSpaces().first(where: { display in
-                  display.spaces.contains { $0.id == currentSpaceID }
-              })
+              let display = copyDisplay(containing: currentSpaceID)
         else {
             return nil
         }

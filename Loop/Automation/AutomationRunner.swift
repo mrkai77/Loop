@@ -129,15 +129,24 @@ struct AutomationRunner {
             return .failure(.unavailable, message: "Loop needs Accessibility access to move windows. Grant it in System Settings, then try again.")
         }
 
+        // Desktop switches act on the display under the cursor, so a window or app target would only be resolved and ignored
+        if action.direction.switchesDesktop, options.windowID != nil || options.bundleID != nil {
+            return .failure(.invalidRequest, message: "\(action.direction.automationKey) switches the desktop under the cursor, so it can’t target a window or app")
+        }
+
         let window: Window?
-        switch await resolveWindow(options: options) {
+        switch action.direction.switchesDesktop ? .success(nil) : await resolveWindow(options: options) {
         case let .success(resolved):
             window = resolved
         case let .failure(error):
             return LoopAutomationResponse(error: error)
         }
 
-        switch WindowUtility.rejection(for: window) {
+        guard let resolvedAction = await resolveCycle(action, for: window), !resolvedAction.direction.isNoOp else {
+            return .failure(.failed, message: "\(target) has nothing to run")
+        }
+
+        switch resolvedAction.direction.switchesDesktop ? nil : WindowUtility.rejection(for: window) {
         case .appExcluded:
             return .failure(.excludedApp, message: "\(window?.nsRunningApplication?.localizedName ?? "This app") is excluded in Loop’s settings")
         case .fullscreenWindow:
@@ -146,11 +155,7 @@ struct AutomationRunner {
             break
         }
 
-        guard let resolvedAction = await resolveCycle(action, for: window), !resolvedAction.direction.isNoOp else {
-            return .failure(.failed, message: "\(target) has nothing to run")
-        }
-
-        if window == nil, !resolvedAction.direction.willFocusWindow {
+        if window == nil, !resolvedAction.direction.willFocusWindow, !resolvedAction.direction.switchesDesktop {
             return .failure(.noWindow, message: "No window to act on")
         }
 
@@ -185,6 +190,8 @@ struct AutomationRunner {
         guard result.success else {
             let message = if appliedAction.direction.willFocusWindow {
                 "No window to focus in that direction"
+            } else if appliedAction.direction.switchesDesktop {
+                "Couldn’t switch to that desktop"
             } else if appliedAction.direction.spaceDestination != nil {
                 "There’s no desktop to move the window to"
             } else {
@@ -193,7 +200,7 @@ struct AutomationRunner {
             return .failure(.failed, message: message)
         }
 
-        let actedOn = result.newTargetWindow ?? window
+        let actedOn = appliedAction.direction.switchesDesktop ? nil : (result.newTargetWindow ?? window)
         return LoopAutomationResponse(
             result: .run(
                 LoopRunResult(
@@ -317,6 +324,10 @@ struct AutomationRunner {
             }
 
             return .success(targetScreen)
+        }
+
+        if action.direction.switchesDesktop, options.screenID != nil {
+            return .failure(LoopAutomationError(.invalidRequest, message: "\(action.direction.automationKey) switches the desktop under the cursor, so it can’t be combined with a screen ID"))
         }
 
         if let screenID = options.screenID {

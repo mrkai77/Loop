@@ -5,7 +5,6 @@
 //  Created by Kai Azim on 2026-12-20.
 //
 
-import CoreGraphics
 import SwiftUI
 
 enum StashSpaceMatcher {

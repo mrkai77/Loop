@@ -65,6 +65,52 @@ struct MultitouchGestureActivationTests {
         #expect(session.resolvedGesture?.id == leftHalf.id)
     }
 
+    @Test func onlyActionsThatDontNeedAWindowBeginWithoutOne() {
+        let swipeLeft = gesture(kind: .swipeLeft, activationZone: .anywhere)
+        let context = MultitouchGestureActivationContext(
+            targetWindow: nil,
+            startedInTitlebar: false
+        )
+
+        let withWindowAction = MultitouchGestureSession()
+        #expect(!withWindowAction.begin(
+            activationContext: context,
+            gesture: swipeLeft,
+            loopWasAlreadyOpen: false
+        ))
+
+        let windowlessAction = MultitouchGestureSession()
+        #expect(windowlessAction.begin(
+            activationContext: context,
+            gesture: swipeLeft,
+            loopWasAlreadyOpen: false,
+            needsWindow: false
+        ))
+        guard case .noWindow? = windowlessAction.pendingTarget else {
+            Issue.record("Expected Loop to open without a window")
+            return
+        }
+    }
+
+    @Test func gesturesNeverStartOverExcludedApps() {
+        let session = MultitouchGestureSession()
+        let swipeLeft = gesture(kind: .swipeLeft, activationZone: .anywhere)
+        let context = MultitouchGestureActivationContext(
+            targetWindow: nil,
+            startedInTitlebar: true,
+            startedOverExcludedApp: true
+        )
+
+        #expect(!session.begin(
+            activationContext: context,
+            gesture: swipeLeft,
+            loopWasAlreadyOpen: true,
+            needsWindow: false
+        ))
+        #expect(session.isGestureRejected)
+        #expect(!session.shouldAttemptBegin(with: swipeLeft))
+    }
+
     @Test func openLoopDoesNotBypassInitialTitlebarRequirement() {
         let session = MultitouchGestureSession()
         let leftHalf = gesture(kind: .swipeLeft, activationZone: .titlebar)

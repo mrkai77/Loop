@@ -181,7 +181,7 @@ extension MultitouchTrigger {
 
         guard session.overrideRadialMenuGesture(with: overrideGesture) else { return false }
 
-        if let window = session.pendingTargetWindow,
+        if case let .window(window)? = session.pendingTarget,
            resolvedWindowAction(from: overrideGesture)?.allowsRapidRepeat == true {
             targetResolver.rememberRepeatableWindow(window, allowsRapidRepeat: true)
         }
