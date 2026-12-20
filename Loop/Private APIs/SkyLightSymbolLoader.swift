@@ -50,6 +50,15 @@ extension SkyLightSymbolLoader {
     typealias SLSDefaultConnectionForThreadFunc = @convention(c) () -> SLSConnectionID
     static let SLSDefaultConnectionForThread: SLSDefaultConnectionForThreadFunc? = loadSymbol("SLSDefaultConnectionForThread")
 
+    typealias SLSGetActiveSpaceFunc = @convention(c) (_ cid: SLSConnectionID) -> UInt64
+    static let SLSGetActiveSpace: SLSGetActiveSpaceFunc? = loadSymbol("SLSGetActiveSpace")
+
+    typealias SLSCopyManagedDisplaySpacesFunc = @convention(c) (_ cid: SLSConnectionID) -> Unmanaged<CFArray>?
+    static let SLSCopyManagedDisplaySpaces: SLSCopyManagedDisplaySpacesFunc? = loadSymbol("SLSCopyManagedDisplaySpaces")
+
+    typealias SLSCopySpacesForWindowsFunc = @convention(c) (_ cid: SLSConnectionID, _ mask: Int32, _ windows: CFArray) -> Unmanaged<CFArray>?
+    static let SLSCopySpacesForWindows: SLSCopySpacesForWindowsFunc? = loadSymbol("SLSCopySpacesForWindows")
+
     typealias SLSWindowQueryWindowsFunc = @convention(c) (_ cid: SLSConnectionID, _ windows: CFArray?, _ count: UInt32) -> CFTypeRef
     static let SLSWindowQueryWindows: SLSWindowQueryWindowsFunc? = loadSymbol("SLSWindowQueryWindows")
 
