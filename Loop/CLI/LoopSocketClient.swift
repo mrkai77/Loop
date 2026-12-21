@@ -1,6 +1,6 @@
 //
 //  LoopSocketClient.swift
-//  LoopCLI
+//  Loop
 //
 //  Created by Kai Azim on 2026-03-29.
 //
@@ -13,24 +13,9 @@ final class LoopSocketClient {
     /// Far past any real response, so a misbehaving peer can't use up memory
     private static let maxResponseSize = 16 * 1024 * 1024
 
-    func send(_ request: CLIRequest) throws(LoopAutomationError) -> CLIResponse {
-        let fileDescriptor = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fileDescriptor >= 0 else {
-            throw LoopAutomationError(.unavailable, message: "Couldn’t create a socket: \(LoopSocketIO.errnoDescription())")
-        }
+    func send(_ request: CLIRequest, noLaunch: Bool) throws(LoopAutomationError) -> CLIResponse {
+        let fileDescriptor = try connectToLoop(noLaunch: noLaunch)
         defer { close(fileDescriptor) }
-
-        let connectResult = LoopSocketPath.withSocketAddress { address, length in
-            connect(fileDescriptor, address, length)
-        }
-
-        guard let connectResult else {
-            throw LoopAutomationError(.unavailable, message: "Loop’s socket path is too long: \(LoopSocketPath.path)")
-        }
-
-        guard connectResult == 0 else {
-            throw Self.connectionError(errno: errno)
-        }
 
         LoopSocketIO.configure(fileDescriptor, timeout: Self.receiveTimeout)
 
@@ -61,6 +46,66 @@ final class LoopSocketClient {
         }
 
         return cliResponse
+    }
+
+    private enum ConnectionAttempt {
+        case connected(Int32)
+        case failed(Int32)
+    }
+
+    private func connectOnce() throws(LoopAutomationError) -> ConnectionAttempt {
+        let fileDescriptor = socket(AF_UNIX, SOCK_STREAM, 0)
+        guard fileDescriptor >= 0 else {
+            throw LoopAutomationError(.unavailable, message: "Couldn’t create a socket: \(LoopSocketIO.errnoDescription())")
+        }
+
+        let attempt = LoopSocketPath.withSocketAddress { address, length -> ConnectionAttempt in
+            if connect(fileDescriptor, address, length) == 0 {
+                return .connected(fileDescriptor)
+            }
+            return .failed(errno)
+        }
+        guard let attempt else {
+            close(fileDescriptor)
+            throw LoopAutomationError(.unavailable, message: "Loop’s socket path is too long: \(LoopSocketPath.path)")
+        }
+        if case .failed = attempt {
+            close(fileDescriptor)
+        }
+        return attempt
+    }
+
+    private func connectToLoop(noLaunch: Bool) throws(LoopAutomationError) -> Int32 {
+        // Starts before opening Loop, so a slow LaunchServices request counts toward the same limit
+        let deadline = AutoStartPolicy.deadline(start: ProcessInfo.processInfo.systemUptime)
+
+        switch try connectOnce() {
+        case let .connected(descriptor):
+            return descriptor
+        case let .failed(code):
+            switch AutoStartPolicy.action(errno: code, noLaunch: noLaunch, otherInstanceRunning: LoopLauncher.otherRunningInstance() != nil) {
+            case .fail:
+                throw Self.connectionError(errno: code)
+            case .open:
+                try LoopLauncher.open(inBackground: true, waitingAtMost: max(0, deadline - ProcessInfo.processInfo.systemUptime))
+            case .wait:
+                break
+            }
+        }
+
+        while let delay = AutoStartPolicy.retryDelay(now: ProcessInfo.processInfo.systemUptime, deadline: deadline) {
+            Thread.sleep(forTimeInterval: delay)
+            guard ProcessInfo.processInfo.systemUptime < deadline else { break }
+            switch try connectOnce() {
+            case let .connected(descriptor):
+                return descriptor
+            case let .failed(code):
+                if code != ENOENT, code != ECONNREFUSED {
+                    throw Self.connectionError(errno: code)
+                }
+            }
+        }
+        throw LoopAutomationError(.timeout, message: "Loop didn’t start in time")
     }
 
     private static func connectionError(errno code: Int32) -> LoopAutomationError {

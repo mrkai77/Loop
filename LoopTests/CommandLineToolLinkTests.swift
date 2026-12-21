@@ -1,3 +1,10 @@
+//
+//  CommandLineToolLinkTests.swift
+//  LoopTests
+//
+//  Created by Kai Azim on 2026-12-20.
+//
+
 import Foundation
 @testable import Loop
 import Testing
@@ -33,15 +40,15 @@ struct CommandLineToolLinkTests {
         #expect(classify(foreign.appendingPathComponent("Contents/MacOS/Loop")) == .occupied)
         let unidentified = try bundle("Unidentified", identifier: nil)
         #expect(classify(unidentified.appendingPathComponent("Contents/MacOS/Loop")) == .occupied)
-        #expect(classify(temp.appendingPathComponent("Loop.app/Contents/MacOS/loop-cli")) == .occupied)
+        #expect(classify(temp.appendingPathComponent("Loop.app/Contents/MacOS/Helper")) == .occupied)
         #expect(classify(temp.appendingPathComponent("bin/Loop")) == .occupied)
 
         let foreignExecutable = foreign.appendingPathComponent("Contents/MacOS/Loop")
         try FileManager.default.createSymbolicLink(at: foreignExecutable, withDestinationURL: target)
         #expect(classify(foreignExecutable) == .occupied)
-        let oldExecutable = app.appendingPathComponent("Contents/MacOS/loop-cli")
-        try FileManager.default.createSymbolicLink(at: oldExecutable, withDestinationURL: target)
-        #expect(classify(oldExecutable) == .occupied)
+        let otherExecutable = app.appendingPathComponent("Contents/MacOS/Helper")
+        try FileManager.default.createSymbolicLink(at: otherExecutable, withDestinationURL: target)
+        #expect(classify(otherExecutable) == .occupied)
 
         #expect(PrivilegedHelperConstants.classifyCommandLineToolLink(destinationURL: target, isOwnedByRoot: false) { _ in PrivilegedHelperConstants.appBundleIdentifier } == .loopManaged(destinationURL: target, isOwnedByRoot: false))
     }
@@ -56,6 +63,6 @@ struct CommandLineToolLinkTests {
         let executable = bundle.appendingPathComponent("Contents/MacOS/Loop")
         #expect(PrivilegedHelperConstants.commandLineToolURL(inBundle: bundle) == LoopSupportPaths.canonical(executable))
         #expect(PrivilegedHelperConstants.appBundleURL(containingCommandLineTool: executable) == bundle)
-        #expect(PrivilegedHelperConstants.appBundleURL(containingCommandLineTool: bundle.appendingPathComponent("Contents/MacOS/loop-cli")) == nil)
+        #expect(PrivilegedHelperConstants.appBundleURL(containingCommandLineTool: bundle.appendingPathComponent("Contents/MacOS/Helper")) == nil)
     }
 }

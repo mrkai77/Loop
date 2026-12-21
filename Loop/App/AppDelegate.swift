@@ -17,7 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Launched from Finder, the Dock or `open`, rather than at login or to open a `loop://` URL, which has no open-application event
     private var launchedByUser: Bool {
-        guard let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == kAEOpenApplication else {
+        guard !CommandLine.arguments.contains("-LoopStartedByCommandLine"),
+              let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == kAEOpenApplication else {
             return false
         }
 

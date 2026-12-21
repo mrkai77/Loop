@@ -1,6 +1,6 @@
 //
 //  ListCommand.swift
-//  LoopCLI
+//  Loop
 //
 //  Created by Kai Azim on 2026-03-29.
 //
@@ -18,6 +18,9 @@ struct ListCommand: ParsableCommand, CLIRequestCommand {
 
     @OptionGroup
     var outputOptions: OutputOptions
+
+    @OptionGroup
+    var launchOptions: LaunchOptions
 
     func makeRequest() -> CLIRequest {
         CLIRequest(route: .list(subject))

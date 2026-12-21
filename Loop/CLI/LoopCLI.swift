@@ -1,6 +1,6 @@
 //
 //  LoopCLI.swift
-//  LoopCLI
+//  Loop
 //
 //  Created by Kai Azim on 2026-03-18.
 //
@@ -60,6 +60,7 @@ struct LoopCLICommand: ParsableCommand {
 
 protocol CLIRequestCommand: ParsableCommand {
     var outputOptions: OutputOptions { get }
+    var launchOptions: LaunchOptions { get }
     func makeRequest() -> CLIRequest
 }
 
@@ -67,7 +68,7 @@ extension CLIRequestCommand {
     func run() throws {
         let response: CLIResponse
         do {
-            response = try LoopSocketClient().send(makeRequest())
+            response = try LoopSocketClient().send(makeRequest(), noLaunch: launchOptions.noLaunch)
         } catch {
             if outputOptions.json {
                 print(LoopAutomationJSON.encodeString(LoopAutomationResponse(error: error)))
@@ -110,6 +111,11 @@ extension ExitCode {
 }
 
 // MARK: - Shared Options
+
+struct LaunchOptions: ParsableArguments {
+    @Flag(name: .customLong("no-launch"), help: "Fail if Loop is not listening instead of starting it automatically")
+    var noLaunch = false
+}
 
 struct OutputOptions: ParsableArguments {
     @Flag(name: .customLong("json"), help: "Print JSON instead of human-readable text")

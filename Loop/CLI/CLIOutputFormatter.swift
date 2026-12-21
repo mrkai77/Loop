@@ -1,6 +1,6 @@
 //
 //  CLIOutputFormatter.swift
-//  LoopCLI
+//  Loop
 //
 //  Created by Kai Azim on 2026-03-30.
 //

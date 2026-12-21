@@ -57,11 +57,4 @@ struct LaunchModeTests {
     @Test func defaultsToGUI() {
         #expect(decide() == .gui)
         #expect(decide(realExecutableName: nil) == .gui)
-    }
-
-    @Test func launchOnlyOpensWhenNoOtherInstanceRuns() {
-        #expect(LaunchCommand.step(activated: true, otherInstanceRunning: true) == .done)
-        #expect(LaunchCommand.step(activated: false, otherInstanceRunning: true) == .fail)
-        #expect(LaunchCommand.step(activated: false, otherInstanceRunning: false) == .open)
-    }
-}
+    }}
