@@ -59,7 +59,8 @@ final class LoopDockTilePlugin: NSObject, NSDockTilePlugIn {
             dockTile.contentView = nil
             log.info("Cleared dock tile content view")
         } else if let iconName = iconName ?? appDefaults?.string(forKey: "currentIcon"),
-                  let image = hostAppBundle?.image(forResource: iconName) {
+                  // Matches IconManager.image(forAssetNamed:) in the app
+                  let image = hostAppBundle?.image(forResource: "\(iconName)-Rendered") {
             let imageView = NSImageView(image: image)
             imageView.imageScaling = .scaleProportionallyUpOrDown
             imageView.wantsLayer = true

@@ -33,11 +33,16 @@ enum IconManager {
         }
     }
 
+    /// The icon pre-rendered by `Scripts/RenderAppIcon.swift`, since asset catalogs bake diagonal lighting into `.icon`s
+    static func image(forAssetNamed assetName: String) -> NSImage? {
+        NSImage(named: "\(assetName)-Rendered")
+    }
+
     /// This function is run at startup to set the current icon to the user's set icon.
     static func refreshCurrentAppIcon() {
         let iconName = Defaults[.currentIcon]
 
-        guard let image = NSImage(named: iconName) else {
+        guard let image = image(forAssetNamed: iconName) else {
             log.error("Failed to load icon: \(iconName)")
             return
         }
@@ -88,7 +93,7 @@ enum IconManager {
                 )
             }
 
-            if let data = NSImage(named: icon.assetName)?.tiffRepresentation,
+            if let data = image(forAssetNamed: icon.assetName)?.tiffRepresentation,
                let attachment = UNNotificationAttachment.create(NSData(data: data)) {
                 content.attachments = [attachment]
                 content.userInfo = ["icon": icon.assetName]

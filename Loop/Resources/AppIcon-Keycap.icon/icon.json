@@ -76,12 +76,7 @@
               "value" : "darken"
             }
           ],
-          "glass-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : true
-            }
-          ],
+          "glass" : false,
           "image-name" : "1 – Layer.svg",
           "name" : "1 – Layer",
           "opacity-specializations" : [

@@ -11,7 +11,7 @@
       "blur-material" : null,
       "layers" : [
         {
-          "glass" : true,
+          "glass" : false,
           "image-name" : "5 – Layer 2.png",
           "name" : "5 – Layer 2"
         }
