@@ -70,6 +70,14 @@ final class KeybindTrigger {
             consumedCodes.remove(code)
         }
 
+        /// Drops keys that are no longer held, in case their key-up never reached the tap (e.g. secure input took over)
+        mutating func dropReleasedKeys(isKeyDown: (CGKeyCode) -> Bool) {
+            for code in keysByCode.keys where !isKeyDown(code) && !isKeyDown(code.baseKey(isFnPressed: true)) {
+                keysByCode[code] = nil
+                consumedCodes.remove(code)
+            }
+        }
+
         mutating func markConsumed(_ code: CGKeyCode) {
             if let code = matchingCode(for: code) {
                 consumedCodes.insert(code)
@@ -201,6 +209,11 @@ final class KeybindTrigger {
         // The placeholder key is marked as a repeat, but each one is a new press (and can be double-clicked)
         let isARepeat = rawKeyCode != .kVK_Placeholder && event.getIntegerValueField(.keyboardEventAutorepeat) == 1
         effectiveEventFlags = filteredFlags
+
+        // A stale key would stop the trigger key alone from ever matching again
+        if event.type != .keyUp {
+            pressedKeys.dropReleasedKeys { CGEventSource.keyState(.combinedSessionState, key: $0) }
+        }
 
         if event.type == .keyUp {
             pressedKeys.release(rawKeyCode)
