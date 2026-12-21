@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Styled text that `loop-cli` renders with ANSI codes and Loop's output window renders with colors
+/// Styled text that Loop's command-line mode renders with ANSI codes and Loop's output window renders with colors
 struct LoopAutomationText {
     enum Style {
         case plain

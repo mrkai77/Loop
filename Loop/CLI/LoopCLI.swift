@@ -8,7 +8,6 @@
 import ArgumentParser
 import Foundation
 
-@main
 struct LoopCLICommand: ParsableCommand {
     /// `loop` when run through the installed symlink, `loop-cli` otherwise
     static let executableName = URL(

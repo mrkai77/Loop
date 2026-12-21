@@ -8,7 +8,7 @@
 import Foundation
 import Scribe
 
-/// Listens on a Unix domain socket for commands from loop-cli.
+/// Listens on a Unix domain socket for commands from Loop's command-line mode.
 ///
 /// Each connection carries one canonical `loop://...` request URL, read until the client shuts down
 /// writing. The request is run by `AutomationQueue`, and the JSON response is written back
