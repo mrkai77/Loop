@@ -115,7 +115,7 @@ final class AdvancedConfigurationModel: ObservableObject {
     }
 
     var canPerformCommandLineToolAction: Bool {
-        !isCommandLineToolOperationInProgress && commandLineToolInstallStatus != .blocked
+        !isCommandLineToolOperationInProgress
     }
 
     var isCommandLineToolInstalled: Bool {
@@ -128,8 +128,10 @@ final class AdvancedConfigurationModel: ObservableObject {
             String(localized: "Repair…", comment: "Button on the command-line tool row in Advanced settings that reinstalls the tool. Opens the administrator password prompt.")
         case .installedCurrent:
             String(localized: "Uninstall…", comment: "Button on the command-line tool row in Advanced settings that uninstalls the tool. Opens the administrator password prompt.")
-        case .notInstalled, .blocked:
+        case .notInstalled:
             String(localized: "Install…", comment: "Button on the command-line tool row in Advanced settings that installs the tool. Opens the administrator password prompt.")
+        case .blocked:
+            String(localized: "Replace…", comment: "Button on the command-line tool row in Advanced settings that replaces another file at the tool’s path with Loop’s tool. Opens the administrator password prompt.")
         }
     }
 
@@ -144,7 +146,7 @@ final class AdvancedConfigurationModel: ObservableObject {
         let failureTitle: String
         let operation: () async throws -> ()
         switch commandLineToolInstallStatus {
-        case .notInstalled:
+        case .notInstalled, .blocked:
             failureTitle = String(localized: "The command-line tool couldn’t be installed.", comment: "Title of the alert shown when installing the command-line tool from Advanced settings fails.")
             operation = commandLineToolInstaller.install
         case .installedStale, .installedMissing, .installedWithoutAdministrator:
@@ -153,8 +155,6 @@ final class AdvancedConfigurationModel: ObservableObject {
         case .installedCurrent:
             failureTitle = String(localized: "The command-line tool couldn’t be uninstalled.", comment: "Title of the alert shown when uninstalling the command-line tool from Advanced settings fails.")
             operation = commandLineToolInstaller.uninstall
-        case .blocked:
-            return
         }
 
         isCommandLineToolOperationInProgress = true

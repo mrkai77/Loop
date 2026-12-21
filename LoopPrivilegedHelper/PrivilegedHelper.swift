@@ -179,7 +179,9 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         case .loopManaged:
             try removeCommandLineToolLink(in: directory)
         case .occupied:
-            throw PrivilegedHelperError.commandLineToolOccupied(path: destinationURL.path)
+            // The user clicked Replace in Advanced settings
+            log.info("Replacing the item at \(destinationURL.path)")
+            try removeCommandLineToolLink(in: directory, allowingFile: true)
         }
 
         guard symlinkat(sourceURL.path, directory, PrivilegedHelperConstants.commandLineToolSymlinkName) == 0 else {
@@ -219,8 +221,9 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         return directory
     }
 
-    /// Checks it's still a link right before removing it, and only ever removes the link, never its target
-    private func removeCommandLineToolLink(in directory: Int32) throws {
+    /// Checks it's still a link right before removing it, and only ever removes the link, never its target.
+    /// `allowingFile` also removes a plain file, but never a folder.
+    private func removeCommandLineToolLink(in directory: Int32, allowingFile: Bool = false) throws {
         let name = PrivilegedHelperConstants.commandLineToolSymlinkName
         let path = PrivilegedHelperConstants.commandLineToolSymlinkURL.path
 
@@ -232,7 +235,8 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             return
         }
 
-        guard info.st_mode & S_IFMT == S_IFLNK else {
+        let type = info.st_mode & S_IFMT
+        guard type == S_IFLNK || (allowingFile && type == S_IFREG) else {
             throw PrivilegedHelperError.commandLineToolOccupied(path: path)
         }
 
