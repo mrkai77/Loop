@@ -67,7 +67,7 @@ final class LoopSocketClient {
         switch code {
         case ENOENT, ECONNREFUSED:
             // No socket at all also covers versions of Loop from before the command-line tool
-            LoopAutomationError(.unavailable, message: "Couldn’t reach Loop. Make sure Loop is open and up to date, then try again.")
+            LoopAutomationError(.unavailable, message: "Couldn’t reach Loop. Run 'loop launch' to open it, and make sure it’s up to date.")
         default:
             LoopAutomationError(.unavailable, message: "Couldn’t connect to Loop at \(LoopSocketPath.path): \(LoopSocketIO.errnoDescription(code))")
         }

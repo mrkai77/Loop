@@ -8,9 +8,9 @@
 import Foundation
 
 extension ProcessInfo {
-    /// Whether an environment variable is set to `1` or `true`.
+    /// Whether an environment variable is set to `1`, `true` or `yes`.
     func isEnvironmentFlagEnabled(_ name: String) -> Bool {
         guard let value = environment[name] else { return false }
-        return value == "1" || value.lowercased() == "true"
+        return ["1", "true", "yes"].contains(value.lowercased())
     }
 }

@@ -9,10 +9,11 @@ import ArgumentParser
 import Foundation
 
 struct LoopCLICommand: ParsableCommand {
-    /// `loop` when run through the installed symlink, `loop-cli` otherwise
-    static let executableName = URL(
-        fileURLWithPath: CommandLine.arguments.first ?? "loop-cli"
-    ).lastPathComponent
+    /// Display the invoked name, using lowercase `loop` for the main executable
+    static let executableName: String = {
+        let name = ProcessExecutable.invokedName
+        return name == (ProcessExecutable.resolvedURL?.lastPathComponent ?? PrivilegedHelperConstants.appExecutableName) ? "loop" : name
+    }()
 
     static let configuration = CommandConfiguration(
         commandName: executableName,
@@ -21,6 +22,8 @@ struct LoopCLICommand: ParsableCommand {
         Successful commands print to stdout: aligned tables in a terminal, and tab-separated lines without a header when piped. Pass --json for JSON instead. Errors go to stderr, except with --json, where Loop's error is printed to stdout as JSON. Mistyped commands and options always print to stderr.
 
         Exit codes: 0 on success, \(EXIT_FAILURE) when a command fails, \(EX_USAGE) for invalid usage, \(EX_UNAVAILABLE) when Loop can't run commands, such as when it isn't running, and \(EX_TEMPFAIL) when Loop doesn't respond in time.
+
+        Run \(executableName) launch to open Loop.
 
         Examples:
           \(executableName) list actions
@@ -33,7 +36,7 @@ struct LoopCLICommand: ParsableCommand {
           \(executableName) list windows --json
         """,
         version: version,
-        subcommands: [ListCommand.self, RunCommand.self]
+        subcommands: [ListCommand.self, RunCommand.self, LaunchCommand.self]
     )
 
     /// The installed tool lives inside Loop.app, so this is the version of the Loop it belongs to
@@ -46,16 +49,10 @@ struct LoopCLICommand: ParsableCommand {
     }
 
     /// `Bundle.main` doesn't follow the `/usr/local/bin/loop` symlink, so this resolves the executable's real path first
-    private static var appBundle: Bundle? {
-        var size: UInt32 = 0
-        _NSGetExecutablePath(nil, &size)
-        var buffer = [CChar](repeating: 0, count: Int(size))
-        guard _NSGetExecutablePath(&buffer, &size) == 0 else {
-            return nil
-        }
-
-        let executableURL = URL(fileURLWithPath: String(cString: buffer)).resolvingSymlinksInPath()
-        return PrivilegedHelperConstants.appBundleURL(containingCommandLineTool: executableURL).flatMap(Bundle.init(url:))
+    static var appBundle: Bundle? {
+        ProcessExecutable.resolvedURL
+            .flatMap(PrivilegedHelperConstants.appBundleURL(containingCommandLineTool:))
+            .flatMap(Bundle.init(url:))
     }
 }
 
@@ -75,7 +72,7 @@ extension CLIRequestCommand {
             if outputOptions.json {
                 print(LoopAutomationJSON.encodeString(LoopAutomationResponse(error: error)))
             } else {
-                printError(error.message)
+                printCLIError(error.message)
             }
             throw ExitCode(error.code)
         }
@@ -90,7 +87,7 @@ extension CLIRequestCommand {
 
         let formatter = CLIOutputFormatter(executableName: LoopCLICommand.executableName)
         guard response.isSuccess else {
-            printError(formatter.errorMessage(from: response))
+            printCLIError(formatter.errorMessage(from: response))
             throw ExitCode(response.automationError?.code ?? .failed)
         }
 
@@ -98,12 +95,12 @@ extension CLIRequestCommand {
             print(output)
         }
     }
+}
 
-    private func printError(_ message: String) {
-        let label = LoopAutomationText("Error:", style: .failure)
-        let styledLabel = CLIOutputFormatter.usesColor(on: STDERR_FILENO) ? label.ansiText : label.plainText
-        FileHandle.standardError.write(Data("\(styledLabel) \(message)\n".utf8))
-    }
+func printCLIError(_ message: String) {
+    let label = LoopAutomationText("Error:", style: .failure)
+    let styledLabel = CLIOutputFormatter.usesColor(on: STDERR_FILENO) ? label.ansiText : label.plainText
+    FileHandle.standardError.write(Data("\(styledLabel) \(message)\n".utf8))
 }
 
 extension ExitCode {
