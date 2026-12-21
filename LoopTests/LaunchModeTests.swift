@@ -57,4 +57,5 @@ struct LaunchModeTests {
     @Test func defaultsToGUI() {
         #expect(decide() == .gui)
         #expect(decide(realExecutableName: nil) == .gui)
-    }}
+    }
+}

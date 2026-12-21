@@ -114,7 +114,6 @@ enum DataPatcher {
         /// The preview background now defaults to the system style, so users who customized it keep the custom style.
         static let keepCustomizedPreviewBackground = Self(rawValue: 1 << 4)
 
-
         /// Keybinds that hold Fn use Return instead of keypad Enter, since Fn + Return reports keypad Enter.
         static let fnReturnAsReturn = Self(rawValue: 1 << 5)
     }

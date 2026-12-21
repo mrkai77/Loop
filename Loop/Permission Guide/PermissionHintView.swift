@@ -50,7 +50,7 @@ struct PermissionHintView: View {
 }
 
 /// A hint for the current step: a title, a subtitle, and optionally a thumbnail of what to look for.
-struct PermissionHintCard: View, Equatable {
+struct PermissionHintCard: View, nonisolated Equatable {
     enum Thumbnail {
         case list
         case appRow

@@ -17,27 +17,65 @@ struct LoopCLICommand: ParsableCommand {
 
     static let configuration = CommandConfiguration(
         commandName: executableName,
-        abstract: "Command-line interface for the Loop window manager.",
+        // No abstract, so the help starts with the tagline instead of an "OVERVIEW:" label
         discussion: """
-        Successful commands print to stdout: aligned tables in a terminal, and tab-separated lines without a header when piped. Pass --json for JSON instead. Errors go to stderr, except with --json, where Loop's error is printed to stdout as JSON. Mistyped commands and options always print to stderr.
+        Window management made elegant.
 
-        Exit codes: 0 on success, \(EXIT_FAILURE) when a command fails, \(EX_USAGE) for invalid usage, \(EX_UNAVAILABLE) when Loop can't run commands, such as when it isn't running, and \(EX_TEMPFAIL) when Loop doesn't respond in time.
-
-        Run \(executableName) launch to open Loop.
+        Run '\(executableName) launch' to open Loop.
 
         Examples:
           \(executableName) list actions
-          \(executableName) list keybinds
           \(executableName) run right-half
           \(executableName) run keybind:portrait
-          \(executableName) run radial-menu:top-cycle --bundle-id com.apple.Safari
-          \(executableName) run maximize --window-id 1234
-          \(executableName) run left-half --screen-id 2
           \(executableName) list windows --json
         """,
         version: version,
         subcommands: [ListCommand.self, RunCommand.self, LaunchCommand.self]
     )
+
+    /// `main()`, except the top-level help starts with the tagline. ArgumentParser prints an empty "OVERVIEW:" line
+    /// for a command without an abstract.
+    static func runFromCommandLine() -> Never {
+        do {
+            var command = try parseAsRoot()
+            try command.run()
+            exit()
+        } catch {
+            let message = fullMessage(for: error)
+            let lines = message.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+            guard exitCode(for: error) == .success,
+                  lines.count == 2,
+                  lines[0].trimmingCharacters(in: .whitespaces) == "OVERVIEW:"
+            else {
+                exit(withError: error)
+            }
+
+            // Only on a terminal, so piped help stays plain text, and blue unless colors are turned off
+            if isatty(STDOUT_FILENO) != 0 {
+                let blue = "\u{001B}[34m"
+                let defaultColor = "\u{001B}[39m"
+                print(CLIOutputFormatter.usesColor(on: STDOUT_FILENO) ? blue + banner + defaultColor : banner)
+            }
+            print(lines[1])
+            exit()
+        }
+    }
+
+    private static let banner = #"""
+       __
+      / /  ___  ___  ___
+     / /__/ _ \/ _ \/ _ \
+    /____/\___/\___/ .__/
+                  /_/
+
+    """#
+
+    /// Ends the help of each command that talks to Loop
+    static let outputHelp = """
+    Output: aligned tables in a terminal, tab-separated lines without a header when piped, or JSON with --json. Errors go to stderr, except with --json, where Loop's error is printed to stdout as JSON. Mistyped commands and options always print to stderr.
+
+    Exit codes: 0 on success, \(EXIT_FAILURE) when the command fails, \(EX_USAGE) for invalid usage, \(EX_UNAVAILABLE) when Loop can't run commands, such as when it isn't running, and \(EX_TEMPFAIL) when Loop doesn't respond in time.
+    """
 
     /// The installed tool lives inside Loop.app, so this is the version of the Loop it belongs to
     private static var version: String {

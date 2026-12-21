@@ -15,7 +15,7 @@ enum LoopEntryPoint {
     static func main() {
         switch LaunchMode.current() {
         case .cli:
-            LoopCLICommand.main()
+            LoopCLICommand.runFromCommandLine()
         case .gui:
             LoopApp.main()
         }

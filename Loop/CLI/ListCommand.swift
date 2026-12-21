@@ -10,7 +10,15 @@ import ArgumentParser
 struct ListCommand: ParsableCommand, CLIRequestCommand {
     static let configuration = CommandConfiguration(
         commandName: "list",
-        abstract: "List " + LoopListSubject.allCases.map(\.pluralNoun).joinedAsAlternatives()
+        abstract: "List " + LoopListSubject.allCases.map(\.pluralNoun).joinedAsAlternatives(),
+        discussion: """
+        Examples:
+          \(LoopCLICommand.executableName) list actions
+          \(LoopCLICommand.executableName) list keybinds
+          \(LoopCLICommand.executableName) list windows --json
+
+        \(LoopCLICommand.outputHelp)
+        """
     )
 
     @Argument(help: ArgumentHelp("What to list", valueName: "subject"))
