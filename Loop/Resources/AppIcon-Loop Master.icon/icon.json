@@ -1,5 +1,8 @@
 {
   "color-space-for-untagged-svg-colors" : "display-p3",
+  "features" : [
+    "refractivity"
+  ],
   "fill" : {
     "linear-gradient" : [
       "display-p3:0.23486,0.27002,0.39526,1.00000",
@@ -43,10 +46,13 @@
           "value" : "normal"
         }
       ],
-      "blur-material" : 0.2,
+      "blur-material" : null,
       "layers" : [
         {
-          "blend-mode" : "lighten",
+          "blend-mode" : "normal",
+          "fill" : {
+            "solid" : "srgb:0.99216,0.99216,0.99216,1.00000"
+          },
           "glass" : true,
           "image-name" : "1 – Layer.svg",
           "name" : "1 – Layer",
@@ -65,7 +71,7 @@
       "lighting" : "individual",
       "opacity-specializations" : [
         {
-          "value" : 0.8
+          "value" : 0.68
         },
         {
           "appearance" : "dark",
@@ -76,6 +82,11 @@
           "value" : 1
         }
       ],
+      "refractivity" : {
+        "depth" : 0.2,
+        "enabled" : true,
+        "strength" : 0.2
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.75
@@ -83,7 +94,7 @@
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.56
       }
     },
     {

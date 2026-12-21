@@ -8,7 +8,6 @@
 import Defaults
 import SwiftUI
 
-@main
 struct LoopApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @ObservedObject private var updater = Updater.shared

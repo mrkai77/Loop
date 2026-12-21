@@ -8,7 +8,7 @@
 import CoreGraphics
 import Foundation
 
-/// Readable text for automation results, shared by `loop-cli` and Loop's output window
+/// Readable text for automation results, shared by the `loop` command and Loop's output window
 struct LoopAutomationFormatter {
     enum Layout: Equatable {
         /// Aligned columns under a header, for people. Cells are cut short to fit `maxWidth`, if there is one.

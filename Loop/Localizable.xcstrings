@@ -1245,180 +1245,180 @@
         }
       }
     },
-    "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one." : {
-      "comment" : "Warning on the command-line tool row in Advanced settings, shown when the copy of Loop the link points to no longer exists. %@ is the path to the link, such as /usr/local/bin/loop.",
+    "`%@` points to a copy of %@ that was moved or deleted. Click Repair to use this one." : {
+      "comment" : "Warning on the command-line tool row in Advanced settings, shown when the copy of the app the link points to no longer exists. %1$@ is the path to the link, such as /usr/local/bin/loop, and %2$@ is the app’s name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "يشير `%1$@` إلى نسخة من %2$@ تم نقلها أو حذفها. انقر على «إصلاح» لاستخدام هذه النسخة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` verweist auf eine Kopie von %2$@, die verschoben oder gelöscht wurde. Klicke auf „Reparieren“, um diese zu verwenden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` points to a copy of %2$@ that was moved or deleted. Click Repair to use this one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` apunta a una copia de %2$@ que se movió o eliminó. Haz clic en “Reparar” para usar esta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` renvoie à une copie de Loop qui a été déplacée ou supprimée. Cliquez sur « Réparer » pour utiliser celle-ci."
+            "value" : "`%1$@` renvoie à une copie de %2$@ qui a été déplacée ou supprimée. Cliquez sur « Réparer » pour utiliser celle-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` punta a una copia di %2$@ che è stata spostata o eliminata. Fai clic su “Ripara” per usare questa."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@`は移動または削除されたLoopのコピーを指しています。“修復”をクリックして、このコピーを使用してください。"
+            "value" : "`%1$@`は移動または削除された%2$@のコピーを指しています。“修復”をクリックして、このコピーを使用してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@`이(가) 이동되었거나 삭제된 %2$@ 사본을 가리킵니다. 이 사본을 사용하려면 ‘복구’를 클릭하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` verwijst naar een kopie van %2$@ die is verplaatst of verwijderd. Klik op ‘Herstel’ om deze te gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` wskazuje kopię aplikacji %2$@, która została przeniesiona lub usunięta. Kliknij „Napraw”, aby używać tej kopii."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` aponta para uma cópia do %2$@ que foi movida ou apagada. Clique em “Reparar” para usar esta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` указывает на копию %2$@, которая была перемещена или удалена. Нажмите «Исправить», чтобы использовать эту."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` 指向的 Loop 副本已被移动或删除。点击“修复”以使用此副本。"
+            "value" : "`%1$@` 指向的 %2$@ 副本已被移动或删除。点击“修复”以使用此副本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to a copy of Loop that was moved or deleted. Click Repair to use this one."
+            "value" : "`%1$@` 指向的 %2$@ 副本已被搬移或刪除。按一下「修復」以使用此副本。"
           }
         }
       }
     },
-    "`%@` points to another copy of Loop. Click Repair to use this one." : {
-      "comment" : "Warning on the command-line tool row in Advanced settings, shown when the link points to a copy of Loop other than the one running. %@ is the path to the link, such as /usr/local/bin/loop.",
+    "`%@` points to another copy of %@. Click Repair to use this one." : {
+      "comment" : "Warning on the command-line tool row in Advanced settings, shown when the link points to a copy of the app other than the one running. %1$@ is the path to the link, such as /usr/local/bin/loop, and %2$@ is the app’s name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "يشير `%1$@` إلى نسخة أخرى من %2$@. انقر على «إصلاح» لاستخدام هذه النسخة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` verweist auf eine andere Kopie von %2$@. Klicke auf „Reparieren“, um diese zu verwenden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` points to another copy of %2$@. Click Repair to use this one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` apunta a otra copia de %2$@. Haz clic en “Reparar” para usar esta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` renvoie à une autre copie de Loop. Cliquez sur « Réparer » pour utiliser celle-ci."
+            "value" : "`%1$@` renvoie à une autre copie de %2$@. Cliquez sur « Réparer » pour utiliser celle-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` punta a un’altra copia di %2$@. Fai clic su “Ripara” per usare questa."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@`はほかのLoopのコピーを指しています。“修復”をクリックして、このコピーを使用してください。"
+            "value" : "`%1$@`はほかの%2$@のコピーを指しています。“修復”をクリックして、このコピーを使用してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@`이(가) 다른 %2$@ 사본을 가리킵니다. 이 사본을 사용하려면 ‘복구’를 클릭하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` verwijst naar een andere kopie van %2$@. Klik op ‘Herstel’ om deze te gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` wskazuje inną kopię aplikacji %2$@. Kliknij „Napraw”, aby używać tej kopii."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` aponta para outra cópia do %2$@. Clique em “Reparar” para usar esta."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` указывает на другую копию %2$@. Нажмите «Исправить», чтобы использовать эту."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "`%@` 指向 Loop 的另一个副本。点击“修复”以使用此副本。"
+            "value" : "`%1$@` 指向 %2$@ 的另一个副本。点击“修复”以使用此副本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@` points to another copy of Loop. Click Repair to use this one."
+            "value" : "`%1$@` 指向 %2$@ 的另一個副本。按一下「修復」以使用此副本。"
           }
         }
       }
@@ -3112,91 +3112,91 @@
         }
       }
     },
-    "Another file is already at `%@`. Remove it, then try again." : {
-      "comment" : "Warning on the command-line tool row in Advanced settings, shown when something other than Loop’s link is at that path. %@ is the path to the link, such as /usr/local/bin/loop.",
+    "Another file is already at `%@`. Click Replace to use %@’s command-line tool instead." : {
+      "comment" : "Warning on the command-line tool row in Advanced settings, shown when something other than the app’s link is at that path. %1$@ is the path to the link, such as /usr/local/bin/loop, and %2$@ is the app’s name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "يوجد ملف آخر بالفعل في `%@`. قم بإزالته، ثم حاول مرة أخرى."
+            "value" : "يوجد ملف آخر بالفعل في `%1$@`. انقر على «استبدال» لاستخدام أداة سطر الأوامر الخاصة بـ %2$@ بدلاً منه."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Unter `%@` befindet sich bereits eine andere Datei. Entferne sie und versuche es erneut."
+            "value" : "Unter `%1$@` befindet sich bereits eine andere Datei. Klicke auf „Ersetzen“, um stattdessen das Befehlszeilenwerkzeug von %2$@ zu verwenden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Another file is already at `%@`. Remove it, then try again."
+            "value" : "Another file is already at `%1$@`. Click Replace to use %2$@’s command-line tool instead."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ya hay otro archivo en `%@`. Quítalo y vuelve a intentarlo."
+            "value" : "Ya hay otro archivo en `%1$@`. Haz clic en “Reemplazar” para usar la herramienta de línea de comandos de %2$@ en su lugar."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un autre fichier se trouve déjà à `%@`. Supprimez-le, puis réessayez."
+            "state" : "needs_review",
+            "value" : "Un autre fichier se trouve déjà à `%1$@`. Cliquez sur « Remplacer » pour utiliser plutôt l’outil de ligne de commande de %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "In `%@` è già presente un altro file. Rimuovilo e riprova."
+            "value" : "In `%1$@` è già presente un altro file. Fai clic su “Sostituisci” per usare invece lo strumento da riga di comando di %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "`%@`にはすでに別のファイルがあります。削除してから、もう一度お試しください。"
+            "state" : "needs_review",
+            "value" : "`%1$@`にはすでに別のファイルがあります。“置き換え”をクリックすると、代わりに%2$@のコマンドラインツールを使用します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@`에 이미 다른 파일이 있습니다. 해당 파일을 제거한 다음 다시 시도하세요."
+            "value" : "`%1$@`에 이미 다른 파일이 있습니다. 대신 %2$@의 명령줄 도구를 사용하려면 ‘대치’를 클릭하세요."
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Er staat al een ander bestand op `%@`. Verwijder het en probeer het opnieuw."
+            "value" : "Er staat al een ander bestand op `%1$@`. Klik op ‘Vervang’ om in plaats daarvan het opdrachtregelprogramma van %2$@ te gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "W lokalizacji `%@` znajduje się już inny plik. Usuń go, a następnie spróbuj ponownie."
+            "value" : "W lokalizacji `%1$@` znajduje się już inny plik. Kliknij „Zastąp”, aby zamiast niego używać narzędzia wiersza poleceń %2$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Já existe outro arquivo em `%@`. Remova-o e tente novamente."
+            "value" : "Já existe outro arquivo em `%1$@`. Clique em “Substituir” para usar a ferramenta de linha de comando do %2$@ no lugar dele."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "По пути `%@` уже находится другой файл. Удалите его и повторите попытку."
+            "value" : "По пути `%1$@` уже находится другой файл. Нажмите «Заменить», чтобы использовать вместо него инструмент командной строки %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@`处已有另一个文件。请将其移除，然后重试。"
+            "value" : "`%1$@`处已有另一个文件。点击“替换”以改用 %2$@ 的命令行工具。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "`%@`已有另一個檔案。請將其移除，然後再試一次。"
+            "value" : "`%1$@`已有另一個檔案。按一下「取代」以改用 %2$@ 的命令列工具。"
           }
         }
       }
@@ -31987,6 +31987,89 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "修復⋯"
+          }
+        }
+      }
+    },
+    "Replace…" : {
+      "comment" : "Button on the command-line tool row in Advanced settings that replaces another file at the tool’s path with Loop’s tool. Opens the administrator password prompt.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "استبدال…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ersetzen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reemplazar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Remplacer…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sostituisci…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "置き換え…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "대치…"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vervang…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zastąp…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Substituir…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Заменить…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "替换…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取代⋯"
           }
         }
       }

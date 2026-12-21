@@ -187,9 +187,10 @@ struct AboutConfigurationView: View {
     private var iconHeader: some View {
         LuminareSection {
             HStack {
-                if let image = NSImage(named: currentIcon) {
+                if let image = IconManager.image(forAssetNamed: currentIcon) {
                     Image(nsImage: image)
                         .resizable()
+                        .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .frame(height: 60)
                 }

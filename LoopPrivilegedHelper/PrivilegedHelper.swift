@@ -179,7 +179,9 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         case .loopManaged:
             try removeCommandLineToolLink(in: directory)
         case .occupied:
-            throw PrivilegedHelperError.commandLineToolOccupied(path: destinationURL.path)
+            // The user clicked Replace in Advanced settings
+            log.info("Replacing the item at \(destinationURL.path)")
+            try removeCommandLineToolLink(in: directory, allowingFile: true)
         }
 
         guard symlinkat(sourceURL.path, directory, PrivilegedHelperConstants.commandLineToolSymlinkName) == 0 else {
@@ -219,8 +221,9 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         return directory
     }
 
-    /// Checks it's still a link right before removing it, and only ever removes the link, never its target
-    private func removeCommandLineToolLink(in directory: Int32) throws {
+    /// Checks it's still a link right before removing it, and only ever removes the link, never its target.
+    /// `allowingFile` also removes a plain file, but never a folder.
+    private func removeCommandLineToolLink(in directory: Int32, allowingFile: Bool = false) throws {
         let name = PrivilegedHelperConstants.commandLineToolSymlinkName
         let path = PrivilegedHelperConstants.commandLineToolSymlinkURL.path
 
@@ -232,7 +235,8 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             return
         }
 
-        guard info.st_mode & S_IFMT == S_IFLNK else {
+        let type = info.st_mode & S_IFMT
+        guard type == S_IFLNK || (allowingFile && type == S_IFREG) else {
             throw PrivilegedHelperError.commandLineToolOccupied(path: path)
         }
 
@@ -252,7 +256,11 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
     }
 
     private func validatedCommandLineToolSourceURL() throws -> URL {
-        let sourceURL = PrivilegedHelperConstants.commandLineToolURL(inBundle: context.clientBundleURL)
+        let bundleURL = LoopSupportPaths.canonical(context.clientBundleURL)
+        guard let declaredExecutableURL = Bundle(url: bundleURL)?.executableURL else {
+            throw PrivilegedHelperError.commandLineToolFailed(reason: "This copy of Loop doesn’t declare a main executable.")
+        }
+        let sourceURL = LoopSupportPaths.canonical(declaredExecutableURL)
 
         guard fileManager.fileExists(atPath: sourceURL.path) else {
             throw PrivilegedHelperError.commandLineToolFailed(
@@ -267,7 +275,7 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         }
 
         // `sudo loop` runs whatever the link points at as root, so only link the tool Loop ships
-        guard isSignedCommandLineTool(at: sourceURL) else {
+        guard isSignedCommandLineTool(bundleURL: bundleURL, sourceURL: sourceURL) else {
             throw PrivilegedHelperError.commandLineToolFailed(
                 reason: "The command-line tool at \(sourceURL.path) isn’t signed by Loop’s developer."
             )
@@ -276,21 +284,23 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
         return sourceURL
     }
 
-    private func isSignedCommandLineTool(at url: URL) -> Bool {
+    private func isSignedCommandLineTool(bundleURL: URL, sourceURL: URL) -> Bool {
         var staticCode: SecStaticCode?
         var requirement: SecRequirement?
 
-        guard SecStaticCodeCreateWithPath(url as CFURL, SecCSFlags(), &staticCode) == errSecSuccess, let staticCode,
+        guard let declaredExecutableURL = Bundle(url: bundleURL)?.executableURL,
+              LoopSupportPaths.canonical(declaredExecutableURL) == LoopSupportPaths.canonical(sourceURL),
+              SecStaticCodeCreateWithPath(bundleURL as CFURL, SecCSFlags(), &staticCode) == errSecSuccess, let staticCode,
               SecRequirementCreateWithString(PrivilegedHelperConstants.commandLineToolRequirement as CFString, SecCSFlags(), &requirement) == errSecSuccess,
               let requirement
         else {
-            log.error("Couldn’t prepare the signature check for \(url.path)")
+            log.error("Couldn’t prepare the signature check for \(bundleURL.path)")
             return false
         }
 
         let status = SecStaticCodeCheckValidity(staticCode, SecCSFlags(rawValue: kSecCSCheckAllArchitectures), requirement)
         guard status == errSecSuccess else {
-            log.error("Command-line tool signature check failed for \(url.path), status \(status)")
+            log.error("Command-line tool signature check failed for \(bundleURL.path), status \(status)")
             return false
         }
 

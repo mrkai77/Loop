@@ -9,7 +9,7 @@ import Foundation
 import os
 import Scribe
 
-/// Runs automation commands from the URL scheme and `loop-cli` one at a time, in the order they arrive,
+/// Runs automation commands from the URL scheme and the `loop` command one at a time, in the order they arrive,
 /// so two of them can't pick the same next cycle step
 @Loggable
 @MainActor

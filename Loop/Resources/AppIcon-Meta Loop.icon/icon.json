@@ -1,5 +1,8 @@
 {
   "color-space-for-untagged-svg-colors" : "display-p3",
+  "features" : [
+    "refractivity"
+  ],
   "fill" : {
     "linear-gradient" : [
       "display-p3:0.17651,0.35303,0.43530,1.00000",
@@ -33,7 +36,7 @@
       }
     },
     {
-      "blur-material" : 0.5,
+      "blur-material" : 0.25,
       "layers" : [
         {
           "image-name" : "Radial Menu.png",
@@ -46,6 +49,11 @@
           188,
           188
         ]
+      },
+      "refractivity" : {
+        "depth" : 0.2917578125,
+        "enabled" : true,
+        "strength" : -0.243203125
       },
       "shadow" : {
         "kind" : "neutral",
@@ -85,7 +93,7 @@
       }
     },
     {
-      "blur-material" : null,
+      "blur-material" : 0.5,
       "layers" : [
         {
           "glass" : true,

@@ -32,7 +32,7 @@ enum PrivilegedHelperError: LocalizedError {
         case let .commandLineToolFailed(reason):
             return reason
         case let .commandLineToolOccupied(path):
-            return "\(path) belongs to another app or file."
+            return "Loop can only replace a link or a file at \(path)."
         case let .commandLineToolSystemCallFailed(action, path, code):
             return "Couldn’t \(action) \(path): \(String(cString: strerror(code)))"
         }

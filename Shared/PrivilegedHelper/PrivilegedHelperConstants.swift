@@ -13,10 +13,10 @@ enum PrivilegedHelperConstants {
     static let appBundleIdentifier = "com.MrKai77.Loop"
     static let authorizedClientRequirement = "identifier \"com.MrKai77.Loop\" and anchor apple generic and certificate leaf[subject.OU] = \"5F967GYF84\""
 
-    /// What the helper checks before linking `loop-cli` into the user's path as root
-    static let commandLineToolRequirement = "identifier \"loop-cli\" and anchor apple generic and certificate leaf[subject.OU] = \"5F967GYF84\""
+    static let appExecutableName = "Loop"
+    /// The command-line tool is the app's main executable, so it uses the authenticated app identity.
+    static let commandLineToolRequirement = authorizedClientRequirement
 
-    static let commandLineToolExecutableName = "loop-cli"
     static let commandLineToolSymlinkName = "loop"
     static let commandLineToolInstallDirectory = "/usr/local/bin"
 
@@ -29,18 +29,19 @@ enum PrivilegedHelperConstants {
     }
 
     static func commandLineToolURL(inBundle bundleURL: URL) -> URL {
-        LoopSupportPaths.canonical(
+        let executableName = Bundle(url: bundleURL)?.executableURL?.lastPathComponent ?? appExecutableName
+        return LoopSupportPaths.canonical(
             bundleURL
                 .appendingPathComponent("Contents/MacOS", isDirectory: true)
-                .appendingPathComponent(commandLineToolExecutableName, isDirectory: false)
+                .appendingPathComponent(executableName, isDirectory: false)
         )
     }
 
-    /// The app bundle around a tool at `Loop.app/Contents/MacOS/loop-cli`. Any app name matches, since Loop may have been renamed, e.g. "Loop 2.app".
+    /// The app bundle around its `Loop` executable. Any app name matches, since Loop may be renamed.
     static func appBundleURL(containingCommandLineTool url: URL) -> URL? {
         let components = url.pathComponents
         guard components.count >= 4,
-              components.suffix(3) == ["Contents", "MacOS", commandLineToolExecutableName],
+              components.suffix(3) == ["Contents", "MacOS", appExecutableName],
               components[components.count - 4].hasSuffix(".app")
         else {
             return nil
@@ -49,8 +50,21 @@ enum PrivilegedHelperConstants {
         return url.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     }
 
-    private static func isLoopManagedCommandLineToolPath(_ path: String) -> Bool {
-        appBundleURL(containingCommandLineTool: URL(fileURLWithPath: path)) != nil
+    static func classifyCommandLineToolLink(destinationURL: URL, isOwnedByRoot: Bool, bundleIdentifier: (URL) -> String?) -> CommandLineToolLinkState {
+        let originalDestinationURL = destinationURL.standardizedFileURL
+        guard let bundleURL = appBundleURL(containingCommandLineTool: originalDestinationURL),
+              bundleIdentifier(bundleURL) == nil || bundleIdentifier(bundleURL) == appBundleIdentifier
+        else {
+            return .occupied
+        }
+        return .loopManaged(destinationURL: LoopSupportPaths.canonical(originalDestinationURL), isOwnedByRoot: isOwnedByRoot)
+    }
+
+    static func classifyCommandLineToolLink(destinationURL: URL, isOwnedByRoot: Bool, fileManager: FileManager = .default) -> CommandLineToolLinkState {
+        classifyCommandLineToolLink(destinationURL: destinationURL, isOwnedByRoot: isOwnedByRoot) { bundleURL in
+            guard fileManager.fileExists(atPath: bundleURL.path) else { return nil }
+            return Bundle(url: bundleURL)?.bundleIdentifier ?? ""
+        }
     }
 
     /// Inspects the entry at `commandLineToolSymlinkURL` without following it
@@ -68,24 +82,18 @@ enum PrivilegedHelperConstants {
             return .occupied
         }
 
-        // Resolve the raw target rather than the link URL, which stays unresolved when the target is gone
+        // Read the raw target, which stays readable when the target is gone. It isn't resolved here, so the classifier checks the path the link names, not wherever that path leads.
         let rawTarget = try fileManager.destinationOfSymbolicLink(atPath: linkPath)
-        let destinationURL = LoopSupportPaths.canonical(
-            URL(fileURLWithPath: rawTarget, relativeTo: commandLineToolInstallDirectoryURL)
-        )
-
-        guard isLoopManagedCommandLineToolPath(destinationURL.path) else {
-            return .occupied
-        }
+        let destinationURL = URL(fileURLWithPath: rawTarget, relativeTo: commandLineToolInstallDirectoryURL).standardizedFileURL
 
         let isOwnedByRoot = (attributes[.ownerAccountID] as? NSNumber)?.intValue == 0
-        return .loopManaged(destinationURL: destinationURL, isOwnedByRoot: isOwnedByRoot)
+        return classifyCommandLineToolLink(destinationURL: destinationURL, isOwnedByRoot: isOwnedByRoot, fileManager: fileManager)
     }
 }
 
 enum CommandLineToolLinkState: Equatable {
     case missing
-    /// A symlink to a `loop-cli` inside an app bundle
+    /// A symlink to Loop's main executable inside an app bundle
     case loopManaged(destinationURL: URL, isOwnedByRoot: Bool)
     case occupied
 }

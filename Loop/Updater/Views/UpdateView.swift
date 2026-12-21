@@ -103,9 +103,10 @@ struct UpdateView: View {
 
     @ViewBuilder
     private func appIconView() -> some View {
-        if let image = NSImage(named: currentIcon) {
+        if let image = IconManager.image(forAssetNamed: currentIcon) {
             Image(nsImage: image)
                 .resizable()
+                .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
                 .frame(height: 128)
         }

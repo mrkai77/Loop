@@ -191,8 +191,9 @@ struct IconVew: View {
     }
 
     private var unlockedIconView: some View {
-        Image(nsImage: NSImage(named: icon.assetName)!)
+        Image(nsImage: IconManager.image(forAssetNamed: icon.assetName)!)
             .resizable()
+            .interpolation(.high)
             .aspectRatio(contentMode: .fit)
             .padding(10)
             .transition(.scale(scale: 0.8).combined(with: .opacity))
