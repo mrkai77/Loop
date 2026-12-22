@@ -212,7 +212,7 @@ final class KeybindTrigger {
 
         // A stale key would stop the trigger key alone from ever matching again
         if event.type != .keyUp {
-            pressedKeys.dropReleasedKeys { CGEventSource.keyState(.combinedSessionState, key: $0) }
+            pressedKeys.dropReleasedKeys { $0.isHeld() }
         }
 
         if event.type == .keyUp {
