@@ -621,14 +621,9 @@ actor UpdateInstaller {
 
     private func relocationCleanupSource() -> URL? {
         switch AppLocation.current {
-        case .translocated:
-            guard let originalURL = AppLocation.originalURL(forTranslocated: Bundle.main.bundleURL) else {
-                log.warn("Couldn't resolve the original location of the translocated app; it won't be moved to the Trash")
-                return nil
-            }
-            return LoopSupportPaths.canonical(originalURL)
-        case .readOnlyVolume:
-            log.info("App is on a read-only volume; its copy won't be moved to the Trash")
+        // There's no public API to find a translocated app's original copy, so like a read-only volume, it's left in place
+        case .translocated, .readOnlyVolume:
+            log.info("App is translocated or on a read-only volume; its copy won't be moved to the Trash")
             return nil
         case .systemApplications, .userApplications, .other:
             return LoopSupportPaths.canonical(Bundle.main.bundleURL)
@@ -1319,17 +1314,5 @@ enum AppLocation: CustomStringConvertible, Equatable {
         var info = statfs()
         guard statfs(path, &info) == 0 else { return false }
         return info.f_flags & UInt32(MNT_RDONLY) != 0
-    }
-
-    private typealias CreateOriginalPathForURL = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
-
-    /// Uses the private `SecTranslocateCreateOriginalPathForURL`.
-    static func originalURL(forTranslocated url: URL) -> URL? {
-        guard let handle = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY) else { return nil }
-        defer { dlclose(handle) }
-
-        guard let symbol = dlsym(handle, "SecTranslocateCreateOriginalPathForURL") else { return nil }
-        let createOriginalPath = unsafeBitCast(symbol, to: CreateOriginalPathForURL.self)
-        return createOriginalPath(url as CFURL, nil)?.takeRetainedValue() as URL?
     }
 }
