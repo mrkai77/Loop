@@ -34,6 +34,16 @@ struct AutomaticUpdateTests {
         #expect(!Updater.canInstallAutomatically(isActive: false, windows: [settings]))
     }
 
+    @Test func relocationDefersToManualInstall() {
+        let translocated = AppLocation.translocated("/private/var/folders/x/T/AppTranslocation/ID/d/Loop.app")
+
+        #expect(Updater.installsAutomatically(enabled: true, location: .systemApplications))
+        #expect(Updater.installsAutomatically(enabled: true, location: .other("/Users/test/Desktop/Loop.app")))
+        #expect(!Updater.installsAutomatically(enabled: true, location: translocated))
+        #expect(!Updater.installsAutomatically(enabled: true, location: .readOnlyVolume("/Volumes/Loop/Loop.app")))
+        #expect(!Updater.installsAutomatically(enabled: false, location: .systemApplications))
+    }
+
     @Test func visibleOverlayBlocksInstallationEvenWithoutKeyboardFocus() {
         let overlay = VisibleWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: true)
         overlay.level = .screenSaver

@@ -7,6 +7,7 @@
 
 import AppKit
 import Foundation
+import os
 import Scribe
 import Security
 
@@ -24,7 +25,6 @@ actor UpdateInstaller {
     private let fileManager: FileManager
     private let privilegedHelperCoordinator: PrivilegedHelperCoordinator
 
-    private var isCancelled = false
     private var relocateToApplications = false
     private var installedAppURL: URL = Bundle.main.bundleURL
     private var installationPermissionState: InstallationPermissionState = .writable
@@ -54,36 +54,32 @@ actor UpdateInstaller {
     ) async throws {
         log.info("Starting installation of update: \(manifest.version)")
 
-        // Step 1: Pre-installation verification
-        try await performPreInstallationChecks(manifest: manifest)
-        await progress(UpdateProgress(phase: .checking, percentage: 1.0 / 8.0))
-
-        // Step 2: Verify download integrity
+        // Step 1: Verify download integrity
         try await verifyDownloadIntegrity(downloadURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .downloading, percentage: 2.0 / 8.0))
+        await progress(UpdateProgress(phase: .downloading, percentage: 1.0 / 7.0))
 
-        // Step 3: Extract and verify
+        // Step 2: Extract and verify
         let extractedURL = try await extract(downloadURL)
-        await progress(UpdateProgress(phase: .extracting, percentage: 3.0 / 8.0))
+        await progress(UpdateProgress(phase: .extracting, percentage: 2.0 / 7.0))
 
-        // Step 4: Verify extraction integrity
+        // Step 3: Verify extraction integrity
         try await verifyExtractionIntegrity(extractedURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .verifying, percentage: 4.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 3.0 / 7.0))
 
-        // Step 5: Perform safe installation
+        // Step 4: Perform safe installation
         try await performSafeInstallation(from: extractedURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .installing, percentage: 5.0 / 8.0))
+        await progress(UpdateProgress(phase: .installing, percentage: 4.0 / 7.0))
 
-        // Step 6: Comprehensive verification
+        // Step 5: Comprehensive verification
         try await performFinalVerification(manifest: manifest)
-        await progress(UpdateProgress(phase: .verifying, percentage: 6.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 5.0 / 7.0))
 
-        // Step 7: Cleanup
+        // Step 6: Cleanup
         try await performSafeCleanup(extractedURL, downloadURL)
-        await progress(UpdateProgress(phase: .cleaning, percentage: 7.0 / 8.0))
+        await progress(UpdateProgress(phase: .cleaning, percentage: 6.0 / 7.0))
 
         try performPreRestartSafetyChecks()
-        await progress(UpdateProgress(phase: .verifying, percentage: 8.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 7.0 / 7.0))
 
         log.success("Installation completed successfully")
     }
@@ -110,24 +106,18 @@ actor UpdateInstaller {
         }
     }
 
-    func cancel() async {
-        log.warn("Cancelling installation")
-        isCancelled = true
-    }
-
     // MARK: - Pre-Installation Safety Checks
 
     private func performPreInstallationChecks(manifest: UpdateManifest) async throws {
         log.info("Performing pre-installation safety checks")
 
-        try checkCancellation()
+        try Task.checkCancellation()
 
         let checks: [(String, () async throws -> ())] = [
             ("disk space", { try await self.verifyDiskSpace(manifest: manifest) }),
             ("current app integrity", { try await self.verifyCurrentAppIntegrity() }),
             ("installation permissions", { try await self.verifyInstallationPermissions() }),
-            ("conflicting processes", { try await self.checkForConflictingRunningProcesses() }),
-            ("app location", { try await self.checkAppLocationAndOfferRelocation() })
+            ("conflicting processes", { try await self.checkForConflictingRunningProcesses() })
         ]
 
         for (checkName, check) in checks {
@@ -143,44 +133,90 @@ actor UpdateInstaller {
         log.success("All pre-installation safety checks passed")
     }
 
-    private func checkAppLocationAndOfferRelocation() async throws {
+    /// Runs the checks that don't need the download, then asks where to install; returns false when the user cancels.
+    func prepareInstall(manifest: UpdateManifest) async throws -> Bool {
+        try await performPreInstallationChecks(manifest: manifest)
+        return await prepareInstallLocation()
+    }
+
+    private func prepareInstallLocation() async -> Bool {
         let location = AppLocation.current
 
         switch location {
         case .systemApplications, .userApplications:
             log.info("App is in Applications folder: \(location)")
             relocateToApplications = false
+        case .translocated, .readOnlyVolume:
+            log.warn("App can't be updated in place: \(location)")
+
+            guard await askUserForRequiredRelocation(location) else {
+                log.info("User cancelled the update instead of moving to the Applications folder")
+                return false
+            }
+
+            log.info("User chose to install to Applications folder")
+            relocateToApplications = true
         case let .other(path):
             log.warn("App is not in Applications folder: \(path)")
 
-            let shouldRelocate = await askUserForRelocation()
-
-            if shouldRelocate {
+            switch await askUserForRelocation() {
+            case .install:
                 log.info("User chose to install to Applications folder")
                 relocateToApplications = true
-            } else {
+            case .keep:
                 log.info("User chose to keep current location. Update will install to: \(path)")
                 relocateToApplications = false
+            case .cancel:
+                log.info("User cancelled the update from the relocation prompt")
+                return false
             }
         }
+
+        return true
+    }
+
+    private enum RelocationChoice {
+        case install, keep, cancel
     }
 
     @MainActor
-    private func askUserForRelocation() async -> Bool {
+    private func askUserForRelocation() async -> RelocationChoice {
         let alert = NSAlert()
         alert.messageText = String(localized: "Move to Applications Folder?")
         alert.informativeText = String(localized: "\(Bundle.main.appName) isn’t in your Applications folder. Would you like to install the update to your Applications folder instead?")
         alert.alertStyle = .informational
         alert.addButton(withTitle: String(localized: "Install in Applications Folder"))
         alert.addButton(withTitle: String(localized: "Keep in Current Location"))
+        alert.addButton(withTitle: String(localized: "Cancel Update"))
+
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: return .install
+        case .alertSecondButtonReturn: return .keep
+        default: return .cancel
+        }
+    }
+
+    @MainActor
+    private func askUserForRequiredRelocation(_ location: AppLocation) async -> Bool {
+        let appName = Bundle.main.appName
+        let alert = NSAlert()
+        alert.messageText = String(localized: "\(appName) Can’t Be Updated Here", comment: "Alert title when the app runs from a location it can't update. %@ is the app’s name.")
+        alert.informativeText = if case .translocated = location {
+            String(localized: "\(appName) is running from the location it was downloaded to, so it can’t be updated there. The update will be installed in your Applications folder instead.", comment: "Alert text when macOS runs the app from a temporary copy of where it was downloaded. %@ is the app’s name.")
+        } else {
+            String(localized: "\(appName) is running from a disk image or another location that can’t be changed, so it can’t be updated there. The update will be installed in your Applications folder instead.", comment: "Alert text when the app runs from a disk image or other read-only location. %@ is the app’s name.")
+        }
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: String(localized: "Install in Applications Folder"))
+        alert.addButton(withTitle: String(localized: "Cancel Update"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 
-    private func verifyDiskSpace(manifest _: UpdateManifest) async throws {
+    private func verifyDiskSpace(manifest: UpdateManifest) async throws {
         log.info("Verifying disk space requirements")
 
         let currentAppSize = try fileManager.calculateDirectorySize(Bundle.main.bundleURL)
-        let requiredSpace = currentAppSize * 3 // Current app + backup + new app
+        let requiredSpace = currentAppSize * 3 + manifest.size // Current app + backup + new app, plus the download
 
         let availableSpace = try getAvailableDiskSpace()
 
@@ -208,6 +244,14 @@ actor UpdateInstaller {
         guard fileManager.isWritableFile(atPath: parentDirectory.path) else {
             installationPermissionState = permissionStateForRestrictedInstallLocation(
                 baseReason: "No write permissions to application directory: \(parentDirectory.path)"
+            )
+            return
+        }
+
+        // Moving the bundle aside needs write access to the bundle itself, not just its folder.
+        guard fileManager.isWritableFile(atPath: currentAppURL.path) else {
+            installationPermissionState = permissionStateForRestrictedInstallLocation(
+                baseReason: "No write permissions to application bundle: \(currentAppURL.path)"
             )
             return
         }
@@ -282,7 +326,7 @@ actor UpdateInstaller {
     // MARK: - Download Verification
 
     private func verifyDownloadIntegrity(_ downloadURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing comprehensive download verification")
 
         // Basic file existence and readability
@@ -321,14 +365,14 @@ actor UpdateInstaller {
     // MARK: - Extraction
 
     private func extract(_ downloadURL: URL) async throws -> URL {
-        try checkCancellation()
-        return try ZipExtractor.extract(from: downloadURL, cancellationCheck: checkCancellation)
+        try Task.checkCancellation()
+        return try ZipExtractor.extract(from: downloadURL)
     }
 
     // MARK: - Extraction Integrity Verification
 
     private func verifyExtractionIntegrity(_ extractedURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing extraction integrity verification")
 
         // Find and verify app bundle
@@ -350,18 +394,12 @@ actor UpdateInstaller {
         try BundleUtilities.verifyBundleStructure(appBundle)
 
         // Check Info.plist
-        let infoPlistURL = appBundle.appendingPathComponent("Contents/Info.plist")
-        guard let plist = NSDictionary(contentsOf: infoPlistURL) else {
+        guard let plist = BundleUtilities.infoDictionary(of: appBundle) else {
             throw UpdateError.installationFailed("Could not read Info.plist")
         }
 
-        // Validate basic bundle properties
-        guard let bundleIdentifier = plist["CFBundleIdentifier"] as? String, !bundleIdentifier.isEmpty else {
-            throw UpdateError.installationFailed("Invalid CFBundleIdentifier")
-        }
-
-        guard let packageType = plist["CFBundlePackageType"] as? String, packageType == "APPL" else {
-            throw UpdateError.installationFailed("Invalid CFBundlePackageType")
+        guard BundleUtilities.isSameApp(at: appBundle, bundleIdentifier: Bundle.main.bundleIdentifier) else {
+            throw UpdateError.installationFailed("\(appBundle.lastPathComponent) isn’t a copy of \(Bundle.main.appName)")
         }
 
         // Validate executable
@@ -443,8 +481,22 @@ actor UpdateInstaller {
             throw UpdateError.installationFailed("Code signature object creation failed: \(message)")
         }
 
-        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, nil)
+        let requirement: SecRequirement?
+        do {
+            requirement = try CodeSigningIdentity.sameTeamRequirement()
+        } catch {
+            throw UpdateError.installationFailed("Couldn't create the code signing requirement: \(error.localizedDescription)")
+        }
+
+        if requirement == nil {
+            log.warn("\(Bundle.main.appName) has no team ID, so the update's signer isn't checked")
+        }
+
+        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, requirement)
         guard validationStatus == errSecSuccess else {
+            if validationStatus == errSecCSReqFailed {
+                throw UpdateError.installationFailed("\(appBundle.lastPathComponent) isn't signed by \(Bundle.main.appName)'s developer")
+            }
             let message = securityErrorMessage(for: validationStatus)
             throw UpdateError.installationFailed("Code signature validation failed: \(message)")
         }
@@ -462,7 +514,7 @@ actor UpdateInstaller {
     // MARK: - Safe Installation
 
     private func performSafeInstallation(from extractedURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing safe installation")
 
         let appBundle = try BundleUtilities.findAppBundle(in: extractedURL)
@@ -472,6 +524,9 @@ actor UpdateInstaller {
         } else {
             // Pre-installation verification (checks current running app)
             try await verifyPreInstallationState()
+
+            // Permissions were checked before the download, so check again in case they changed since
+            try await verifyInstallationPermissions()
 
             // Perform atomic installation to current location
             let currentAppURL = Bundle.main.bundleURL
@@ -541,8 +596,57 @@ actor UpdateInstaller {
 
         // Post-installation verification
         try await verifyPostInstallationState(manifest: manifest)
+        await runGatekeeperScan(on: installedAppURL)
 
         log.success("Safe installation completed")
+    }
+
+    /// Runs Gatekeeper's check now, like Sparkle, so the relaunch doesn't show "Verifying…". Failures are only logged.
+    private func runGatekeeperScan(on appURL: URL) async {
+        // gktool is unreliable before macOS 14.4: https://github.com/sparkle-project/Sparkle/issues/2491
+        guard #available(macOS 14.4, *) else { return }
+
+        let gktoolURL = URL(fileURLWithPath: "/usr/bin/gktool")
+        guard fileManager.isExecutableFile(atPath: gktoolURL.path) else { return }
+
+        let process = Process()
+        process.executableURL = gktoolURL
+        process.arguments = ["scan", appURL.path]
+
+        var timeout: Task<(), Never>?
+        defer { timeout?.cancel() }
+
+        let status: Int32? = await withCheckedContinuation { continuation in
+            // Resumes once, whether gktool exits or the timeout gives up on it
+            let resumed = OSAllocatedUnfairLock(initialState: false)
+            let finish: @Sendable (Int32?) -> () = { status in
+                let isFirst = resumed.withLock { resumed in
+                    defer { resumed = true }
+                    return !resumed
+                }
+                if isFirst { continuation.resume(returning: status) }
+            }
+
+            process.terminationHandler = { finish($0.terminationStatus) }
+            do {
+                try process.run()
+            } catch {
+                log.warn("Couldn't run gktool: \(error.localizedDescription)")
+                finish(nil)
+                return
+            }
+
+            timeout = Task {
+                guard await (try? Task.sleep(for: .seconds(30))) != nil else { return }
+                log.warn("Gatekeeper scan took too long; not waiting for it")
+                process.terminate()
+                finish(nil)
+            }
+        }
+
+        if let status, status != 0 {
+            log.warn("gktool exited with status \(status)")
+        }
     }
 
     private func performRelocationInstall(
@@ -552,16 +656,8 @@ actor UpdateInstaller {
     ) async throws {
         log.info("Installing to Applications folder")
 
-        let sourceAppURL = LoopSupportPaths.canonical(Bundle.main.bundleURL)
-        let userAppsURL = LoopSupportPaths.canonical(
-            fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
-        )
-        let destinationURL = LoopSupportPaths.canonical(
-            userAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
-        )
-
-        // Create ~/Applications if needed
-        try fileManager.createDirectory(at: userAppsURL, withIntermediateDirectories: true)
+        let sourceAppURL = relocationCleanupSource()
+        let destinationURL = try relocationDestination()
 
         // Reuse the same staging + swap path used for regular updates so only swap
         // operations touch locations outside Loop's support directory.
@@ -587,11 +683,67 @@ actor UpdateInstaller {
         log.success("Successfully installed to Applications folder")
     }
 
+    private func relocationCleanupSource() -> URL? {
+        switch AppLocation.current {
+        // There's no public API to find a translocated app's original copy, so like a read-only volume, it's left in place
+        case .translocated, .readOnlyVolume:
+            log.info("App is translocated or on a read-only volume; its copy won't be moved to the Trash")
+            return nil
+        case .systemApplications, .userApplications, .other:
+            return LoopSupportPaths.canonical(Bundle.main.bundleURL)
+        }
+    }
+
+    private func relocationDestination() throws -> URL {
+        let systemAppsURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        let systemDestinationURL = systemAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
+
+        if canReplace(systemDestinationURL), canWrite(to: systemAppsURL) {
+            log.info("Relocating to /Applications")
+            return LoopSupportPaths.canonical(systemDestinationURL)
+        }
+
+        let userAppsURL = LoopSupportPaths.canonical(
+            fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
+        )
+        let userDestinationURL = userAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
+
+        guard canReplace(userDestinationURL) else {
+            throw UpdateError.installationFailed("\(userDestinationURL.path) is another app or can't be replaced")
+        }
+
+        try fileManager.createDirectory(at: userAppsURL, withIntermediateDirectories: true)
+        log.info("/Applications can't be used without elevation; relocating to \(userAppsURL.path)")
+        return LoopSupportPaths.canonical(userDestinationURL)
+    }
+
+    private func canReplace(_ url: URL) -> Bool {
+        guard fileManager.fileExists(atPath: url.path) else { return true }
+        return fileManager.isWritableFile(atPath: url.path)
+            && BundleUtilities.isSameApp(at: url, bundleIdentifier: Bundle.main.bundleIdentifier)
+    }
+
+    private func canWrite(to directory: URL) -> Bool {
+        guard fileManager.isWritableFile(atPath: directory.path) else { return false }
+
+        let testFile = directory.appendingPathComponent("loop_permission_test_\(UUID().uuidString)")
+        defer { try? fileManager.removeItem(at: testFile) }
+
+        do {
+            try "test".write(to: testFile, atomically: false, encoding: .utf8)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     private func cleanupOldRelocatedCopyIfNeeded(
-        source sourceAppURL: URL,
+        source sourceAppURL: URL?,
         destination destinationURL: URL,
         cleanupSession: PrivilegedHelperCoordinator.PrivilegedSession?
     ) async {
+        guard let sourceAppURL else { return }
+
         let canonicalSource = LoopSupportPaths.canonical(sourceAppURL)
         let canonicalDestination = LoopSupportPaths.canonical(destinationURL)
 
@@ -602,6 +754,11 @@ actor UpdateInstaller {
 
         guard fileManager.fileExists(atPath: canonicalSource.path) else {
             log.debug("Skipping relocation cleanup because source app copy no longer exists at \(canonicalSource.path)")
+            return
+        }
+
+        guard BundleUtilities.isSameApp(at: canonicalSource, bundleIdentifier: Bundle.main.bundleIdentifier) else {
+            log.warn("Skipping relocation cleanup because \(canonicalSource.path) isn't a copy of this app")
             return
         }
 
@@ -686,16 +843,15 @@ actor UpdateInstaller {
         let stagingURL = stagingRootDirectory
             .appendingPathComponent("\(destinationURL.lastPathComponent).staging", isDirectory: true)
 
+        var swapAttempted = false
         do {
-            try await executeAtomicInstallationSteps(
-                source: sourceURL,
-                staging: stagingURL,
-                destination: destinationURL,
-                manifest: manifest
-            )
+            try copyToStaging(from: sourceURL, to: stagingURL)
+            try await verifyStaged(stagingURL, manifest: manifest)
+            swapAttempted = true
+            try await atomicSwap(staged: stagingURL, current: destinationURL)
             log.info("Atomic installation completed successfully")
         } catch {
-            try? fileManager.removeItem(at: stagingURL)
+            removeStagingCopy(at: stagingURL, manifest: manifest, swapAttempted: swapAttempted)
             throw error
         }
     }
@@ -709,10 +865,12 @@ actor UpdateInstaller {
         let stagingURL = stagingRootDirectory
             .appendingPathComponent("\(destinationURL.lastPathComponent).staging", isDirectory: true)
 
+        var swapAttempted = false
         do {
             try copyToStaging(from: sourceURL, to: stagingURL)
             log.info("Verifying staged application immediately before privileged swap")
             try await verifyStaged(stagingURL, manifest: manifest)
+            swapAttempted = true
             try await atomicSwapPrivileged(
                 staged: stagingURL,
                 current: destinationURL,
@@ -720,24 +878,25 @@ actor UpdateInstaller {
             )
             log.success("Privileged atomic installation completed successfully")
         } catch {
-            try? fileManager.removeItem(at: stagingURL)
+            removeStagingCopy(at: stagingURL, manifest: manifest, swapAttempted: swapAttempted)
             throw error
         }
     }
 
-    private func executeAtomicInstallationSteps(
-        source: URL,
-        staging: URL,
-        destination: URL,
-        manifest: UpdateManifest
-    ) async throws {
-        try copyToStaging(from: source, to: staging)
-        try await verifyStaged(staging, manifest: manifest)
-        try await atomicSwap(staged: staging, current: destination)
+    /// Removes the staged update, unless a failed swap left the previous version there instead.
+    private func removeStagingCopy(at stagingURL: URL, manifest: UpdateManifest, swapAttempted: Bool) {
+        guard fileManager.fileExists(atPath: stagingURL.path) else { return }
+
+        guard !swapAttempted || (try? BundleUtilities.verifyVersionMatches(bundleURL: stagingURL, manifest: manifest)) != nil else {
+            log.warn("Staging holds the previous version after a failed swap; leaving it at \(stagingURL.path)")
+            return
+        }
+
+        try? fileManager.removeItem(at: stagingURL)
     }
 
     private func copyToStaging(from sourceURL: URL, to stagingURL: URL) throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.debug("Copying application to staging area")
 
@@ -753,7 +912,7 @@ actor UpdateInstaller {
     }
 
     private func verifyStaged(_ stagingURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.debug("Verifying staged application")
 
@@ -780,7 +939,7 @@ actor UpdateInstaller {
     }
 
     private func atomicSwap(staged stagingURL: URL, current currentURL: URL) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.info("Starting atomic swap")
         log.info("Current app: \(currentURL.path)")
@@ -807,7 +966,7 @@ actor UpdateInstaller {
         current currentURL: URL,
         session: PrivilegedHelperCoordinator.PrivilegedSession
     ) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.info("Starting privileged atomic swap")
         log.info("Current app: \(currentURL.path)")
@@ -907,6 +1066,7 @@ actor UpdateInstaller {
 
     private func performSwapOperation(current: URL, staged: URL, backupBundle: URL) async throws {
         let currentExists = fileManager.fileExists(atPath: current.path)
+        var swappedInOneStep = false
 
         do {
             if currentExists {
@@ -922,14 +1082,23 @@ actor UpdateInstaller {
                     try fileManager.removeItem(at: backupBundle)
                 }
 
-                try fileManager.moveItem(at: current, to: backupBundle)
+                do {
+                    try BundleExchange.swap(current, staged)
+                    swappedInOneStep = true
+
+                    // The old app is now at the staging path
+                    try fileManager.moveItem(at: staged, to: backupBundle)
+                } catch where !swappedInOneStep {
+                    log.warn("Couldn't swap in one step, moving instead: \(error.localizedDescription)")
+                    try fileManager.moveItem(at: current, to: backupBundle)
+                    try fileManager.moveItem(at: staged, to: current)
+                }
                 log.info("Current app backed up to: \(backupBundle.path)")
             } else {
                 log.info("No existing app at destination, installing staged app directly")
+                try fileManager.moveItem(at: staged, to: current)
             }
 
-            log.info("Moving staged app to current location...")
-            try fileManager.moveItem(at: staged, to: current)
             log.info("New app installed at: \(current.path)")
 
             // Verify the atomic swap was successful
@@ -942,7 +1111,10 @@ actor UpdateInstaller {
             log.error("Staged exists: \(fileManager.fileExists(atPath: staged.path))")
             log.error("Backup exists: \(fileManager.fileExists(atPath: backupBundle.path))")
 
-            if currentExists, fileManager.fileExists(atPath: backupBundle.path) {
+            if swappedInOneStep, fileManager.fileExists(atPath: staged.path) {
+                try BundleExchange.swap(current, staged)
+                log.info("Swapped the old app back into place")
+            } else if currentExists, fileManager.fileExists(atPath: backupBundle.path) {
                 try restoreFromRollbackSnapshot(currentURL: current, backupBundleURL: backupBundle)
             }
             throw error
@@ -980,12 +1152,7 @@ actor UpdateInstaller {
             log.debug("Backup bundle structure verified")
 
             // Verify backup has a valid Info.plist and version
-            let backupInfoPlistURL = backupBundle.appendingPathComponent("Contents/Info.plist")
-            guard fileManager.fileExists(atPath: backupInfoPlistURL.path) else {
-                throw UpdateError.installationFailed("Atomic swap verification failed: Backup app Info.plist not found")
-            }
-
-            guard let backupPlist = NSDictionary(contentsOf: backupInfoPlistURL),
+            guard let backupPlist = BundleUtilities.infoDictionary(of: backupBundle),
                   let backupVersion = backupPlist["CFBundleShortVersionString"] as? String,
                   !backupVersion.isEmpty else {
                 throw UpdateError.installationFailed("Atomic swap verification failed: Backup app version information is invalid")
@@ -1006,12 +1173,7 @@ actor UpdateInstaller {
         log.debug("New app bundle structure verified")
 
         // Verify new app has a valid Info.plist and version
-        let infoPlistURL = current.appendingPathComponent("Contents/Info.plist")
-        guard fileManager.fileExists(atPath: infoPlistURL.path) else {
-            throw UpdateError.installationFailed("Atomic swap verification failed: New app Info.plist not found")
-        }
-
-        guard let plist = NSDictionary(contentsOf: infoPlistURL),
+        guard let plist = BundleUtilities.infoDictionary(of: current),
               let version = plist["CFBundleShortVersionString"] as? String,
               !version.isEmpty else {
             throw UpdateError.installationFailed("Atomic swap verification failed: New app version information is invalid")
@@ -1100,7 +1262,6 @@ actor UpdateInstaller {
     // MARK: - Final Verification
 
     private func performFinalVerification(manifest: UpdateManifest) async throws {
-        try checkCancellation()
         log.info("Performing comprehensive installation verification")
 
         // Verify app can be read
@@ -1169,12 +1330,6 @@ actor UpdateInstaller {
 
     // MARK: - Utility Methods
 
-    private func checkCancellation() throws {
-        guard !isCancelled else {
-            throw UpdateError.installationFailed("Installation cancelled")
-        }
-    }
-
     private func getAvailableDiskSpace() throws -> Int64 {
         let attributes = try fileManager.attributesOfFileSystem(forPath: NSHomeDirectory())
         return attributes[.systemFreeSize] as? Int64 ?? 0
@@ -1183,14 +1338,29 @@ actor UpdateInstaller {
 
 // MARK: - AppLocation
 
-enum AppLocation: CustomStringConvertible {
+enum AppLocation: CustomStringConvertible, Equatable {
     case systemApplications
     case userApplications
     case other(String)
+    /// Gatekeeper is running a quarantined copy from a read-only App Translocation mount.
+    case translocated(String)
+    case readOnlyVolume(String)
 
     static var current: AppLocation {
         let bundlePath = Bundle.main.bundlePath
-        let userAppsPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path
+        return classify(
+            bundlePath: bundlePath,
+            homeDirectory: FileManager.default.homeDirectoryForCurrentUser.path,
+            isOnReadOnlyVolume: isOnReadOnlyVolume(bundlePath)
+        )
+    }
+
+    static func classify(bundlePath: String, homeDirectory: String, isOnReadOnlyVolume: Bool) -> AppLocation {
+        if isOnReadOnlyVolume {
+            return bundlePath.contains("/AppTranslocation/") ? .translocated(bundlePath) : .readOnlyVolume(bundlePath)
+        }
+
+        let userAppsPath = (homeDirectory as NSString).appendingPathComponent("Applications")
         let systemAppsPath = "/Applications"
 
         if bundlePath.hasPrefix(systemAppsPath) {
@@ -1202,11 +1372,26 @@ enum AppLocation: CustomStringConvertible {
         }
     }
 
+    var requiresRelocation: Bool {
+        switch self {
+        case .translocated, .readOnlyVolume: true
+        case .systemApplications, .userApplications, .other: false
+        }
+    }
+
     var description: String {
         switch self {
         case .systemApplications: "/Applications"
         case .userApplications: "~/Applications"
         case let .other(path): path
+        case let .translocated(path): "\(path) (translocated)"
+        case let .readOnlyVolume(path): "\(path) (read-only volume)"
         }
+    }
+
+    static func isOnReadOnlyVolume(_ path: String) -> Bool {
+        var info = statfs()
+        guard statfs(path, &info) == 0 else { return false }
+        return info.f_flags & UInt32(MNT_RDONLY) != 0
     }
 }

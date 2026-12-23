@@ -76,6 +76,11 @@ final class Updater: ObservableObject {
         return Defaults[.updatesEnabled]
     }
 
+    /// Moving Loop needs the user's consent, so it never happens unattended.
+    static func installsAutomatically(enabled: Bool, location: AppLocation) -> Bool {
+        enabled && !location.requiresRelocation
+    }
+
     static func canInstallAutomatically(isActive: Bool, windows: [NSWindow]) -> Bool {
         // MenuBarExtra keeps a non-key status bar window visible even when Loop is idle.
         !isActive && windows.allSatisfy { window in
@@ -89,7 +94,7 @@ final class Updater: ObservableObject {
 
         if updateState == .available {
             // If automatic updates are enabled, never auto-present the update window
-            if automaticallyUpdate {
+            if Self.installsAutomatically(enabled: automaticallyUpdate, location: .current) {
                 if Self.canInstallAutomatically(isActive: NSApp.isActive, windows: NSApp.windows) {
                     log.info("Automatic updates enabled, installing update...")
                     Task {
@@ -105,6 +110,10 @@ final class Updater: ObservableObject {
                 }
 
                 return
+            }
+
+            if automaticallyUpdate {
+                log.info("Loop has to move to the Applications folder to update. Skipping automatic installation.")
             }
 
             shouldAutoPresentUpdateWindow = true
@@ -148,7 +157,7 @@ final class Updater: ObservableObject {
 
     private func makeUpdatesEnabledObserver() -> Task<(), Never>? {
         Task {
-            for await _ in Defaults.updates(.updatesEnabled) {
+            for await _ in Defaults.updates(.updatesEnabled, initial: false) {
                 guard !Task.isCancelled else { break }
 
                 updatesEnabled = Updater.checkIfUpdatesEnabled()
@@ -156,6 +165,8 @@ final class Updater: ObservableObject {
                 log.info("Updates enabled status changed to: \(updatesEnabled)")
 
                 if updatesEnabled {
+                    self.updateCheckerTask?.cancel()
+                    self.includeDevelopmentVersionsObserver?.cancel()
                     self.updateCheckerTask = makeUpdateCheckerTask()
                     self.includeDevelopmentVersionsObserver = makeIncludeDevelopmentVersionsObserver()
                 } else {
@@ -269,6 +280,11 @@ final class Updater: ObservableObject {
 
     /// Downloads the update from GitHub and installs it
     func downloadAndInstallUpdate() async throws {
+        guard installState != .installing else {
+            log.warn("Ignoring install request while another install is in progress")
+            throw CancellationError()
+        }
+
         guard let manifest = updateManifest else {
             let error = UpdateError.installationFailed(
                 "No update information is available. Please check for updates again and retry."
@@ -280,6 +296,19 @@ final class Updater: ObservableObject {
         }
 
         installState = .installing
+
+        let shouldInstall: Bool
+        do {
+            shouldInstall = try await installer.prepareInstall(manifest: manifest)
+        } catch {
+            throw failInstall(error)
+        }
+
+        guard shouldInstall else {
+            progressBar = 0
+            installState = .ready
+            throw CancellationError()
+        }
 
         log.info("Installing update: \(manifest.version)")
 
@@ -302,11 +331,15 @@ final class Updater: ObservableObject {
 
             log.success("Update installed successfully")
         } catch {
-            log.error("Update installation failed: \(error)")
-            progressBar = 0
-            installState = .failed(error)
-            throw error
+            throw failInstall(error)
         }
+    }
+
+    private func failInstall(_ error: Error) -> Error {
+        log.error("Update installation failed: \(error)")
+        progressBar = 0
+        installState = .failed(error)
+        return error
     }
 
     func relaunchAfterUpdate() async {

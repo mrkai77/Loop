@@ -59,14 +59,27 @@ enum BundleUtilities {
         log.debug("Bundle structure verification passed")
     }
 
+    /// Parses the bundle's `Contents/Info.plist`.
+    static func infoDictionary(of bundleURL: URL) -> NSDictionary? {
+        NSDictionary(contentsOf: bundleURL.appendingPathComponent("Contents/Info.plist"))
+    }
+
+    static func isSameApp(at url: URL, bundleIdentifier: String?) -> Bool {
+        guard let bundleIdentifier,
+              let info = infoDictionary(of: url),
+              info["CFBundlePackageType"] as? String == "APPL"
+        else {
+            return false
+        }
+        return info["CFBundleIdentifier"] as? String == bundleIdentifier
+    }
+
     /// Returns the path to the executable for a given bundle
     /// - Parameter bundleURL: URL to the app bundle
     /// - Returns: URL to the executable
     /// - Throws: `UpdateError.installationFailed` if executable name cannot be determined
     static func executablePath(for bundleURL: URL) throws -> URL {
-        let infoPlistURL = bundleURL.appendingPathComponent("Contents/Info.plist")
-
-        guard let plist = NSDictionary(contentsOf: infoPlistURL),
+        guard let plist = infoDictionary(of: bundleURL),
               let executableName = plist["CFBundleExecutable"] as? String else {
             throw UpdateError.installationFailed("Could not determine executable name from Info.plist")
         }
@@ -106,13 +119,11 @@ enum BundleUtilities {
     /// - Parameter bundleURL: URL to the app bundle
     /// - Returns: VersionInfo if successfully read, nil otherwise
     private static func readVersionInfo(from bundleURL: URL) -> VersionInfo? {
-        let infoPlistURL = bundleURL.appendingPathComponent("Contents/Info.plist")
-
-        guard let plist = NSDictionary(contentsOf: infoPlistURL),
+        guard let plist = infoDictionary(of: bundleURL),
               let version = plist["CFBundleShortVersionString"] as? String,
               let buildString = plist["CFBundleVersion"] as? String,
               let build = Int(buildString) else {
-            log.error("Could not read version info from Info.plist at: \(infoPlistURL.path)")
+            log.error("Could not read version info from Info.plist in: \(bundleURL.path)")
             return nil
         }
 

@@ -86,13 +86,36 @@ final class PrivilegedHelperCoordinator {
     }
 
     private final class ContinuationCompletion: Sendable {
-        private let didComplete = OSAllocatedUnfairLock(initialState: false)
+        private struct State {
+            var didComplete = false
+            var timeoutTask: Task<(), Never>?
+        }
 
+        private let state = OSAllocatedUnfairLock(initialState: State())
+
+        /// Returns true only for the first caller, and cancels the timeout.
         func tryComplete() -> Bool {
-            didComplete.withLock { didComplete in
-                guard !didComplete else { return false }
-                didComplete = true
-                return true
+            let (isFirst, timeoutTask) = state.withLock { state -> (Bool, Task<(), Never>?) in
+                guard !state.didComplete else { return (false, nil) }
+                state.didComplete = true
+                defer { state.timeoutTask = nil }
+                return (true, state.timeoutTask)
+            }
+
+            timeoutTask?.cancel()
+            return isFirst
+        }
+
+        func setTimeoutTask(_ task: Task<(), Never>) {
+            let didComplete = state.withLock { state in
+                if !state.didComplete {
+                    state.timeoutTask = task
+                }
+                return state.didComplete
+            }
+
+            if didComplete {
+                task.cancel()
             }
         }
     }
@@ -161,12 +184,10 @@ final class PrivilegedHelperCoordinator {
     private func performXPCOperation(connection: NSXPCConnection, operation: PrivilegedOperation) async throws {
         try await withCheckedThrowingContinuation { continuation in
             let completion = ContinuationCompletion()
-            var timeoutTask: Task<(), Never>?
 
             // Keep completion synchronous so competing callbacks cannot resume more than once.
             let finish: (Result<(), Error>) -> () = { result in
                 guard completion.tryComplete() else { return }
-                timeoutTask?.cancel()
                 connection.interruptionHandler = nil
                 connection.invalidationHandler = nil
                 switch result {
@@ -195,16 +216,8 @@ final class PrivilegedHelperCoordinator {
                 return
             }
 
-            // NSXPC reports remote failures via callbacks; direct throwing proxy calls can raise uncaught Objective-C exceptions.
-            operation.invoke(on: proxy) { error in
-                if let error {
-                    finish(.failure(PrivilegedHelperCoordinatorError.helperReported(error.localizedDescription)))
-                } else {
-                    finish(.success(()))
-                }
-            }
-
-            timeoutTask = Task {
+            // Set up before invoking, since the reply can arrive first
+            completion.setTimeoutTask(Task {
                 do {
                     try await Task.sleep(for: self.operationTimeout)
                 } catch {
@@ -213,6 +226,15 @@ final class PrivilegedHelperCoordinator {
 
                 self.log.warn("Privileged helper \(operation.name) timed out during shared session")
                 finish(.failure(PrivilegedHelperCoordinatorError.helperFailed(details: "\(operation.name) timed out")))
+            })
+
+            // NSXPC reports remote failures via callbacks; direct throwing proxy calls can raise uncaught Objective-C exceptions.
+            operation.invoke(on: proxy) { error in
+                if let error {
+                    finish(.failure(PrivilegedHelperCoordinatorError.helperReported(error.localizedDescription)))
+                } else {
+                    finish(.success(()))
+                }
             }
         }
     }
