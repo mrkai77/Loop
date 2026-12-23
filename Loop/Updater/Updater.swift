@@ -157,7 +157,7 @@ final class Updater: ObservableObject {
 
     private func makeUpdatesEnabledObserver() -> Task<(), Never>? {
         Task {
-            for await _ in Defaults.updates(.updatesEnabled) {
+            for await _ in Defaults.updates(.updatesEnabled, initial: false) {
                 guard !Task.isCancelled else { break }
 
                 updatesEnabled = Updater.checkIfUpdatesEnabled()
@@ -165,6 +165,8 @@ final class Updater: ObservableObject {
                 log.info("Updates enabled status changed to: \(updatesEnabled)")
 
                 if updatesEnabled {
+                    self.updateCheckerTask?.cancel()
+                    self.includeDevelopmentVersionsObserver?.cancel()
                     self.updateCheckerTask = makeUpdateCheckerTask()
                     self.includeDevelopmentVersionsObserver = makeIncludeDevelopmentVersionsObserver()
                 } else {

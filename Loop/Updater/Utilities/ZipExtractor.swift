@@ -14,13 +14,9 @@ enum ZipExtractor {
     /// Extracts a ZIP file to a temporary directory
     /// - Parameters:
     ///   - zipURL: URL of the ZIP file to extract
-    ///   - cancellationCheck: Optional closure to check if operation should be cancelled
     /// - Returns: URL of the temporary directory containing extracted contents
     /// - Throws: `UpdateError` if extraction fails
-    static func extract(
-        from zipURL: URL,
-        cancellationCheck: (() throws -> ())? = nil
-    ) throws -> URL {
+    static func extract(from zipURL: URL) throws -> URL {
         log.info("Extracting update from: \(zipURL.path)")
 
         try validateZipFile(zipURL)
@@ -30,7 +26,7 @@ enum ZipExtractor {
 
         do {
             try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-            try performExtraction(from: zipURL, to: tempDir, cancellationCheck: cancellationCheck)
+            try performExtraction(from: zipURL, to: tempDir)
             try verifyExtractionContainsAppBundle(tempDir)
             return tempDir
         } catch {
@@ -72,17 +68,13 @@ enum ZipExtractor {
 
     // MARK: - Extraction
 
-    private static func performExtraction(
-        from zipURL: URL,
-        to destinationURL: URL,
-        cancellationCheck: (() throws -> ())?
-    ) throws {
+    private static func performExtraction(from zipURL: URL, to destinationURL: URL) throws {
         log.info("Extracting ZIP archive: \(zipURL.lastPathComponent)")
 
         let archive = try Archive(url: zipURL, accessMode: .read)
 
         for entry in archive where !entry.path.contains(/__MACOSX/) {
-            try cancellationCheck?()
+            try Task.checkCancellation()
             _ = try archive.extract(entry, to: destinationURL.appendingPathComponent(entry.path))
         }
 

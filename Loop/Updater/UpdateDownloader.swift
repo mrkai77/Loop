@@ -5,34 +5,19 @@
 //  Created by Kami on 2026-01-22.
 //
 
-import AppKit
 import Foundation
+import os
 import Scribe
 
 @Loggable
-final class UpdateDownloader: NSObject {
-    // MARK: - Properties
-
-    private var urlSession: URLSession?
-    private var downloadTask: URLSessionDownloadTask?
-    private var progressClosure: (@MainActor (UpdateProgress) -> ())?
-    private var completionClosure: ((Result<URL, Error>) -> ())?
+@MainActor
+final class UpdateDownloader {
     private(set) var isDownloading = false
-    private var performanceTracker: PerformanceTracker = .init()
     private var loopSupportDirectory: URL { LoopSupportPaths.loopDirectory(homeDirectory: FileManager.default.homeDirectoryForCurrentUser) }
-
-    deinit {
-        downloadTask?.cancel()
-        downloadTask = nil
-        urlSession?.invalidateAndCancel()
-        urlSession = nil
-    }
-
-    // MARK: - Public Interface
 
     func downloadUpdate(
         manifest: UpdateManifest,
-        progress: @escaping @MainActor (UpdateProgress) -> ()
+        progress: @escaping @MainActor @Sendable (UpdateProgress) -> ()
     ) async throws -> URL {
         guard !isDownloading else {
             throw DownloadError.downloadInProgress
@@ -49,39 +34,8 @@ final class UpdateDownloader: NSObject {
             withIntermediateDirectories: true
         )
 
-        return try await withCheckedThrowingContinuation { continuation in
-            setupDownload(url: downloadURL, progress: progress) { result in
-                switch result {
-                case let .success(success):
-                    continuation.resume(returning: success)
-                case let .failure(failure):
-                    continuation.resume(throwing: failure)
-                }
-            }
-        }
-    }
-
-    func cancel() {
-        log.info("Cancelling download")
-        isDownloading = false
-        downloadTask?.cancel()
-
-        Task {
-            await cleanup()
-        }
-    }
-
-    // MARK: - Private Implementation
-
-    private func setupDownload(
-        url: URL,
-        progress: @escaping @MainActor (UpdateProgress) -> (),
-        completion: @escaping (Result<URL, Error>) -> ()
-    ) {
         isDownloading = true
-        progressClosure = progress
-        completionClosure = completion
-        performanceTracker.reset()
+        defer { isDownloading = false }
 
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30.0
@@ -89,174 +43,71 @@ final class UpdateDownloader: NSObject {
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.httpMaximumConnectionsPerHost = 1
 
-        urlSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
-        downloadTask = urlSession?.downloadTask(with: url)
-        downloadTask?.resume()
-    }
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
 
-    private nonisolated func handleDownloadCompletion(at location: URL, originalURL: URL) {
-        log.info("Download completed - Temp Location: \(location.path)")
+        let progressObserver = DownloadProgressObserver { fraction, received, expected in
+            Task { @MainActor in
+                // Updates that arrive after the download returns would move the bar backwards
+                guard self.isDownloading else { return }
+                progress(UpdateProgress(phase: .downloading, percentage: fraction, bytesDownloaded: received, totalBytes: expected))
+            }
+        }
+        defer { progressObserver.stop() }
 
-        var finalURL: URL
-
+        let temporaryURL: URL
+        let response: URLResponse
         do {
-            finalURL = try FileOperations.moveDownloadedFile(
-                from: location,
-                originalURL: originalURL,
-                to: loopSupportDirectory
-            )
-            try FileValidator.validateDownloadedFile(at: finalURL)
-        } catch {
-            handleError(error)
-            return
-        }
-
-        // Now that the file has been moved synchronously, we can launch a task to complete the update.
-
-        Task {
-            do {
-                try await handleCompletion(with: finalURL)
-            } catch {
-                handleError(error)
-            }
-        }
-    }
-
-    private func handleCompletion(with url: URL) async throws {
-        completionClosure?(.success(url))
-        await cleanup()
-    }
-
-    private func handleError(_ error: Error) {
-        completionClosure?(.failure(error))
-        Task { await cleanup() }
-    }
-
-    @MainActor
-    private func cleanup() async {
-        isDownloading = false
-        downloadTask?.cancel()
-        downloadTask = nil
-        urlSession?.invalidateAndCancel()
-        urlSession = nil
-        progressClosure = nil
-        completionClosure = nil
-        performanceTracker.reset()
-    }
-}
-
-// MARK: URLSessionDownloadDelegate
-
-extension UpdateDownloader: URLSessionDownloadDelegate {
-    nonisolated func urlSession(
-        _: URLSession,
-        downloadTask: URLSessionDownloadTask,
-        didFinishDownloadingTo location: URL
-    ) {
-        if let httpResponse = downloadTask.response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-            handleError(DownloadError.networkError(.init(URLError.Code(rawValue: httpResponse.statusCode))))
-            return
-        }
-
-        guard let originalURL = downloadTask.originalRequest?.url else {
-            handleError(DownloadError.missingOriginalURL)
-            return
-        }
-
-        handleDownloadCompletion(at: location, originalURL: originalURL)
-    }
-
-    nonisolated func urlSession(
-        _: URLSession,
-        downloadTask _: URLSessionDownloadTask,
-        didWriteData bytesWritten: Int64,
-        totalBytesWritten: Int64,
-        totalBytesExpectedToWrite: Int64
-    ) {
-        Task { @MainActor in
-            guard self.isDownloading else { return }
-
-            let progress = self.performanceTracker.updateProgress(
-                bytesWritten: bytesWritten,
-                totalBytesWritten: totalBytesWritten,
-                totalBytesExpectedToWrite: totalBytesExpectedToWrite
-            )
-
-            self.progressClosure?(progress)
-        }
-    }
-
-    nonisolated func urlSession(
-        _: URLSession,
-        task _: URLSessionTask,
-        didCompleteWithError error: Error?
-    ) {
-        guard let error else { return }
-
-        Task {
-            guard self.isDownloading else { return }
-
+            (temporaryURL, response) = try await session.download(from: downloadURL, delegate: progressObserver)
+        } catch let error as URLError {
             log.error("Download failed: \(error.localizedDescription)")
-
-            let downloadError: DownloadError = (error as? URLError).map(DownloadError.networkError) ?? .unknown(error)
-            self.handleError(downloadError)
+            throw DownloadError.networkError(error)
+        } catch {
+            log.error("Download failed: \(error.localizedDescription)")
+            throw DownloadError.unknown(error)
         }
+
+        if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+            try? FileManager.default.removeItem(at: temporaryURL)
+            throw DownloadError.networkError(.init(URLError.Code(rawValue: httpResponse.statusCode)))
+        }
+
+        log.info("Download completed - Temp Location: \(temporaryURL.path)")
+
+        let finalURL = try FileOperations.moveDownloadedFile(
+            from: temporaryURL,
+            originalURL: downloadURL,
+            to: loopSupportDirectory
+        )
+        try FileValidator.validateDownloadedFile(at: finalURL)
+        return finalURL
     }
 }
 
-// MARK: - PerformanceTracker
+// MARK: - DownloadProgressObserver
 
-private struct PerformanceTracker {
-    private var lastProgressUpdate: Date?
-    private var speedSamples: CircularBuffer<Double> = .init(capacity: 5)
+/// Async downloads don't send `didWriteData` to their task delegate, so progress comes from the task's `Progress` instead.
+private final class DownloadProgressObserver: NSObject, URLSessionTaskDelegate, Sendable {
+    private let observation = OSAllocatedUnfairLock<NSKeyValueObservation?>(uncheckedState: nil)
+    private let report: @Sendable (_ fraction: Double, _ received: Int64, _ expected: Int64) -> ()
 
-    mutating func reset() {
-        lastProgressUpdate = Date()
-        speedSamples.clear()
+    init(report: @escaping @Sendable (_ fraction: Double, _ received: Int64, _ expected: Int64) -> ()) {
+        self.report = report
     }
 
-    mutating func updateProgress(
-        bytesWritten: Int64,
-        totalBytesWritten: Int64,
-        totalBytesExpectedToWrite: Int64
-    ) -> UpdateProgress {
-        let now = Date()
-        let percentage = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
-
-        // Update speed calculation
-        if let lastUpdate = lastProgressUpdate {
-            let timeDelta = now.timeIntervalSince(lastUpdate)
-            if timeDelta > 0.5 { // Update every 500ms
-                let speed = Double(bytesWritten) / timeDelta / 1_048_576 // MB/s
-                speedSamples.append(speed)
-                lastProgressUpdate = now
-            }
-        } else {
-            lastProgressUpdate = now
+    func urlSession(_: URLSession, didCreateTask task: URLSessionTask) {
+        let report = report
+        let newObservation = task.progress.observe(\.fractionCompleted) { progress, _ in
+            report(progress.fractionCompleted, task.countOfBytesReceived, task.countOfBytesExpectedToReceive)
         }
-
-        let downloadSpeed = calculateAverageSpeed()
-        let estimatedTimeRemaining = calculateETA(speed: downloadSpeed, remainingBytes: totalBytesExpectedToWrite - totalBytesWritten)
-
-        return UpdateProgress(
-            phase: .downloading,
-            percentage: percentage,
-            bytesDownloaded: totalBytesWritten,
-            totalBytes: totalBytesExpectedToWrite,
-            estimatedTimeRemaining: estimatedTimeRemaining,
-            downloadSpeed: downloadSpeed
-        )
+        observation.withLockUnchecked { $0 = newObservation }
     }
 
-    private func calculateAverageSpeed() -> Double? {
-        let samples = speedSamples.elements
-        guard !samples.isEmpty else { return nil }
-        return samples.reduce(0, +) / Double(samples.count)
-    }
-
-    private func calculateETA(speed: Double?, remainingBytes: Int64) -> TimeInterval? {
-        guard let speed, speed > 0 else { return nil }
-        return Double(remainingBytes) / (speed * 1_048_576)
+    func stop() {
+        observation.withLockUnchecked { observation in
+            observation?.invalidate()
+            observation = nil
+        }
     }
 }
 
@@ -315,7 +166,6 @@ enum DownloadError: LocalizedError {
     case insufficientDiskSpace(available: Int64, required: Int64)
     case fileValidationFailed(String)
     case networkError(URLError)
-    case missingOriginalURL
     case unknown(Error)
 
     var errorDescription: String? {
@@ -334,34 +184,8 @@ enum DownloadError: LocalizedError {
             return "File validation failed: \(reason)"
         case let .networkError(urlError):
             return "Network error: \(urlError.localizedDescription)"
-        case .missingOriginalURL:
-            return "Download task is missing its original URL"
         case let .unknown(error):
             return "Unknown error: \(error.localizedDescription)"
         }
-    }
-}
-
-// MARK: - CircularBuffer
-
-private struct CircularBuffer<T> {
-    private var buffer: [T] = []
-    private let capacity: Int
-
-    init(capacity: Int) {
-        self.capacity = capacity
-    }
-
-    var elements: [T] { buffer }
-
-    mutating func append(_ element: T) {
-        buffer.append(element)
-        if buffer.count > capacity {
-            buffer.removeFirst()
-        }
-    }
-
-    mutating func clear() {
-        buffer.removeAll()
     }
 }

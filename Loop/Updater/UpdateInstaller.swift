@@ -24,7 +24,6 @@ actor UpdateInstaller {
     private let fileManager: FileManager
     private let privilegedHelperCoordinator: PrivilegedHelperCoordinator
 
-    private var isCancelled = false
     private var relocateToApplications = false
     private var installedAppURL: URL = Bundle.main.bundleURL
     private var installationPermissionState: InstallationPermissionState = .writable
@@ -106,17 +105,12 @@ actor UpdateInstaller {
         }
     }
 
-    func cancel() async {
-        log.warn("Cancelling installation")
-        isCancelled = true
-    }
-
     // MARK: - Pre-Installation Safety Checks
 
     private func performPreInstallationChecks(manifest: UpdateManifest) async throws {
         log.info("Performing pre-installation safety checks")
 
-        try checkCancellation()
+        try Task.checkCancellation()
 
         let checks: [(String, () async throws -> ())] = [
             ("disk space", { try await self.verifyDiskSpace(manifest: manifest) }),
@@ -331,7 +325,7 @@ actor UpdateInstaller {
     // MARK: - Download Verification
 
     private func verifyDownloadIntegrity(_ downloadURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing comprehensive download verification")
 
         // Basic file existence and readability
@@ -370,14 +364,14 @@ actor UpdateInstaller {
     // MARK: - Extraction
 
     private func extract(_ downloadURL: URL) async throws -> URL {
-        try checkCancellation()
-        return try ZipExtractor.extract(from: downloadURL, cancellationCheck: checkCancellation)
+        try Task.checkCancellation()
+        return try ZipExtractor.extract(from: downloadURL)
     }
 
     // MARK: - Extraction Integrity Verification
 
     private func verifyExtractionIntegrity(_ extractedURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing extraction integrity verification")
 
         // Find and verify app bundle
@@ -505,7 +499,7 @@ actor UpdateInstaller {
     // MARK: - Safe Installation
 
     private func performSafeInstallation(from extractedURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
         log.info("Performing safe installation")
 
         let appBundle = try BundleUtilities.findAppBundle(in: extractedURL)
@@ -841,7 +835,7 @@ actor UpdateInstaller {
     }
 
     private func copyToStaging(from sourceURL: URL, to stagingURL: URL) throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.debug("Copying application to staging area")
 
@@ -857,7 +851,7 @@ actor UpdateInstaller {
     }
 
     private func verifyStaged(_ stagingURL: URL, manifest: UpdateManifest) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.debug("Verifying staged application")
 
@@ -884,7 +878,7 @@ actor UpdateInstaller {
     }
 
     private func atomicSwap(staged stagingURL: URL, current currentURL: URL) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.info("Starting atomic swap")
         log.info("Current app: \(currentURL.path)")
@@ -911,7 +905,7 @@ actor UpdateInstaller {
         current currentURL: URL,
         session: PrivilegedHelperCoordinator.PrivilegedSession
     ) async throws {
-        try checkCancellation()
+        try Task.checkCancellation()
 
         log.info("Starting privileged atomic swap")
         log.info("Current app: \(currentURL.path)")
@@ -1194,7 +1188,6 @@ actor UpdateInstaller {
     // MARK: - Final Verification
 
     private func performFinalVerification(manifest: UpdateManifest) async throws {
-        try checkCancellation()
         log.info("Performing comprehensive installation verification")
 
         // Verify app can be read
@@ -1262,12 +1255,6 @@ actor UpdateInstaller {
     }
 
     // MARK: - Utility Methods
-
-    private func checkCancellation() throws {
-        guard !isCancelled else {
-            throw UpdateError.installationFailed("Installation cancelled")
-        }
-    }
 
     private func getAvailableDiskSpace() throws -> Int64 {
         let attributes = try fileManager.attributesOfFileSystem(forPath: NSHomeDirectory())
