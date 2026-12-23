@@ -480,8 +480,22 @@ actor UpdateInstaller {
             throw UpdateError.installationFailed("Code signature object creation failed: \(message)")
         }
 
-        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, nil)
+        let requirement: SecRequirement?
+        do {
+            requirement = try CodeSigningIdentity.sameTeamRequirement()
+        } catch {
+            throw UpdateError.installationFailed("Couldn't create the code signing requirement: \(error.localizedDescription)")
+        }
+
+        if requirement == nil {
+            log.warn("\(Bundle.main.appName) has no team ID, so the update's signer isn't checked")
+        }
+
+        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, requirement)
         guard validationStatus == errSecSuccess else {
+            if validationStatus == errSecCSReqFailed {
+                throw UpdateError.installationFailed("\(appBundle.lastPathComponent) isn't signed by \(Bundle.main.appName)'s developer")
+            }
             let message = securityErrorMessage(for: validationStatus)
             throw UpdateError.installationFailed("Code signature validation failed: \(message)")
         }
@@ -1000,6 +1014,7 @@ actor UpdateInstaller {
 
     private func performSwapOperation(current: URL, staged: URL, backupBundle: URL) async throws {
         let currentExists = fileManager.fileExists(atPath: current.path)
+        var swappedInOneStep = false
 
         do {
             if currentExists {
@@ -1015,14 +1030,23 @@ actor UpdateInstaller {
                     try fileManager.removeItem(at: backupBundle)
                 }
 
-                try fileManager.moveItem(at: current, to: backupBundle)
+                do {
+                    try BundleExchange.swap(current, staged)
+                    swappedInOneStep = true
+
+                    // The old app is now at the staging path
+                    try fileManager.moveItem(at: staged, to: backupBundle)
+                } catch where !swappedInOneStep {
+                    log.warn("Couldn't swap in one step, moving instead: \(error.localizedDescription)")
+                    try fileManager.moveItem(at: current, to: backupBundle)
+                    try fileManager.moveItem(at: staged, to: current)
+                }
                 log.info("Current app backed up to: \(backupBundle.path)")
             } else {
                 log.info("No existing app at destination, installing staged app directly")
+                try fileManager.moveItem(at: staged, to: current)
             }
 
-            log.info("Moving staged app to current location...")
-            try fileManager.moveItem(at: staged, to: current)
             log.info("New app installed at: \(current.path)")
 
             // Verify the atomic swap was successful
@@ -1035,7 +1059,10 @@ actor UpdateInstaller {
             log.error("Staged exists: \(fileManager.fileExists(atPath: staged.path))")
             log.error("Backup exists: \(fileManager.fileExists(atPath: backupBundle.path))")
 
-            if currentExists, fileManager.fileExists(atPath: backupBundle.path) {
+            if swappedInOneStep, fileManager.fileExists(atPath: staged.path) {
+                try BundleExchange.swap(current, staged)
+                log.info("Swapped the old app back into place")
+            } else if currentExists, fileManager.fileExists(atPath: backupBundle.path) {
                 try restoreFromRollbackSnapshot(currentURL: current, backupBundleURL: backupBundle)
             }
             throw error

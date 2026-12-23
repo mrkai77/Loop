@@ -92,6 +92,8 @@
 		2A6A87F22F4D20F4004E995D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				PrivilegedHelper/BundleExchange.swift,
+				PrivilegedHelper/CodeSigningIdentity.swift,
 				PrivilegedHelper/LoopSupportPaths.swift,
 				PrivilegedHelper/PrivilegedHelperConstants.swift,
 				PrivilegedHelper/PrivilegedHelperProtocol.swift,

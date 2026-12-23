@@ -447,8 +447,20 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             )
         }
 
+        let requirement: SecRequirement?
+        do {
+            requirement = try CodeSigningIdentity.sameTeamRequirement()
+        } catch {
+            throw bundleValidationFailure(
+                operation: operation,
+                rollbackID: rollbackID,
+                path: bundleURL.path,
+                reason: "Couldn't create the code signing requirement: \(error.localizedDescription)"
+            )
+        }
+
         let validationFlags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures)
-        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, nil)
+        let validationStatus = SecStaticCodeCheckValidity(staticCode, validationFlags, requirement)
         guard validationStatus == errSecSuccess else {
             throw bundleValidationFailure(
                 operation: operation,
@@ -595,6 +607,54 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             log.success("Removed existing backup at \(backupBundleURL.path)")
         }
 
+        do {
+            try BundleExchange.swap(currentURL, stagedURL)
+        } catch {
+            log.warn("Couldn't swap in one step, moving instead: \(error.localizedDescription)")
+            try performMovingSwap(
+                currentURL: currentURL,
+                stagedURL: stagedURL,
+                backupBundleURL: backupBundleURL,
+                backupUID: backupUID,
+                backupGID: backupGID
+            )
+            return
+        }
+        log.success("Swapped staged app into current location")
+
+        // The old app is now at the staging path
+        do {
+            try applyRootOwnershipRecursively(at: currentURL)
+            log.success("Applied root ownership to installed app")
+            try fileManager.moveItem(at: stagedURL, to: backupBundleURL)
+            log.success("Moved old app to backup location")
+        } catch {
+            log.warn("Finishing the swap failed; swapping the old app back")
+
+            do {
+                try BundleExchange.swap(currentURL, stagedURL)
+                try applyOwnershipRecursively(at: stagedURL, uid: backupUID, gid: backupGID)
+                log.success("Swapped the old app back into place")
+            } catch {
+                log.error("Swapping the old app back failed: \(error.localizedDescription)")
+            }
+
+            throw error
+        }
+
+        try applyOwnershipRecursively(at: backupBundleURL, uid: backupUID, gid: backupGID)
+        log.success("Applied client ownership to backup")
+        log.success("Privileged atomic swap completed")
+    }
+
+    /// Moves the current app aside and the staged app in, for when they can't be swapped in one step.
+    private func performMovingSwap(
+        currentURL: URL,
+        stagedURL: URL,
+        backupBundleURL: URL,
+        backupUID: uid_t,
+        backupGID: gid_t
+    ) throws {
         try fileManager.moveItem(at: currentURL, to: backupBundleURL)
         log.success("Moved current app to backup location")
         try applyOwnershipRecursively(at: backupBundleURL, uid: backupUID, gid: backupGID)
