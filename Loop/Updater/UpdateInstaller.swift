@@ -398,18 +398,12 @@ actor UpdateInstaller {
         try BundleUtilities.verifyBundleStructure(appBundle)
 
         // Check Info.plist
-        let infoPlistURL = appBundle.appendingPathComponent("Contents/Info.plist")
-        guard let plist = NSDictionary(contentsOf: infoPlistURL) else {
+        guard let plist = BundleUtilities.infoDictionary(of: appBundle) else {
             throw UpdateError.installationFailed("Could not read Info.plist")
         }
 
-        // Validate basic bundle properties
-        guard let bundleIdentifier = plist["CFBundleIdentifier"] as? String, !bundleIdentifier.isEmpty else {
-            throw UpdateError.installationFailed("Invalid CFBundleIdentifier")
-        }
-
-        guard let packageType = plist["CFBundlePackageType"] as? String, packageType == "APPL" else {
-            throw UpdateError.installationFailed("Invalid CFBundlePackageType")
+        guard BundleUtilities.isSameApp(at: appBundle, bundleIdentifier: Bundle.main.bundleIdentifier) else {
+            throw UpdateError.installationFailed("\(appBundle.lastPathComponent) isn’t a copy of \(Bundle.main.appName)")
         }
 
         // Validate executable
@@ -669,7 +663,7 @@ actor UpdateInstaller {
     private func canReplace(_ url: URL) -> Bool {
         guard fileManager.fileExists(atPath: url.path) else { return true }
         return fileManager.isWritableFile(atPath: url.path)
-            && AppLocation.isSameApp(at: url, bundleIdentifier: Bundle.main.bundleIdentifier)
+            && BundleUtilities.isSameApp(at: url, bundleIdentifier: Bundle.main.bundleIdentifier)
     }
 
     private func canWrite(to directory: URL) -> Bool {
@@ -706,7 +700,7 @@ actor UpdateInstaller {
             return
         }
 
-        guard AppLocation.isSameApp(at: canonicalSource, bundleIdentifier: Bundle.main.bundleIdentifier) else {
+        guard BundleUtilities.isSameApp(at: canonicalSource, bundleIdentifier: Bundle.main.bundleIdentifier) else {
             log.warn("Skipping relocation cleanup because \(canonicalSource.path) isn't a copy of this app")
             return
         }
@@ -1086,12 +1080,7 @@ actor UpdateInstaller {
             log.debug("Backup bundle structure verified")
 
             // Verify backup has a valid Info.plist and version
-            let backupInfoPlistURL = backupBundle.appendingPathComponent("Contents/Info.plist")
-            guard fileManager.fileExists(atPath: backupInfoPlistURL.path) else {
-                throw UpdateError.installationFailed("Atomic swap verification failed: Backup app Info.plist not found")
-            }
-
-            guard let backupPlist = NSDictionary(contentsOf: backupInfoPlistURL),
+            guard let backupPlist = BundleUtilities.infoDictionary(of: backupBundle),
                   let backupVersion = backupPlist["CFBundleShortVersionString"] as? String,
                   !backupVersion.isEmpty else {
                 throw UpdateError.installationFailed("Atomic swap verification failed: Backup app version information is invalid")
@@ -1112,12 +1101,7 @@ actor UpdateInstaller {
         log.debug("New app bundle structure verified")
 
         // Verify new app has a valid Info.plist and version
-        let infoPlistURL = current.appendingPathComponent("Contents/Info.plist")
-        guard fileManager.fileExists(atPath: infoPlistURL.path) else {
-            throw UpdateError.installationFailed("Atomic swap verification failed: New app Info.plist not found")
-        }
-
-        guard let plist = NSDictionary(contentsOf: infoPlistURL),
+        guard let plist = BundleUtilities.infoDictionary(of: current),
               let version = plist["CFBundleShortVersionString"] as? String,
               !version.isEmpty else {
             throw UpdateError.installationFailed("Atomic swap verification failed: New app version information is invalid")
@@ -1344,16 +1328,6 @@ enum AppLocation: CustomStringConvertible, Equatable {
         var info = statfs()
         guard statfs(path, &info) == 0 else { return false }
         return info.f_flags & UInt32(MNT_RDONLY) != 0
-    }
-
-    static func isSameApp(at url: URL, bundleIdentifier: String?) -> Bool {
-        guard let bundleIdentifier,
-              let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")),
-              info["CFBundlePackageType"] as? String == "APPL"
-        else {
-            return false
-        }
-        return info["CFBundleIdentifier"] as? String == bundleIdentifier
     }
 
     private typealias CreateOriginalPathForURL = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
