@@ -793,16 +793,15 @@ actor UpdateInstaller {
         let stagingURL = stagingRootDirectory
             .appendingPathComponent("\(destinationURL.lastPathComponent).staging", isDirectory: true)
 
+        var swapAttempted = false
         do {
-            try await executeAtomicInstallationSteps(
-                source: sourceURL,
-                staging: stagingURL,
-                destination: destinationURL,
-                manifest: manifest
-            )
+            try copyToStaging(from: sourceURL, to: stagingURL)
+            try await verifyStaged(stagingURL, manifest: manifest)
+            swapAttempted = true
+            try await atomicSwap(staged: stagingURL, current: destinationURL)
             log.info("Atomic installation completed successfully")
         } catch {
-            try? fileManager.removeItem(at: stagingURL)
+            removeStagingCopy(at: stagingURL, manifest: manifest, swapAttempted: swapAttempted)
             throw error
         }
     }
@@ -816,10 +815,12 @@ actor UpdateInstaller {
         let stagingURL = stagingRootDirectory
             .appendingPathComponent("\(destinationURL.lastPathComponent).staging", isDirectory: true)
 
+        var swapAttempted = false
         do {
             try copyToStaging(from: sourceURL, to: stagingURL)
             log.info("Verifying staged application immediately before privileged swap")
             try await verifyStaged(stagingURL, manifest: manifest)
+            swapAttempted = true
             try await atomicSwapPrivileged(
                 staged: stagingURL,
                 current: destinationURL,
@@ -827,20 +828,21 @@ actor UpdateInstaller {
             )
             log.success("Privileged atomic installation completed successfully")
         } catch {
-            try? fileManager.removeItem(at: stagingURL)
+            removeStagingCopy(at: stagingURL, manifest: manifest, swapAttempted: swapAttempted)
             throw error
         }
     }
 
-    private func executeAtomicInstallationSteps(
-        source: URL,
-        staging: URL,
-        destination: URL,
-        manifest: UpdateManifest
-    ) async throws {
-        try copyToStaging(from: source, to: staging)
-        try await verifyStaged(staging, manifest: manifest)
-        try await atomicSwap(staged: staging, current: destination)
+    /// Removes the staged update, unless a failed swap left the previous version there instead.
+    private func removeStagingCopy(at stagingURL: URL, manifest: UpdateManifest, swapAttempted: Bool) {
+        guard fileManager.fileExists(atPath: stagingURL.path) else { return }
+
+        guard !swapAttempted || (try? BundleUtilities.verifyVersionMatches(bundleURL: stagingURL, manifest: manifest)) != nil else {
+            log.warn("Staging holds the previous version after a failed swap; leaving it at \(stagingURL.path)")
+            return
+        }
+
+        try? fileManager.removeItem(at: stagingURL)
     }
 
     private func copyToStaging(from sourceURL: URL, to stagingURL: URL) throws {

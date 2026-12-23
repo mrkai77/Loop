@@ -624,16 +624,15 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
 
         // The old app is now at the staging path
         do {
-            try applyRootOwnershipRecursively(at: currentURL)
-            log.success("Applied root ownership to installed app")
+            try applyOwnershipRecursively(at: stagedURL, uid: backupUID, gid: backupGID)
             try fileManager.moveItem(at: stagedURL, to: backupBundleURL)
             log.success("Moved old app to backup location")
         } catch {
-            log.warn("Finishing the swap failed; swapping the old app back")
+            log.warn("Backing up the old app failed; swapping it back")
 
             do {
                 try BundleExchange.swap(currentURL, stagedURL)
-                try applyOwnershipRecursively(at: stagedURL, uid: backupUID, gid: backupGID)
+                try applyRootOwnershipRecursively(at: currentURL)
                 log.success("Swapped the old app back into place")
             } catch {
                 log.error("Swapping the old app back failed: \(error.localizedDescription)")
@@ -642,9 +641,32 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             throw error
         }
 
-        try applyOwnershipRecursively(at: backupBundleURL, uid: backupUID, gid: backupGID)
-        log.success("Applied client ownership to backup")
+        do {
+            try applyRootOwnershipRecursively(at: currentURL)
+            log.success("Applied root ownership to installed app")
+        } catch {
+            log.warn("Applying root ownership failed; restoring the old app from backup")
+            restoreBackupAfterFailedSwap(currentURL: currentURL, backupBundleURL: backupBundleURL)
+            throw error
+        }
+
         log.success("Privileged atomic swap completed")
+    }
+
+    private func restoreBackupAfterFailedSwap(currentURL: URL, backupBundleURL: URL) {
+        do {
+            if fileManager.fileExists(atPath: currentURL.path) {
+                try fileManager.removeItem(at: currentURL)
+                log.info("Removed partially installed app before rollback restore")
+            }
+
+            try fileManager.moveItem(at: backupBundleURL, to: currentURL)
+            log.info("Moved backup app back into current location")
+            try applyRootOwnershipRecursively(at: currentURL)
+            log.success("Rollback to backup completed")
+        } catch {
+            log.error("Rollback to backup failed: \(error.localizedDescription)")
+        }
     }
 
     /// Moves the current app aside and the staged app in, for when they can't be swapped in one step.
@@ -667,21 +689,7 @@ final class PrivilegedHelper: NSObject, PrivilegedHelperProtocol {
             log.success("Applied root ownership to installed app")
         } catch {
             log.warn("Swap failed after backup move; attempting rollback")
-
-            do {
-                if fileManager.fileExists(atPath: currentURL.path) {
-                    try fileManager.removeItem(at: currentURL)
-                    log.info("Removed partially installed app before rollback restore")
-                }
-
-                try fileManager.moveItem(at: backupBundleURL, to: currentURL)
-                log.info("Moved backup app back into current location")
-                try applyRootOwnershipRecursively(at: currentURL)
-                log.success("Rollback to backup completed")
-            } catch {
-                log.error("Rollback to backup failed: \(error.localizedDescription)")
-            }
-
+            restoreBackupAfterFailedSwap(currentURL: currentURL, backupBundleURL: backupBundleURL)
             throw error
         }
 
