@@ -295,7 +295,14 @@ final class Updater: ObservableObject {
 
         installState = .installing
 
-        guard await installer.prepareInstallLocation() else {
+        let shouldInstall: Bool
+        do {
+            shouldInstall = try await installer.prepareInstall(manifest: manifest)
+        } catch {
+            throw failInstall(error)
+        }
+
+        guard shouldInstall else {
             progressBar = 0
             installState = .ready
             throw CancellationError()
@@ -322,11 +329,15 @@ final class Updater: ObservableObject {
 
             log.success("Update installed successfully")
         } catch {
-            log.error("Update installation failed: \(error)")
-            progressBar = 0
-            installState = .failed(error)
-            throw error
+            throw failInstall(error)
         }
+    }
+
+    private func failInstall(_ error: Error) -> Error {
+        log.error("Update installation failed: \(error)")
+        progressBar = 0
+        installState = .failed(error)
+        return error
     }
 
     func relaunchAfterUpdate() async {

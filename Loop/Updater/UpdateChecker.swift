@@ -82,9 +82,14 @@ actor UpdateChecker {
             return nil
         }
 
-        // Extract checksum from asset digest (format: "sha256:checksum")
-        let zipChecksum = asset.digest?.replacing(/sha256:/, with: "") ?? ""
-        log.debug("Asset digest: \(asset.digest ?? "none"), extracted checksum: \(zipChecksum)")
+        // Without a digest the download can't be verified, so it would only fail after downloading
+        guard let digest = asset.digest, digest.hasPrefix("sha256:") else {
+            log.error("ZIP asset has no SHA-256 digest: \(asset.digest ?? "none")")
+            return nil
+        }
+
+        let zipChecksum = String(digest.dropFirst("sha256:".count))
+        log.debug("Asset digest: \(digest), extracted checksum: \(zipChecksum)")
 
         let compatibility = extractCompatibilityRequirements(from: release.body)
 

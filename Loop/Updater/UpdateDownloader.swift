@@ -85,7 +85,7 @@ final class UpdateDownloader: NSObject {
 
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30.0
-        config.timeoutIntervalForResource = 30.0 * 2
+        config.timeoutIntervalForResource = 60 * 60
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.httpMaximumConnectionsPerHost = 1
 

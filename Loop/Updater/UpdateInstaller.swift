@@ -54,36 +54,32 @@ actor UpdateInstaller {
     ) async throws {
         log.info("Starting installation of update: \(manifest.version)")
 
-        // Step 1: Pre-installation verification
-        try await performPreInstallationChecks(manifest: manifest)
-        await progress(UpdateProgress(phase: .checking, percentage: 1.0 / 8.0))
-
-        // Step 2: Verify download integrity
+        // Step 1: Verify download integrity
         try await verifyDownloadIntegrity(downloadURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .downloading, percentage: 2.0 / 8.0))
+        await progress(UpdateProgress(phase: .downloading, percentage: 1.0 / 7.0))
 
-        // Step 3: Extract and verify
+        // Step 2: Extract and verify
         let extractedURL = try await extract(downloadURL)
-        await progress(UpdateProgress(phase: .extracting, percentage: 3.0 / 8.0))
+        await progress(UpdateProgress(phase: .extracting, percentage: 2.0 / 7.0))
 
-        // Step 4: Verify extraction integrity
+        // Step 3: Verify extraction integrity
         try await verifyExtractionIntegrity(extractedURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .verifying, percentage: 4.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 3.0 / 7.0))
 
-        // Step 5: Perform safe installation
+        // Step 4: Perform safe installation
         try await performSafeInstallation(from: extractedURL, manifest: manifest)
-        await progress(UpdateProgress(phase: .installing, percentage: 5.0 / 8.0))
+        await progress(UpdateProgress(phase: .installing, percentage: 4.0 / 7.0))
 
-        // Step 6: Comprehensive verification
+        // Step 5: Comprehensive verification
         try await performFinalVerification(manifest: manifest)
-        await progress(UpdateProgress(phase: .verifying, percentage: 6.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 5.0 / 7.0))
 
-        // Step 7: Cleanup
+        // Step 6: Cleanup
         try await performSafeCleanup(extractedURL, downloadURL)
-        await progress(UpdateProgress(phase: .cleaning, percentage: 7.0 / 8.0))
+        await progress(UpdateProgress(phase: .cleaning, percentage: 6.0 / 7.0))
 
         try performPreRestartSafetyChecks()
-        await progress(UpdateProgress(phase: .verifying, percentage: 8.0 / 8.0))
+        await progress(UpdateProgress(phase: .verifying, percentage: 7.0 / 7.0))
 
         log.success("Installation completed successfully")
     }
@@ -142,8 +138,13 @@ actor UpdateInstaller {
         log.success("All pre-installation safety checks passed")
     }
 
-    /// Returns false when the user cancels the update.
-    func prepareInstallLocation() async -> Bool {
+    /// Runs the checks that don't need the download, then asks where to install; returns false when the user cancels.
+    func prepareInstall(manifest: UpdateManifest) async throws -> Bool {
+        try await performPreInstallationChecks(manifest: manifest)
+        return await prepareInstallLocation()
+    }
+
+    private func prepareInstallLocation() async -> Bool {
         let location = AppLocation.current
 
         switch location {
@@ -216,11 +217,11 @@ actor UpdateInstaller {
         return alert.runModal() == .alertFirstButtonReturn
     }
 
-    private func verifyDiskSpace(manifest _: UpdateManifest) async throws {
+    private func verifyDiskSpace(manifest: UpdateManifest) async throws {
         log.info("Verifying disk space requirements")
 
         let currentAppSize = try fileManager.calculateDirectorySize(Bundle.main.bundleURL)
-        let requiredSpace = currentAppSize * 3 // Current app + backup + new app
+        let requiredSpace = currentAppSize * 3 + manifest.size // Current app + backup + new app, plus the download
 
         let availableSpace = try getAvailableDiskSpace()
 
@@ -514,6 +515,9 @@ actor UpdateInstaller {
         } else {
             // Pre-installation verification (checks current running app)
             try await verifyPreInstallationState()
+
+            // Permissions were checked before the download, so check again in case they changed since
+            try await verifyInstallationPermissions()
 
             // Perform atomic installation to current location
             let currentAppURL = Bundle.main.bundleURL
