@@ -252,6 +252,14 @@ actor UpdateInstaller {
             return
         }
 
+        // Moving the bundle aside needs write access to the bundle itself, not just its folder.
+        guard fileManager.isWritableFile(atPath: currentAppURL.path) else {
+            installationPermissionState = permissionStateForRestrictedInstallLocation(
+                baseReason: "No write permissions to application bundle: \(currentAppURL.path)"
+            )
+            return
+        }
+
         let testFile = parentDirectory.appendingPathComponent("loop_permission_test_\(UUID().uuidString)")
 
         do {
