@@ -76,6 +76,11 @@ final class Updater: ObservableObject {
         return Defaults[.updatesEnabled]
     }
 
+    /// Moving Loop needs the user's consent, so it never happens unattended.
+    static func installsAutomatically(enabled: Bool, location: AppLocation) -> Bool {
+        enabled && !location.requiresRelocation
+    }
+
     static func canInstallAutomatically(isActive: Bool, windows: [NSWindow]) -> Bool {
         // MenuBarExtra keeps a non-key status bar window visible even when Loop is idle.
         !isActive && windows.allSatisfy { window in
@@ -89,7 +94,7 @@ final class Updater: ObservableObject {
 
         if updateState == .available {
             // If automatic updates are enabled, never auto-present the update window
-            if automaticallyUpdate {
+            if Self.installsAutomatically(enabled: automaticallyUpdate, location: .current) {
                 if Self.canInstallAutomatically(isActive: NSApp.isActive, windows: NSApp.windows) {
                     log.info("Automatic updates enabled, installing update...")
                     Task {
@@ -105,6 +110,10 @@ final class Updater: ObservableObject {
                 }
 
                 return
+            }
+
+            if automaticallyUpdate {
+                log.info("Loop has to move to the Applications folder to update. Skipping automatic installation.")
             }
 
             shouldAutoPresentUpdateWindow = true
@@ -269,6 +278,11 @@ final class Updater: ObservableObject {
 
     /// Downloads the update from GitHub and installs it
     func downloadAndInstallUpdate() async throws {
+        guard installState != .installing else {
+            log.warn("Ignoring install request while another install is in progress")
+            throw CancellationError()
+        }
+
         guard let manifest = updateManifest else {
             let error = UpdateError.installationFailed(
                 "No update information is available. Please check for updates again and retry."
@@ -280,6 +294,12 @@ final class Updater: ObservableObject {
         }
 
         installState = .installing
+
+        guard await installer.prepareInstallLocation() else {
+            progressBar = 0
+            installState = .ready
+            throw CancellationError()
+        }
 
         log.info("Installing update: \(manifest.version)")
 

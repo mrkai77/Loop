@@ -126,8 +126,7 @@ actor UpdateInstaller {
             ("disk space", { try await self.verifyDiskSpace(manifest: manifest) }),
             ("current app integrity", { try await self.verifyCurrentAppIntegrity() }),
             ("installation permissions", { try await self.verifyInstallationPermissions() }),
-            ("conflicting processes", { try await self.checkForConflictingRunningProcesses() }),
-            ("app location", { try await self.checkAppLocationAndOfferRelocation() })
+            ("conflicting processes", { try await self.checkForConflictingRunningProcesses() })
         ]
 
         for (checkName, check) in checks {
@@ -143,36 +142,77 @@ actor UpdateInstaller {
         log.success("All pre-installation safety checks passed")
     }
 
-    private func checkAppLocationAndOfferRelocation() async throws {
+    /// Returns false when the user cancels the update.
+    func prepareInstallLocation() async -> Bool {
         let location = AppLocation.current
 
         switch location {
         case .systemApplications, .userApplications:
             log.info("App is in Applications folder: \(location)")
             relocateToApplications = false
+        case .translocated, .readOnlyVolume:
+            log.warn("App can't be updated in place: \(location)")
+
+            guard await askUserForRequiredRelocation(location) else {
+                log.info("User cancelled the update instead of moving to the Applications folder")
+                return false
+            }
+
+            log.info("User chose to install to Applications folder")
+            relocateToApplications = true
         case let .other(path):
             log.warn("App is not in Applications folder: \(path)")
 
-            let shouldRelocate = await askUserForRelocation()
-
-            if shouldRelocate {
+            switch await askUserForRelocation() {
+            case .install:
                 log.info("User chose to install to Applications folder")
                 relocateToApplications = true
-            } else {
+            case .keep:
                 log.info("User chose to keep current location. Update will install to: \(path)")
                 relocateToApplications = false
+            case .cancel:
+                log.info("User cancelled the update from the relocation prompt")
+                return false
             }
         }
+
+        return true
+    }
+
+    private enum RelocationChoice {
+        case install, keep, cancel
     }
 
     @MainActor
-    private func askUserForRelocation() async -> Bool {
+    private func askUserForRelocation() async -> RelocationChoice {
         let alert = NSAlert()
         alert.messageText = String(localized: "Move to Applications Folder?")
         alert.informativeText = String(localized: "\(Bundle.main.appName) isn’t in your Applications folder. Would you like to install the update to your Applications folder instead?")
         alert.alertStyle = .informational
         alert.addButton(withTitle: String(localized: "Install in Applications Folder"))
         alert.addButton(withTitle: String(localized: "Keep in Current Location"))
+        alert.addButton(withTitle: String(localized: "Cancel Update"))
+
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: return .install
+        case .alertSecondButtonReturn: return .keep
+        default: return .cancel
+        }
+    }
+
+    @MainActor
+    private func askUserForRequiredRelocation(_ location: AppLocation) async -> Bool {
+        let appName = Bundle.main.appName
+        let alert = NSAlert()
+        alert.messageText = String(localized: "\(appName) Can’t Be Updated Here", comment: "Alert title when the app runs from a location it can't update. %@ is the app’s name.")
+        alert.informativeText = if case .translocated = location {
+            String(localized: "\(appName) is running from the location it was downloaded to, so it can’t be updated there. The update will be installed in your Applications folder instead.", comment: "Alert text when macOS runs the app from a temporary copy of where it was downloaded. %@ is the app’s name.")
+        } else {
+            String(localized: "\(appName) is running from a disk image or another location that can’t be changed, so it can’t be updated there. The update will be installed in your Applications folder instead.", comment: "Alert text when the app runs from a disk image or other read-only location. %@ is the app’s name.")
+        }
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: String(localized: "Install in Applications Folder"))
+        alert.addButton(withTitle: String(localized: "Cancel Update"))
         return alert.runModal() == .alertFirstButtonReturn
     }
 
@@ -552,16 +592,8 @@ actor UpdateInstaller {
     ) async throws {
         log.info("Installing to Applications folder")
 
-        let sourceAppURL = LoopSupportPaths.canonical(Bundle.main.bundleURL)
-        let userAppsURL = LoopSupportPaths.canonical(
-            fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
-        )
-        let destinationURL = LoopSupportPaths.canonical(
-            userAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
-        )
-
-        // Create ~/Applications if needed
-        try fileManager.createDirectory(at: userAppsURL, withIntermediateDirectories: true)
+        let sourceAppURL = relocationCleanupSource()
+        let destinationURL = try relocationDestination()
 
         // Reuse the same staging + swap path used for regular updates so only swap
         // operations touch locations outside Loop's support directory.
@@ -587,11 +619,72 @@ actor UpdateInstaller {
         log.success("Successfully installed to Applications folder")
     }
 
+    private func relocationCleanupSource() -> URL? {
+        switch AppLocation.current {
+        case .translocated:
+            guard let originalURL = AppLocation.originalURL(forTranslocated: Bundle.main.bundleURL) else {
+                log.warn("Couldn't resolve the original location of the translocated app; it won't be moved to the Trash")
+                return nil
+            }
+            return LoopSupportPaths.canonical(originalURL)
+        case .readOnlyVolume:
+            log.info("App is on a read-only volume; its copy won't be moved to the Trash")
+            return nil
+        case .systemApplications, .userApplications, .other:
+            return LoopSupportPaths.canonical(Bundle.main.bundleURL)
+        }
+    }
+
+    private func relocationDestination() throws -> URL {
+        let systemAppsURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        let systemDestinationURL = systemAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
+
+        if canReplace(systemDestinationURL), canWrite(to: systemAppsURL) {
+            log.info("Relocating to /Applications")
+            return LoopSupportPaths.canonical(systemDestinationURL)
+        }
+
+        let userAppsURL = LoopSupportPaths.canonical(
+            fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
+        )
+        let userDestinationURL = userAppsURL.appendingPathComponent("Loop.app", isDirectory: true)
+
+        guard canReplace(userDestinationURL) else {
+            throw UpdateError.installationFailed("\(userDestinationURL.path) is another app or can't be replaced")
+        }
+
+        try fileManager.createDirectory(at: userAppsURL, withIntermediateDirectories: true)
+        log.info("/Applications can't be used without elevation; relocating to \(userAppsURL.path)")
+        return LoopSupportPaths.canonical(userDestinationURL)
+    }
+
+    private func canReplace(_ url: URL) -> Bool {
+        guard fileManager.fileExists(atPath: url.path) else { return true }
+        return fileManager.isWritableFile(atPath: url.path)
+            && AppLocation.isSameApp(at: url, bundleIdentifier: Bundle.main.bundleIdentifier)
+    }
+
+    private func canWrite(to directory: URL) -> Bool {
+        guard fileManager.isWritableFile(atPath: directory.path) else { return false }
+
+        let testFile = directory.appendingPathComponent("loop_permission_test_\(UUID().uuidString)")
+        defer { try? fileManager.removeItem(at: testFile) }
+
+        do {
+            try "test".write(to: testFile, atomically: false, encoding: .utf8)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     private func cleanupOldRelocatedCopyIfNeeded(
-        source sourceAppURL: URL,
+        source sourceAppURL: URL?,
         destination destinationURL: URL,
         cleanupSession: PrivilegedHelperCoordinator.PrivilegedSession?
     ) async {
+        guard let sourceAppURL else { return }
+
         let canonicalSource = LoopSupportPaths.canonical(sourceAppURL)
         let canonicalDestination = LoopSupportPaths.canonical(destinationURL)
 
@@ -602,6 +695,11 @@ actor UpdateInstaller {
 
         guard fileManager.fileExists(atPath: canonicalSource.path) else {
             log.debug("Skipping relocation cleanup because source app copy no longer exists at \(canonicalSource.path)")
+            return
+        }
+
+        guard AppLocation.isSameApp(at: canonicalSource, bundleIdentifier: Bundle.main.bundleIdentifier) else {
+            log.warn("Skipping relocation cleanup because \(canonicalSource.path) isn't a copy of this app")
             return
         }
 
@@ -1183,14 +1281,29 @@ actor UpdateInstaller {
 
 // MARK: - AppLocation
 
-enum AppLocation: CustomStringConvertible {
+enum AppLocation: CustomStringConvertible, Equatable {
     case systemApplications
     case userApplications
     case other(String)
+    /// Gatekeeper is running a quarantined copy from a read-only App Translocation mount.
+    case translocated(String)
+    case readOnlyVolume(String)
 
     static var current: AppLocation {
         let bundlePath = Bundle.main.bundlePath
-        let userAppsPath = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path
+        return classify(
+            bundlePath: bundlePath,
+            homeDirectory: FileManager.default.homeDirectoryForCurrentUser.path,
+            isOnReadOnlyVolume: isOnReadOnlyVolume(bundlePath)
+        )
+    }
+
+    static func classify(bundlePath: String, homeDirectory: String, isOnReadOnlyVolume: Bool) -> AppLocation {
+        if isOnReadOnlyVolume {
+            return bundlePath.contains("/AppTranslocation/") ? .translocated(bundlePath) : .readOnlyVolume(bundlePath)
+        }
+
+        let userAppsPath = (homeDirectory as NSString).appendingPathComponent("Applications")
         let systemAppsPath = "/Applications"
 
         if bundlePath.hasPrefix(systemAppsPath) {
@@ -1202,11 +1315,48 @@ enum AppLocation: CustomStringConvertible {
         }
     }
 
+    var requiresRelocation: Bool {
+        switch self {
+        case .translocated, .readOnlyVolume: true
+        case .systemApplications, .userApplications, .other: false
+        }
+    }
+
     var description: String {
         switch self {
         case .systemApplications: "/Applications"
         case .userApplications: "~/Applications"
         case let .other(path): path
+        case let .translocated(path): "\(path) (translocated)"
+        case let .readOnlyVolume(path): "\(path) (read-only volume)"
         }
+    }
+
+    static func isOnReadOnlyVolume(_ path: String) -> Bool {
+        var info = statfs()
+        guard statfs(path, &info) == 0 else { return false }
+        return info.f_flags & UInt32(MNT_RDONLY) != 0
+    }
+
+    static func isSameApp(at url: URL, bundleIdentifier: String?) -> Bool {
+        guard let bundleIdentifier,
+              let info = NSDictionary(contentsOf: url.appendingPathComponent("Contents/Info.plist")),
+              info["CFBundlePackageType"] as? String == "APPL"
+        else {
+            return false
+        }
+        return info["CFBundleIdentifier"] as? String == bundleIdentifier
+    }
+
+    private typealias CreateOriginalPathForURL = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
+
+    /// Uses the private `SecTranslocateCreateOriginalPathForURL`.
+    static func originalURL(forTranslocated url: URL) -> URL? {
+        guard let handle = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY) else { return nil }
+        defer { dlclose(handle) }
+
+        guard let symbol = dlsym(handle, "SecTranslocateCreateOriginalPathForURL") else { return nil }
+        let createOriginalPath = unsafeBitCast(symbol, to: CreateOriginalPathForURL.self)
+        return createOriginalPath(url as CFURL, nil)?.takeRetainedValue() as URL?
     }
 }

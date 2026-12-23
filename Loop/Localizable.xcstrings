@@ -356,6 +356,95 @@
         }
       }
     },
+    "%@ Can’t Be Updated Here" : {
+      "comment" : "Alert title when the app runs from a location it can't update. %@ is the app’s name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "لا يمكن تحديث %@ هنا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ kann hier nicht aktualisiert werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Can’t Be Updated Here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ no se puede actualizar aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible de mettre à jour %@ ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile aggiornare %@ qui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@をここでアップデートできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@을(를) 여기에서 업데이트할 수 없음"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ kan hier niet worden bijgewerkt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można zaktualizować %@ w tym miejscu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não é possível atualizar o %@ aqui"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Невозможно обновить %@ здесь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法在此处更新%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法在此處更新%@"
+          }
+        }
+      }
+    },
     "%@ couldn’t install the update at %@ (%@). Would you like to install this update in your Applications folder instead?" : {
       "comment" : "Informative text displayed in an alert when the Loop is unable to install an update due to insufficient administrator permissions. The first argument is the name of the main app. The second argument is the path where the update failed to install. The third argument is the error.",
       "localizations" : {
@@ -530,6 +619,184 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "只有在%@處於後台時才會安裝更新。"
+          }
+        }
+      }
+    },
+    "%@ is running from a disk image or another location that can’t be changed, so it can’t be updated there. The update will be installed in your Applications folder instead." : {
+      "comment" : "Alert text when the app runs from a disk image or other read-only location. %@ is the app’s name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يعمل %@ من صورة قرص أو من موقع آخر لا يمكن تغييره، لذا لا يمكن تحديثه هناك. سيتم تثبيت التحديث في مجلد التطبيقات بدلاً من ذلك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ wird von einem Festplattenimage oder einem anderen Ort ausgeführt, der nicht geändert werden kann, und kann dort nicht aktualisiert werden. Das Update wird stattdessen im Programme-Ordner installiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is running from a disk image or another location that can’t be changed, so it can’t be updated there. The update will be installed in your Applications folder instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ se está ejecutando desde una imagen de disco u otra ubicación que no se puede modificar, por lo que no se puede actualizar allí. La actualización se instalará en tu carpeta Aplicaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ s’exécute depuis une image disque ou un autre emplacement non modifiable et ne peut donc pas y être mis à jour. La mise à jour sera installée dans votre dossier Applications à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ è in esecuzione da un’immagine disco o da un’altra posizione che non può essere modificata, quindi non può essere aggiornato lì. L’aggiornamento verrà installato nella cartella Applicazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@はディスクイメージまたは変更できない場所から実行されているため、その場所ではアップデートできません。代わりにアプリケーションフォルダにアップデートがインストールされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) 디스크 이미지 또는 변경할 수 없는 다른 위치에서 실행 중이므로 그곳에서 업데이트할 수 없습니다. 대신 응용 프로그램 폴더에 업데이트가 설치됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ draait vanaf een schijfkopie of een andere locatie die niet kan worden gewijzigd en kan daar niet worden bijgewerkt. De update wordt in plaats daarvan in je Applications-folder geïnstalleerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ działa z obrazu dysku lub innej lokalizacji, której nie można zmienić, więc nie można go tam zaktualizować. Aktualizacja zostanie zainstalowana w folderze Aplikacje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O %@ está sendo executado a partir de uma imagem de disco ou de outro local que não pode ser alterado, por isso não pode ser atualizado lá. A atualização será instalada na sua pasta Aplicativos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ запущен с образа диска или из другого места, которое нельзя изменить, поэтому его нельзя там обновить. Вместо этого обновление будет установлено в папку «Приложения»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@正在从磁盘映像或其他无法更改的位置运行，因此无法在该位置更新。更新将改为安装到你的应用程序文件夹中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@正在從磁碟映像檔或其他無法變更的位置執行，因此無法在該位置更新。更新將改為安裝到你的應用程式資料夾中。"
+          }
+        }
+      }
+    },
+    "%@ is running from the location it was downloaded to, so it can’t be updated there. The update will be installed in your Applications folder instead." : {
+      "comment" : "Alert text when macOS runs the app from a temporary copy of where it was downloaded. %@ is the app’s name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يعمل %@ من الموقع الذي تم تنزيله إليه، لذا لا يمكن تحديثه هناك. سيتم تثبيت التحديث في مجلد التطبيقات بدلاً من ذلك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ wird von dem Ort ausgeführt, an den es geladen wurde, und kann dort nicht aktualisiert werden. Das Update wird stattdessen im Programme-Ordner installiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is running from the location it was downloaded to, so it can’t be updated there. The update will be installed in your Applications folder instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ se está ejecutando desde la ubicación en la que se descargó, por lo que no se puede actualizar allí. La actualización se instalará en tu carpeta Aplicaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ s’exécute depuis l’emplacement où il a été téléchargé et ne peut donc pas y être mis à jour. La mise à jour sera installée dans votre dossier Applications à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ è in esecuzione dalla posizione in cui è stato scaricato, quindi non può essere aggiornato lì. L’aggiornamento verrà installato nella cartella Applicazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@はダウンロードされた場所から実行されているため、その場所ではアップデートできません。代わりにアプリケーションフォルダにアップデートがインストールされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) 다운로드된 위치에서 실행 중이므로 그곳에서 업데이트할 수 없습니다. 대신 응용 프로그램 폴더에 업데이트가 설치됩니다."
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ draait vanaf de locatie waar het is gedownload en kan daar niet worden bijgewerkt. De update wordt in plaats daarvan in je Applications-folder geïnstalleerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ działa z lokalizacji, do której został pobrany, więc nie można go tam zaktualizować. Aktualizacja zostanie zainstalowana w folderze Aplikacje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O %@ está sendo executado no local em que foi baixado, por isso não pode ser atualizado lá. A atualização será instalada na sua pasta Aplicativos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ запущен из места, куда он был загружен, поэтому его нельзя там обновить. Вместо этого обновление будет установлено в папку «Приложения»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@正在从下载位置运行，因此无法在该位置更新。更新将改为安装到你的应用程序文件夹中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@正在從下載位置執行，因此無法在該位置更新。更新將改為安裝到你的應用程式資料夾中。"
           }
         }
       }
