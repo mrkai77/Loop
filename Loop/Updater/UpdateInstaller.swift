@@ -637,7 +637,7 @@ actor UpdateInstaller {
             }
 
             timeout = Task {
-                guard (try? await Task.sleep(for: .seconds(30))) != nil else { return }
+                guard await (try? Task.sleep(for: .seconds(30))) != nil else { return }
                 log.warn("Gatekeeper scan took too long; not waiting for it")
                 process.terminate()
                 finish(nil)
