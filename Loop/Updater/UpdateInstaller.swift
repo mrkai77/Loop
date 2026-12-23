@@ -7,6 +7,7 @@
 
 import AppKit
 import Foundation
+import os
 import Scribe
 import Security
 
@@ -595,8 +596,57 @@ actor UpdateInstaller {
 
         // Post-installation verification
         try await verifyPostInstallationState(manifest: manifest)
+        await runGatekeeperScan(on: installedAppURL)
 
         log.success("Safe installation completed")
+    }
+
+    /// Runs Gatekeeper's check now, like Sparkle, so the relaunch doesn't show "Verifying…". Failures are only logged.
+    private func runGatekeeperScan(on appURL: URL) async {
+        // gktool is unreliable before macOS 14.4: https://github.com/sparkle-project/Sparkle/issues/2491
+        guard #available(macOS 14.4, *) else { return }
+
+        let gktoolURL = URL(fileURLWithPath: "/usr/bin/gktool")
+        guard fileManager.isExecutableFile(atPath: gktoolURL.path) else { return }
+
+        let process = Process()
+        process.executableURL = gktoolURL
+        process.arguments = ["scan", appURL.path]
+
+        var timeout: Task<(), Never>?
+        defer { timeout?.cancel() }
+
+        let status: Int32? = await withCheckedContinuation { continuation in
+            // Resumes once, whether gktool exits or the timeout gives up on it
+            let resumed = OSAllocatedUnfairLock(initialState: false)
+            let finish: @Sendable (Int32?) -> () = { status in
+                let isFirst = resumed.withLock { resumed in
+                    defer { resumed = true }
+                    return !resumed
+                }
+                if isFirst { continuation.resume(returning: status) }
+            }
+
+            process.terminationHandler = { finish($0.terminationStatus) }
+            do {
+                try process.run()
+            } catch {
+                log.warn("Couldn't run gktool: \(error.localizedDescription)")
+                finish(nil)
+                return
+            }
+
+            timeout = Task {
+                guard (try? await Task.sleep(for: .seconds(30))) != nil else { return }
+                log.warn("Gatekeeper scan took too long; not waiting for it")
+                process.terminate()
+                finish(nil)
+            }
+        }
+
+        if let status, status != 0 {
+            log.warn("gktool exited with status \(status)")
+        }
     }
 
     private func performRelocationInstall(
