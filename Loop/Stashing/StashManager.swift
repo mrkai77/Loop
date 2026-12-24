@@ -511,19 +511,20 @@ private extension StashManager {
         let mouseLocation = NSEvent.mouseLocation.flipY(screen: NSScreen.screens[0])
         let windows = getZSortedStashedWindows()
 
+        // Other displays can each have a revealed window, so keep checking those after one is kept or revealed
+        var hasRevealedWindow = false
         for window in windows {
             if store.isWindowRevealed(window.window.cgWindowID) {
                 if await shouldHide(window: window, for: mouseLocation) {
                     await hideWindow(window)
                 } else {
-                    break
+                    hasRevealedWindow = true
                 }
-            } else if await isMouseOverStashed(window: window, location: mouseLocation) {
+            } else if !hasRevealedWindow, await isMouseOverStashed(window: window, location: mouseLocation) {
                 // The cursor is over the topmost stashed window that should be revealed
-                // revealWindow will move it on screen and hide any other revealed window.
+                // revealWindow will move it on screen and hide any other revealed window on its desktop.
                 await revealWindow(window)
-                // Only one window per desktop can be revealed at a time, so stop processing.
-                break
+                hasRevealedWindow = true
             }
         }
     }
@@ -539,22 +540,21 @@ private extension StashManager {
             let mouseLocation = NSEvent.mouseLocation.flipY(screen: NSScreen.screens[0])
             let windows = getZSortedStashedWindows()
 
+            // Other displays can each have a revealed window, so keep checking those after one is kept or revealed
+            var hasRevealedWindow = false
             for window in windows {
                 if store.isWindowRevealed(window.window.cgWindowID) {
                     if appWindow.cgWindowID != window.window.cgWindowID,
                        await !isMouseOverStashed(window: window, location: mouseLocation) {
                         await hideWindow(window, shouldUnfocus: false) // No need to unfocus, since the user already did that
                     } else {
-                        break
+                        hasRevealedWindow = true
                     }
-                } else {
-                    if appWindow.cgWindowID == window.window.cgWindowID {
-                        // The stashed window has been activated through non-mouse means (e.g. Spotlight, cmd+tab etc.)
-                        // revealWindow will move it on screen and hide any other revealed window.
-                        await revealWindow(window)
-                        // Only one window per desktop can be revealed at a time, so stop processing.
-                        break
-                    }
+                } else if !hasRevealedWindow, appWindow.cgWindowID == window.window.cgWindowID {
+                    // The stashed window has been activated through non-mouse means (e.g. Spotlight, cmd+tab etc.)
+                    // revealWindow will move it on screen and hide any other revealed window on its desktop.
+                    await revealWindow(window)
+                    hasRevealedWindow = true
                 }
             }
         }

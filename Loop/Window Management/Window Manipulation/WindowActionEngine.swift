@@ -6,6 +6,7 @@
 //
 
 import Defaults
+import os
 import Scribe
 import SwiftUI
 
@@ -23,6 +24,13 @@ final class WindowActionEngine {
 
     @MainActor
     private var actionTasks: [CGWindowID: Task<Result, any Error>] = [:]
+
+    /// Desktop switches don't record on a window, so cycles of them continue from this instead
+    private let lastDesktopSwitchState = OSAllocatedUnfairLock<WindowAction?>(initialState: nil)
+
+    var lastDesktopSwitch: WindowAction? {
+        lastDesktopSwitchState.withLock { $0 }
+    }
 
     /// Result of applying a window action
     struct Result {
@@ -113,7 +121,10 @@ final class WindowActionEngine {
         }
 
         if direction.switchesDesktop, let destination = direction.spaceDestination {
-            return await SpaceSwitcher.shared.switchDesktop(destination) ? .noOp : .failed
+            guard await SpaceSwitcher.shared.switchDesktop(destination) else { return .failed }
+            let action = context.action
+            lastDesktopSwitchState.withLock { $0 = action }
+            return .noOp
         }
 
         // Cross-space throws

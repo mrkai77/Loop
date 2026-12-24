@@ -242,6 +242,8 @@ final class SpaceSwitcher {
             event.markAsPostedByLoop()
             if #available(macOS 27.0, *) {
                 var valid = DarwinBoolean(false)
+                // The setting can change while Loop runs
+                CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
                 let natural = CFPreferencesGetAppBooleanValue("com.apple.swipescrolldirection" as CFString, kCFPreferencesAnyApplication, &valid)
                 let sign = (right ? -1.0 : 1.0) * (!valid.boolValue || natural ? 1 : -1)
                 double(124, sign * 0.000016)
