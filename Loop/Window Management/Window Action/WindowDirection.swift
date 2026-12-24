@@ -55,6 +55,12 @@ enum WindowDirection: String, CaseIterable, Identifiable, Codable {
     case moveToSpace9 = "MoveToSpace9", moveToSpace10 = "MoveToSpace10", moveToSpace11 = "MoveToSpace11", moveToSpace12 = "MoveToSpace12"
     case moveToSpace13 = "MoveToSpace13", moveToSpace14 = "MoveToSpace14", moveToSpace15 = "MoveToSpace15", moveToSpace16 = "MoveToSpace16"
 
+    case switchToPreviousSpace = "SwitchToPreviousSpace", switchToNextSpace = "SwitchToNextSpace"
+    case switchToSpace1 = "SwitchToSpace1", switchToSpace2 = "SwitchToSpace2", switchToSpace3 = "SwitchToSpace3", switchToSpace4 = "SwitchToSpace4"
+    case switchToSpace5 = "SwitchToSpace5", switchToSpace6 = "SwitchToSpace6", switchToSpace7 = "SwitchToSpace7", switchToSpace8 = "SwitchToSpace8"
+    case switchToSpace9 = "SwitchToSpace9", switchToSpace10 = "SwitchToSpace10", switchToSpace11 = "SwitchToSpace11", switchToSpace12 = "SwitchToSpace12"
+    case switchToSpace13 = "SwitchToSpace13", switchToSpace14 = "SwitchToSpace14", switchToSpace15 = "SwitchToSpace15", switchToSpace16 = "SwitchToSpace16"
+
     // Size Adjustment
     case larger = "Larger", smaller = "Smaller"
     case scaleUp = "ScaleUp", scaleDown = "ScaleDown"
@@ -86,7 +92,7 @@ enum WindowDirection: String, CaseIterable, Identifiable, Codable {
     static var verticalThirds: [WindowDirection] { [.topThird, .topTwoThirds, .verticalCenterThird, .bottomTwoThirds, .bottomThird] }
     static var horizontalFourths: [WindowDirection] { [.firstFourth, .secondFourth, .thirdFourth, .fourthFourth, .leftThreeFourths, .rightThreeFourths] }
     static var screenSwitching: [WindowDirection] { [.nextScreen, .previousScreen, .leftScreen, .rightScreen, .topScreen, .bottomScreen] }
-    static var spaceSwitching: [WindowDirection] {
+    static var desktopMoves: [WindowDirection] {
         [
             .nextSpace, .previousSpace,
             .moveToSpace1, .moveToSpace2, .moveToSpace3, .moveToSpace4,
@@ -96,8 +102,17 @@ enum WindowDirection: String, CaseIterable, Identifiable, Codable {
         ]
     }
 
-    static var relativeSpaceSwitching: [WindowDirection] { [.nextSpace, .previousSpace] }
-    static var numberedSpaceSwitching: [WindowDirection] { Array(spaceSwitching.dropFirst(relativeSpaceSwitching.count)) }
+    static var desktopSwitches: [WindowDirection] {
+        [
+            .switchToNextSpace, .switchToPreviousSpace,
+            .switchToSpace1, .switchToSpace2, .switchToSpace3, .switchToSpace4,
+            .switchToSpace5, .switchToSpace6, .switchToSpace7, .switchToSpace8,
+            .switchToSpace9, .switchToSpace10, .switchToSpace11, .switchToSpace12,
+            .switchToSpace13, .switchToSpace14, .switchToSpace15, .switchToSpace16
+        ]
+    }
+
+    static var spaceSwitching: [WindowDirection] { desktopMoves + desktopSwitches }
 
     static var sizeAdjustment: [WindowDirection] { [.larger, .smaller, .scaleUp, .scaleDown] }
     static var shrink: [WindowDirection] { [.shrinkTop, .shrinkBottom, .shrinkRight, .shrinkLeft, .shrinkHorizontal, .shrinkVertical] }
@@ -109,12 +124,15 @@ enum WindowDirection: String, CaseIterable, Identifiable, Codable {
     // Computed properties for checking conditions
     var isNoOp: Bool { [.noSelection, .noAction].contains(self) }
     var willChangeScreen: Bool { WindowDirection.screenSwitching.contains(self) }
+    var switchesDesktop: Bool { rawValue.hasPrefix("SwitchTo") }
     var willChangeSpace: Bool { WindowDirection.spaceSwitching.contains(self) }
     var willAdjustSize: Bool { WindowDirection.sizeAdjustment.contains(self) }
     var willShrink: Bool { WindowDirection.shrink.contains(self) }
     var willGrow: Bool { WindowDirection.grow.contains(self) }
     var willMove: Bool { WindowDirection.move.contains(self) }
     var willFocusWindow: Bool { WindowDirection.focus.contains(self) }
+    /// Stashing depends on whether a window is stashed, so callers check that themselves
+    var needsWindow: Bool { !(self == .noSelection || willFocusWindow || willChangeScreen || switchesDesktop) }
     var willCenter: Bool { [.center, .macOSCenter, .verticalCenterHalf, .horizontalCenterHalf].contains(self) }
     var isCustomizable: Bool { [.custom, .stash].contains(self) }
 
@@ -219,26 +237,26 @@ enum WindowDirection: String, CaseIterable, Identifiable, Codable {
     }
 
     /// If this direction targets a Mission Control space, returns the resolved destination.
-    var spaceDestination: WindowActionEngine.SpaceDestination? {
+    var spaceDestination: SpaceDestination? {
         switch self {
-        case .nextSpace: .nextSpace
-        case .previousSpace: .previousSpace
-        case .moveToSpace1: .desktop(1)
-        case .moveToSpace2: .desktop(2)
-        case .moveToSpace3: .desktop(3)
-        case .moveToSpace4: .desktop(4)
-        case .moveToSpace5: .desktop(5)
-        case .moveToSpace6: .desktop(6)
-        case .moveToSpace7: .desktop(7)
-        case .moveToSpace8: .desktop(8)
-        case .moveToSpace9: .desktop(9)
-        case .moveToSpace10: .desktop(10)
-        case .moveToSpace11: .desktop(11)
-        case .moveToSpace12: .desktop(12)
-        case .moveToSpace13: .desktop(13)
-        case .moveToSpace14: .desktop(14)
-        case .moveToSpace15: .desktop(15)
-        case .moveToSpace16: .desktop(16)
+        case .nextSpace, .switchToNextSpace: .nextSpace
+        case .previousSpace, .switchToPreviousSpace: .previousSpace
+        case .moveToSpace1, .switchToSpace1: .desktop(1)
+        case .moveToSpace2, .switchToSpace2: .desktop(2)
+        case .moveToSpace3, .switchToSpace3: .desktop(3)
+        case .moveToSpace4, .switchToSpace4: .desktop(4)
+        case .moveToSpace5, .switchToSpace5: .desktop(5)
+        case .moveToSpace6, .switchToSpace6: .desktop(6)
+        case .moveToSpace7, .switchToSpace7: .desktop(7)
+        case .moveToSpace8, .switchToSpace8: .desktop(8)
+        case .moveToSpace9, .switchToSpace9: .desktop(9)
+        case .moveToSpace10, .switchToSpace10: .desktop(10)
+        case .moveToSpace11, .switchToSpace11: .desktop(11)
+        case .moveToSpace12, .switchToSpace12: .desktop(12)
+        case .moveToSpace13, .switchToSpace13: .desktop(13)
+        case .moveToSpace14, .switchToSpace14: .desktop(14)
+        case .moveToSpace15, .switchToSpace15: .desktop(15)
+        case .moveToSpace16, .switchToSpace16: .desktop(16)
         default: nil
         }
     }

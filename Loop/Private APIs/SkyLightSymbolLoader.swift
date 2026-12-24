@@ -50,6 +50,39 @@ extension SkyLightSymbolLoader {
     typealias SLSDefaultConnectionForThreadFunc = @convention(c) () -> SLSConnectionID
     static let SLSDefaultConnectionForThread: SLSDefaultConnectionForThreadFunc? = loadSymbol("SLSDefaultConnectionForThread")
 
+    typealias SLSGetActiveSpaceFunc = @convention(c) (_ cid: SLSConnectionID) -> UInt64
+    static let SLSGetActiveSpace: SLSGetActiveSpaceFunc? = loadSymbol("SLSGetActiveSpace")
+
+    typealias SLSCopyManagedDisplaySpacesFunc = @convention(c) (_ cid: SLSConnectionID) -> Unmanaged<CFArray>?
+    static let SLSCopyManagedDisplaySpaces: SLSCopyManagedDisplaySpacesFunc? = loadSymbol("SLSCopyManagedDisplaySpaces")
+
+    typealias SLSCopyActiveMenuBarDisplayIdentifierFunc = @convention(c) (_ cid: SLSConnectionID) -> Unmanaged<CFString>?
+    static let SLSCopyActiveMenuBarDisplayIdentifier: SLSCopyActiveMenuBarDisplayIdentifierFunc? = loadSymbol("SLSCopyActiveMenuBarDisplayIdentifier")
+
+    /// Fills in the character, key code and modifier flags bound to a symbolic hotkey
+    typealias SLSGetSymbolicHotKeyValueFunc = @convention(c) (
+        _ hotKey: Int32,
+        _ outCharacter: UnsafeMutablePointer<UInt16>,
+        _ outKeyCode: UnsafeMutablePointer<UInt16>,
+        _ outModifiers: UnsafeMutablePointer<UInt32>
+    ) -> CGError
+    static let SLSGetSymbolicHotKeyValue: SLSGetSymbolicHotKeyValueFunc? = loadSymbol("SLSGetSymbolicHotKeyValue")
+
+    typealias SLSIsSymbolicHotKeyEnabledFunc = @convention(c) (_ hotKey: Int32) -> Bool
+    static let SLSIsSymbolicHotKeyEnabled: SLSIsSymbolicHotKeyEnabledFunc? = loadSymbol("SLSIsSymbolicHotKeyEnabled")
+
+    typealias SLSSetSymbolicHotKeyEnabledFunc = @convention(c) (_ hotKey: Int32, _ enabled: Bool) -> CGError
+    static let SLSSetSymbolicHotKeyEnabled: SLSSetSymbolicHotKeyEnabledFunc? = loadSymbol("SLSSetSymbolicHotKeyEnabled")
+
+    typealias SLEventCreateDataFunc = @convention(c) (_ allocator: CFAllocator?, _ event: CGEvent) -> Unmanaged<CFData>?
+    static let SLEventCreateData: SLEventCreateDataFunc? = loadSymbol("SLEventCreateData")
+
+    typealias SLEventCreateFromDataFunc = @convention(c) (_ allocator: CFAllocator?, _ data: CFData) -> Unmanaged<CGEvent>?
+    static let SLEventCreateFromData: SLEventCreateFromDataFunc? = loadSymbol("SLEventCreateFromData")
+
+    typealias SLSCopySpacesForWindowsFunc = @convention(c) (_ cid: SLSConnectionID, _ mask: Int32, _ windows: CFArray) -> Unmanaged<CFArray>?
+    static let SLSCopySpacesForWindows: SLSCopySpacesForWindowsFunc? = loadSymbol("SLSCopySpacesForWindows")
+
     typealias SLSWindowQueryWindowsFunc = @convention(c) (_ cid: SLSConnectionID, _ windows: CFArray?, _ count: UInt32) -> CFTypeRef
     static let SLSWindowQueryWindows: SLSWindowQueryWindowsFunc? = loadSymbol("SLSWindowQueryWindows")
 

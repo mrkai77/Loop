@@ -93,7 +93,7 @@ final class RadialMenuViewModel: ObservableObject {
     }
 
     var radialMenuImage: Image? {
-        if window == nil, !isSettingsPreview {
+        if window == nil, !isSettingsPreview, currentAction.direction.needsWindow {
             Image(systemName: "exclamationmark.triangle")
         } else if let image = currentAction.image {
             image.image

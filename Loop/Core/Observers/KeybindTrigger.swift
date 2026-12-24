@@ -188,7 +188,10 @@ final class KeybindTrigger {
         self.eventMonitor = eventMonitor
     }
 
-    private func handle(_ event: CGEvent) -> ActiveEventMonitor.EventHandling {
+    func handle(_ event: CGEvent) -> ActiveEventMonitor.EventHandling {
+        // Loop's own desktop shortcuts go straight to the Dock without touching keybind state
+        guard !event.isPostedByLoop else { return .forward }
+
         let rawKeyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
         fnKeyState.update(type: event.type, keyCode: rawKeyCode, flags: event.flags)
 

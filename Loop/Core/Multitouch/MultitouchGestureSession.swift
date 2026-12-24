@@ -24,7 +24,8 @@ final class MultitouchGestureSession {
     private(set) var resolvedGesture: GestureBinding?
     /// Kept so an override can hand the stroke back to the radial menu it began as
     private var radialMenuGesture: GestureBinding?
-    private(set) var pendingTargetWindow: Window?
+    /// What Loop opens on once the gesture activates. Nil when no window was found and the action needs one
+    private(set) var pendingTarget: TargetWindow?
     private var activationContext: MultitouchGestureActivationContext?
     /// Set once Loop rejects or abandons the stroke, as the Dock may already be acting on it
     private var isStrokeLocked = false
@@ -57,7 +58,7 @@ final class MultitouchGestureSession {
         ownsGestureBlocker = false
         resolvedGesture = nil
         radialMenuGesture = nil
-        pendingTargetWindow = nil
+        pendingTarget = nil
         activationContext = nil
         if endsStroke {
             isStrokeLocked = false
@@ -83,12 +84,18 @@ final class MultitouchGestureSession {
     func begin(
         activationContext: MultitouchGestureActivationContext,
         gesture: GestureBinding,
-        loopWasAlreadyOpen: Bool
+        loopWasAlreadyOpen: Bool,
+        needsWindow: Bool = true
     ) -> Bool {
         guard shouldAttemptBegin(with: gesture) else { return false }
 
         reset(endsStroke: false)
         self.activationContext = activationContext
+
+        guard !activationContext.startedOverExcludedApp else {
+            reject()
+            return false
+        }
 
         guard activationContext.allows(gesture) else {
             ineligibleGestureIDs.insert(gesture.id)
@@ -96,12 +103,17 @@ final class MultitouchGestureSession {
             return false
         }
 
-        guard activationContext.targetWindow != nil || loopWasAlreadyOpen else {
+        guard activationContext.targetWindow != nil || loopWasAlreadyOpen || !needsWindow else {
             reject()
             return false
         }
 
-        pendingTargetWindow = activationContext.targetWindow
+        pendingTarget = if let window = activationContext.targetWindow, needsWindow || WindowUtility.rejection(for: window) == nil {
+            .window(window)
+        } else {
+            // A window Loop won't act on, like an ignored full-screen one, doesn't stop actions that need none
+            needsWindow ? nil : .noWindow
+        }
         resolvedGesture = gesture
         radialMenuGesture = gesture.kind == .radialMenu ? gesture : nil
         hasGestureBegun = true

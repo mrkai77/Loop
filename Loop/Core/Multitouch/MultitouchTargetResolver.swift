@@ -12,6 +12,8 @@ import SwiftUI
 struct MultitouchGestureActivationContext {
     let targetWindow: Window?
     let startedInTitlebar: Bool
+    /// Excluded apps keep their gestures, so nothing starts over them
+    var startedOverExcludedApp = false
 
     func allows(_ gesture: GestureBinding) -> Bool {
         gesture.effectiveActivationZone == .anywhere || startedInTitlebar
@@ -32,6 +34,7 @@ final class MultitouchTargetResolver {
         /// The window under the cursor, or the focused window without "Resize window under cursor"
         let window: Window?
         let startedInTitlebar: Bool
+        let startedOverExcludedApp: Bool
     }
 
     func reset() {
@@ -55,12 +58,17 @@ final class MultitouchTargetResolver {
 
         return MultitouchGestureActivationContext(
             targetWindow: targetWindow,
-            startedInTitlebar: target.startedInTitlebar
+            startedInTitlebar: target.startedInTitlebar,
+            startedOverExcludedApp: target.startedOverExcludedApp
         )
     }
 
     func isCursorInTitlebar(touchID: Int) -> Bool {
         touchTarget(touchID: touchID).startedInTitlebar
+    }
+
+    func isCursorOverExcludedApp(touchID: Int) -> Bool {
+        touchTarget(touchID: touchID).startedOverExcludedApp
     }
 
     func rememberRepeatableWindow(_ window: Window?, allowsRapidRepeat: Bool) {
@@ -85,10 +93,13 @@ final class MultitouchTargetResolver {
 
         let window: Window?
         let startedInTitlebar: Bool
+        let windowUnderCursor: Window?
         if Defaults[.resizeWindowUnderCursor] {
             window = WindowUtility.windowAtPosition(cursorPosition)
+            windowUnderCursor = window
             startedInTitlebar = window.map { isInTitlebar(cursorPosition, of: $0) } ?? false
         } else {
+            windowUnderCursor = WindowUtility.windowAtPosition(cursorPosition)
             window = try? WindowUtility.frontmostWindow()
             // Only counts where the focused window is the topmost window under the cursor
             startedInTitlebar = window.map {
@@ -97,7 +108,12 @@ final class MultitouchTargetResolver {
             } ?? false
         }
 
-        let target = TouchTarget(touchID: touchID, window: window, startedInTitlebar: startedInTitlebar)
+        let target = TouchTarget(
+            touchID: touchID,
+            window: window,
+            startedInTitlebar: startedInTitlebar,
+            startedOverExcludedApp: windowUnderCursor?.isAppExcluded == true
+        )
         touchTarget = target
         return target
     }

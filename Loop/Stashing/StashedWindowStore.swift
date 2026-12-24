@@ -49,19 +49,26 @@ final class StashedWindowsStore {
     }
 
     /// Return the stashed window that match the given `action` and `screen`
-    func stashedWindow(for action: WindowAction, on screen: NSScreen) -> StashedWindowInfo? {
-        stashed.values.first { $0.action.stashID == action.stashID && $0.screen.isSameScreen(screen) }
+    func stashedWindow(for action: WindowAction, on screen: NSScreen, inSpace spaceID: UInt64?) -> StashedWindowInfo? {
+        stashed.values.first {
+            $0.action.stashID == action.stashID
+                && $0.screen.isSameScreen(screen)
+                && StashSpaceMatcher.matches(SkyLightToolBelt.copySpaces(forWindows: [$0.window.cgWindowID]), spaceID)
+        }
     }
 
     func setStashedWindow(cgWindowID: CGWindowID, to window: StashedWindowInfo?) {
-        guard stashed[cgWindowID] != window else {
+        guard stashed[cgWindowID] != window || (window == nil && failedToRestore[cgWindowID] != nil) else {
             return
         }
 
         stashed[cgWindowID] = window
+        if window == nil {
+            failedToRestore.removeValue(forKey: cgWindowID)
+        }
 
         // Save the original stash ID so links can find the window after a restart
-        Defaults[.stashManagerStashedWindows] = stashed.mapValues { $0.action.withID($0.action.stashID) }
+        Defaults[.stashManagerStashedWindows] = Self.persistedActions(stashed: stashed, pending: failedToRestore)
         log.info("Persisted stashed windows (count: \(stashed.count))")
     }
 
@@ -70,9 +77,15 @@ final class StashedWindowsStore {
     private func restoreStashedWindows() async {
         let windows = WindowUtility.windowList()
         let defaultStashedWindows = Defaults[.stashManagerStashedWindows]
+        let visibleWindowIDs = Set(windows.map(\.cgWindowID))
         var restoredStashedWindows: [CGWindowID: StashedWindowInfo] = [:]
 
         for (windowId, direction) in defaultStashedWindows {
+            if !visibleWindowIDs.contains(windowId), Self.isConfirmedMissing(windowId) {
+                log.info("Dropping persisted stash for missing window \(windowId).")
+                continue
+            }
+
             guard let stashedWindow = await getStashedWindow(for: windowId, in: windows, action: direction) else {
                 failedToRestore[windowId] = direction
                 continue
@@ -86,6 +99,9 @@ final class StashedWindowsStore {
             log.info("\(restoredStashedWindows.count) stashed window restored.")
             delegate?.onStashedWindowsRestored()
         }
+
+        // Windows stashed while restoring are in `stashed` too
+        Defaults[.stashManagerStashedWindows] = Self.persistedActions(stashed: stashed, pending: failedToRestore)
 
         if !failedToRestore.isEmpty {
             log.error("Failed to restore \(failedToRestore.count) window(s).")
@@ -109,6 +125,11 @@ final class StashedWindowsStore {
         let windows = WindowUtility.windowList()
         var restored = 0
 
+        let visibleWindowIDs = Set(windows.map(\.cgWindowID))
+        let previousPendingCount = failedToRestore.count
+        failedToRestore = failedToRestore.filter { visibleWindowIDs.contains($0.key) || !Self.isConfirmedMissing($0.key) }
+        let removedMissingWindows = failedToRestore.count != previousPendingCount
+
         log.info("Space changed. Attempting to restore windows.")
 
         for (windowId, direction) in failedToRestore {
@@ -116,9 +137,14 @@ final class StashedWindowsStore {
                 continue
             }
 
+            guard failedToRestore[windowId] == direction, stashed[windowId] == nil else { continue }
             stashed[windowId] = stashedWindow
             failedToRestore.removeValue(forKey: windowId)
             restored += 1
+        }
+
+        if restored > 0 || removedMissingWindows {
+            Defaults[.stashManagerStashedWindows] = Self.persistedActions(stashed: stashed, pending: failedToRestore)
         }
 
         if restored > 0 {
@@ -129,6 +155,22 @@ final class StashedWindowsStore {
             spaceObserverTask?.cancel()
             spaceObserverTask = nil
         }
+    }
+
+    /// An empty SLS result can also mean the query failed, so only prune once the window list confirms the window is gone
+    static func isConfirmedMissing(_ id: CGWindowID) -> Bool {
+        let hasSpaceMembership = !SkyLightToolBelt.copySpaces(forWindows: [id]).isEmpty
+        let descriptions = hasSpaceMembership ? nil : CGWindowListCopyWindowInfo(.optionIncludingWindow, id) as? [[String: Any]]
+        let windowExists = descriptions.map { !$0.isEmpty }
+        return shouldPrune(hasSpaceMembership: hasSpaceMembership, windowExists: windowExists)
+    }
+
+    nonisolated static func shouldPrune(hasSpaceMembership: Bool, windowExists: Bool?) -> Bool {
+        !hasSpaceMembership && windowExists == false
+    }
+
+    static func persistedActions(stashed: [CGWindowID: StashedWindowInfo], pending: [CGWindowID: WindowAction]) -> [CGWindowID: WindowAction] {
+        pending.merging(stashed.mapValues { $0.action.withID($0.action.stashID) }) { _, current in current }
     }
 
     private func getStashedWindow(for windowId: CGWindowID, in windows: [Window], action: WindowAction) async -> StashedWindowInfo? {

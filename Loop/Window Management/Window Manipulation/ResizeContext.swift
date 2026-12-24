@@ -143,10 +143,19 @@ final class ResizeContext {
             in: cycleAction,
             currentAction: action,
             currentParentAction: parentAction,
-            recordedAction: resolvedRecord?.currentAction,
+            recordedAction: recordedAction(in: cycleAction),
             restartAtBeginningWhenInterrupted: restartAtBeginningWhenInterrupted,
             mode: mode
         )
+    }
+
+    /// The window's last action, or the last desktop switch when that's the one in the cycle
+    private func recordedAction(in cycleAction: WindowAction) -> WindowAction? {
+        let children = cycleAction.cycleActions ?? []
+        if let recorded = resolvedRecord?.currentAction, children.contains(where: { $0.id == recorded.id }) {
+            return recorded
+        }
+        return WindowActionEngine.shared.lastDesktopSwitch
     }
 
     func commitCycleAction(

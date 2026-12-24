@@ -12,13 +12,17 @@ import SwiftUI
 @Loggable(style: .static)
 enum SkyLightToolBelt {
     struct ManagedDisplay {
-        let identifier: UUID
+        let identifier: String
         let spaces: [ManagedSpace]
         let currentSpace: ManagedSpace
 
+        var desktops: [ManagedSpace] {
+            spaces.filter(\.isDesktop)
+        }
+
         init?(dictionary: NSDictionary) {
             guard
-                let identifier = UUID(uuidString: dictionary["Display Identifier"] as? String ?? ""),
+                let identifier = dictionary["Display Identifier"] as? String,
                 let spaces = (dictionary["Spaces"] as? [NSDictionary])?.compactMap({ ManagedSpace(dictionary: $0) }),
                 let currentSpace = ManagedSpace(dictionary: dictionary["Current Space"] as? NSDictionary)
             else {
@@ -31,7 +35,7 @@ enum SkyLightToolBelt {
         }
     }
 
-    struct ManagedSpace {
+    struct ManagedSpace: Equatable {
         let id: UInt64
         let managedID: UInt64
         let type: UInt64
@@ -39,22 +43,6 @@ enum SkyLightToolBelt {
 
         var isDesktop: Bool {
             type == 0
-        }
-
-        init?(dictionary: NSDictionary?) {
-            guard
-                let dictionary,
-                let id = dictionary["id64"] as? UInt64,
-                let managedID = dictionary["ManagedSpaceID"] as? UInt64,
-                let type = dictionary["type"] as? UInt64
-            else {
-                return nil
-            }
-
-            self.id = id
-            self.managedID = managedID
-            self.type = type
-            self.uuid = UUID(uuidString: dictionary["uuid"] as? String ?? "")
         }
     }
 
@@ -428,32 +416,65 @@ enum SkyLightToolBelt {
         return moved
     }
 
+    /// Returns the id of the active space, or `nil` if SkyLight cannot resolve it.
+    static func activeSpaceID() -> UInt64? {
+        guard let SLSMainConnectionID = SkyLightSymbolLoader.SLSMainConnectionID,
+              let SLSGetActiveSpace = SkyLightSymbolLoader.SLSGetActiveSpace
+        else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        let spaceID = SLSGetActiveSpace(SLSMainConnectionID())
+        return spaceID == 0 ? nil : spaceID
+    }
+
     /// Returns all managed displays and their spaces in Mission Control order.
-    @available(macOS 14.0, *)
     static func copyDisplaysWithSpaces() -> [ManagedDisplay] {
-        guard let result = SkyLightBridgedSPI.copyManagedDisplaySpaces() else {
-            log.error("SkyLight bridged display space lookup is unavailable")
+        // WindowManager rejects the bridged operation on macOS 27.3, so try the plain call first
+        if let SLSMainConnectionID = SkyLightSymbolLoader.SLSMainConnectionID,
+           let SLSCopyManagedDisplaySpaces = SkyLightSymbolLoader.SLSCopyManagedDisplaySpaces,
+           let result = SLSCopyManagedDisplaySpaces(SLSMainConnectionID())?.takeRetainedValue() as? [NSDictionary] {
+            return result.compactMap(ManagedDisplay.init(dictionary:))
+        }
+
+        guard #available(macOS 14.0, *), let result = SkyLightBridgedSPI.copyManagedDisplaySpaces() else {
+            log.error("SkyLight display space lookup is unavailable")
             return []
         }
 
         return result.compactMap(ManagedDisplay.init(dictionary:))
     }
 
+    /// Returns the display whose spaces include the given space.
+    static func copyDisplay(containing spaceID: UInt64) -> ManagedDisplay? {
+        copyDisplaysWithSpaces().first { display in
+            display.spaces.contains { $0.id == spaceID }
+        }
+    }
+
     /// Returns the largest number of regular desktop spaces on any managed display.
-    @available(macOS 14.0, *)
     static func maximumDesktopCount() -> Int {
         copyDisplaysWithSpaces()
-            .map { display in
-                display.spaces.filter(\.isDesktop).count
-            }
+            .map(\.desktops.count)
             .max() ?? 0
     }
 
     /// Returns the managed space ids for the given windows.
-    @available(macOS 14.0, *)
     static func copySpaces(forWindows windowIDs: [CGWindowID]) -> [UInt64] {
-        guard let numbers = SkyLightBridgedSPI.copySpaces(forWindows: windowIDs, options: .allManaged) else {
-            log.error("SkyLight bridged window space lookup is unavailable")
+        // WindowManager rejects the bridged operation on macOS 27.3, so try the plain call first
+        if let SLSMainConnectionID = SkyLightSymbolLoader.SLSMainConnectionID,
+           let SLSCopySpacesForWindows = SkyLightSymbolLoader.SLSCopySpacesForWindows,
+           let result = SLSCopySpacesForWindows(
+               SLSMainConnectionID(),
+               SLSSpaceMask.allManaged.rawValue,
+               windowIDs.map { NSNumber(value: $0) } as CFArray
+           )?.takeRetainedValue() as? [NSNumber] {
+            return result.map(\.uint64Value)
+        }
+
+        guard #available(macOS 14.0, *), let numbers = SkyLightBridgedSPI.copySpaces(forWindows: windowIDs, options: .allManaged) else {
+            log.error("SkyLight window space lookup is unavailable")
             return []
         }
 
@@ -461,28 +482,112 @@ enum SkyLightToolBelt {
     }
 
     /// Returns the first managed space id for a window, or `nil` if SkyLight cannot resolve it.
-    @available(macOS 14.0, *)
     static func copySpace(forWindow windowID: CGWindowID) -> UInt64? {
         let spaceID = copySpaces(forWindows: [windowID]).first ?? 0
         return spaceID == 0 ? nil : spaceID
+    }
+
+    /// Returns the UUID of the display showing the active menu bar, or `nil` if SkyLight cannot resolve it.
+    static func activeMenuBarDisplayIdentifier() -> String? {
+        guard let SLSMainConnectionID = SkyLightSymbolLoader.SLSMainConnectionID,
+              let SLSCopyActiveMenuBarDisplayIdentifier = SkyLightSymbolLoader.SLSCopyActiveMenuBarDisplayIdentifier
+        else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLSCopyActiveMenuBarDisplayIdentifier(SLSMainConnectionID())?.takeRetainedValue() as String?
+    }
+
+    /// A Mission Control shortcut, by its symbolic hotkey ID.
+    enum SymbolicHotKey: Int32 {
+        case moveLeftASpace = 79
+        case moveRightASpace = 81
+        case switchToDesktop1 = 118, switchToDesktop2, switchToDesktop3, switchToDesktop4,
+             switchToDesktop5, switchToDesktop6, switchToDesktop7, switchToDesktop8,
+             switchToDesktop9, switchToDesktop10, switchToDesktop11, switchToDesktop12,
+             switchToDesktop13, switchToDesktop14, switchToDesktop15, switchToDesktop16
+
+        /// Nil outside desktops 1–16
+        init?(desktopNumber: Int) {
+            guard (1...16).contains(desktopNumber) else { return nil }
+            self.init(rawValue: Int32(117 + desktopNumber))
+        }
+    }
+
+    /// Returns the key and modifiers bound to a symbolic hotkey, or `nil` if it has no binding.
+    static func symbolicHotKey(_ hotKey: SymbolicHotKey) -> (key: CGKeyCode, flags: CGEventFlags)? {
+        guard let SLSGetSymbolicHotKeyValue = SkyLightSymbolLoader.SLSGetSymbolicHotKeyValue else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        var character: UInt16 = 0
+        var keyCode: UInt16 = 0
+        var modifiers: UInt32 = 0
+        guard SLSGetSymbolicHotKeyValue(hotKey.rawValue, &character, &keyCode, &modifiers) == .success,
+              keyCode != .max,
+              modifiers != 0
+        else {
+            return nil
+        }
+
+        return (CGKeyCode(keyCode), CGEventFlags(rawValue: UInt64(modifiers)))
+    }
+
+    /// Whether a symbolic hotkey is enabled in System Settings, or `nil` if SkyLight cannot resolve it.
+    static func isSymbolicHotKeyEnabled(_ hotKey: SymbolicHotKey) -> Bool? {
+        guard let SLSIsSymbolicHotKeyEnabled = SkyLightSymbolLoader.SLSIsSymbolicHotKeyEnabled else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLSIsSymbolicHotKeyEnabled(hotKey.rawValue)
+    }
+
+    /// - Returns: Whether this operation was successful.
+    static func setSymbolicHotKey(_ hotKey: SymbolicHotKey, enabled: Bool) -> Bool {
+        guard let SLSSetSymbolicHotKeyEnabled = SkyLightSymbolLoader.SLSSetSymbolicHotKeyEnabled else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return false
+        }
+
+        return SLSSetSymbolicHotKeyEnabled(hotKey.rawValue, enabled) == .success
+    }
+
+    /// Serializes an event, including fields `CGEvent` doesn't expose.
+    static func eventData(for event: CGEvent) -> Data? {
+        guard let SLEventCreateData = SkyLightSymbolLoader.SLEventCreateData else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLEventCreateData(nil, event)?.takeRetainedValue() as Data?
+    }
+
+    /// Creates an event from data made by `eventData(for:)`.
+    static func event(from data: Data) -> CGEvent? {
+        guard let SLEventCreateFromData = SkyLightSymbolLoader.SLEventCreateFromData else {
+            log.error("Failed to load SkyLight symbols in \(#function)")
+            return nil
+        }
+
+        return SLEventCreateFromData(nil, data as CFData)?.takeRetainedValue()
     }
 
     /// Resolves the desktop space adjacent to the window's current desktop.
     /// - Parameters:
     ///   - windowID: The target window.
     ///   - offset: `-1` for previous desktop, `1` for next desktop.
-    @available(macOS 14.0, *)
     static func desktopSpace(forWindow windowID: CGWindowID, offset: Int) -> ManagedSpace? {
         guard offset != 0,
               let currentSpaceID = copySpace(forWindow: windowID),
-              let display = copyDisplaysWithSpaces().first(where: { display in
-                  display.spaces.contains { $0.id == currentSpaceID }
-              })
+              let display = copyDisplay(containing: currentSpaceID)
         else {
             return nil
         }
 
-        let desktops = display.spaces.filter(\.isDesktop)
+        let desktops = display.desktops
         guard let currentIndex = desktops.firstIndex(where: { $0.id == currentSpaceID }) else {
             log.error("Window \(windowID) is not on a regular desktop space")
             return nil
@@ -497,18 +602,15 @@ enum SkyLightToolBelt {
     }
 
     /// Resolves a 1-based desktop number on the display hosting the window's current space.
-    @available(macOS 14.0, *)
     static func desktopSpace(forWindow windowID: CGWindowID, desktopNumber: UInt) -> ManagedSpace? {
         guard desktopNumber > 0,
               let currentSpaceID = copySpace(forWindow: windowID),
-              let display = copyDisplaysWithSpaces().first(where: { display in
-                  display.spaces.contains { $0.id == currentSpaceID }
-              })
+              let display = copyDisplay(containing: currentSpaceID)
         else {
             return nil
         }
 
-        let desktops = display.spaces.filter(\.isDesktop)
+        let desktops = display.desktops
         let targetIndex = Int(desktopNumber - 1)
 
         guard desktops.indices.contains(targetIndex) else {
@@ -607,5 +709,23 @@ enum SkyLightToolBelt {
 
         let tags = SLSWindowTags(rawValue: SLSWindowIteratorGetTags(iterator))
         return tags.contains(.document) || tags.contains(.floating)
+    }
+}
+
+extension SkyLightToolBelt.ManagedSpace {
+    init?(dictionary: NSDictionary?) {
+        guard
+            let dictionary,
+            let id = dictionary["id64"] as? UInt64,
+            let managedID = dictionary["ManagedSpaceID"] as? UInt64,
+            let type = dictionary["type"] as? UInt64
+        else {
+            return nil
+        }
+
+        self.id = id
+        self.managedID = managedID
+        self.type = type
+        self.uuid = UUID(uuidString: dictionary["uuid"] as? String ?? "")
     }
 }

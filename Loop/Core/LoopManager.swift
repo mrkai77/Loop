@@ -158,11 +158,11 @@ final class LoopManager {
     )
 
     private(set) lazy var multitouchTrigger = MultitouchTrigger(
-        openCallback: { [weak self] action, window in
+        openCallback: { [weak self] action, target in
             guard let self else { return .cancelled }
             return try await openLoop(
                 startingAction: action,
-                window: window,
+                target: target,
                 hideIndicatorOnNoSelection: Defaults[.hideOnNoSelectionForGestures]
             )
         },
@@ -183,7 +183,8 @@ final class LoopManager {
         },
         checkIfLoopOpen: { [weak self] in
             self?.isLoopActive ?? false
-        }
+        },
+        canSelectWithoutWindow: { Self.canSelectWithoutWindow($0) }
     )
 
     private(set) lazy var mouseInteractionObserver = MouseInteractionObserver(
@@ -311,7 +312,7 @@ enum LoopOpenResult {
 extension LoopManager {
     private func openLoop(
         startingAction: WindowAction,
-        window: Window? = nil,
+        target: TargetWindow = .fallback,
         hideIndicatorOnNoSelection: Bool,
         reverseCycleWithShift: Bool? = nil,
         openedByKeybind: Bool = false,
@@ -341,15 +342,8 @@ extension LoopManager {
         }
 
         guard !isLoopActive else {
-            if let keybindOpenRequest {
-                if resizeContext.window == nil {
-                    let action = startingAction.direction == .cycle
-                        ? proposeCycleAction(startingAction, canAdvance: true, resumeProgress: false, reverse: false, reverseCycleWithShift: reverseCycleWithShift)?.action
-                        : startingAction
-                    guard let action, Self.canRunWithoutWindow(action, on: resizeContext.screen) else { return .cancelled }
-                }
-                _ = keybindOpenRequest.accept()
-            }
+            // Without a window, the radial menu still switches to the action and warns if it needs one
+            _ = keybindOpenRequest?.accept()
             // If using Karabiner-Elements, TriggerKeybindObserver may call openLoop twice, as key events arrive in quick succession.
             // This happens because Karabiner-Elements sends modifier keys and other keys as separate, rapid events.
             // As a result, Loop might be opened before the full keybind is pressed.
@@ -361,9 +355,28 @@ extension LoopManager {
             return .alreadyOpen
         }
 
-        let window = window ?? WindowUtility.userDefinedTargetWindow()
+        let window: Window? = switch target {
+        case .fallback: WindowUtility.userDefinedTargetWindow()
+        case let .window(window): window
+        case .noWindow: nil
+        }
 
-        switch WindowUtility.rejection(for: window) {
+        let rejection = WindowUtility.rejection(for: window)
+        var resolvedStartingAction = startingAction
+        if startingAction.direction == .cycle, rejection != nil {
+            let context = ResizeContext(window: window)
+            await context.refreshResolvedState()
+            resolvedStartingAction = proposeCycleAction(
+                startingAction,
+                canAdvance: true,
+                resumeProgress: false,
+                reverse: false,
+                reverseCycleWithShift: reverseCycleWithShift,
+                context: context
+            )?.action ?? startingAction
+        }
+
+        switch resolvedStartingAction.direction.switchesDesktop ? nil : rejection {
         case .appExcluded: throw LoopManagerError.appExcluded
         case .fullscreenWindow: throw LoopManagerError.fullscreenWindow
         case nil: break
@@ -453,14 +466,11 @@ extension LoopManager {
     static func canSelectWithoutWindow(_ action: WindowAction) -> Bool {
         // A fresh cycle starts at its first step, even when advancing backward.
         guard let action = action.direction == .cycle ? action.cycleActions?.first : action else { return false }
-        return canRunWithoutWindow(action)
-    }
-
-    private static func canRunWithoutWindow(_ action: WindowAction, on sessionScreen: NSScreen? = nil) -> Bool {
-        if action.direction == .stash, let screen = sessionScreen ?? ScreenUtility.screen(for: action, window: nil) {
+        if action.direction == .stash, let screen = ScreenUtility.screen(for: action, window: nil) {
             return StashManager.shared.stashedWindow(for: action, on: screen) != nil
         }
-        return action.direction.willFocusWindow || action.direction.willChangeScreen
+        // No selection needs no window to show, but there's nothing to run without one
+        return !action.direction.isNoOp && !action.direction.needsWindow
     }
 
     private func closeLoop(forceClose: Bool) async {
@@ -583,6 +593,8 @@ extension LoopManager {
                 newAction = .init(.noAction)
             }
 
+            guard newAction.direction.isNoOp || newAction.direction.switchesDesktop || WindowUtility.rejection(for: originatingContext.window) == nil else { return }
+
             // Prevents an endless loop of cycling screens. example: when a cycle only consists of:
             // 1. next screen
             // 2. previous screen
@@ -616,6 +628,7 @@ extension LoopManager {
                 return
             }
         } else {
+            guard newAction.direction.isNoOp || newAction.direction.switchesDesktop || WindowUtility.rejection(for: originatingContext.window) == nil else { return }
             // By removing the parent cycle action, a left click will not advance the user's previously set cycle.
             newParentAction = nil
         }
@@ -715,7 +728,8 @@ extension LoopManager {
         canAdvance: Bool,
         resumeProgress: Bool,
         reverse: Bool,
-        reverseCycleWithShift: Bool? = nil
+        reverseCycleWithShift: Bool? = nil,
+        context: ResizeContext? = nil
     ) -> CycleActionCoordinator.Proposal? {
         // Allow cycling backwards only if:
         // - Shift is not part of the action's keybind
@@ -736,7 +750,7 @@ extension LoopManager {
             .selectCurrent
         }
 
-        return resizeContext.proposeCycleAction(
+        return (context ?? resizeContext).proposeCycleAction(
             in: action,
             restartAtBeginningWhenInterrupted: Defaults[.cycleModeRestartEnabled],
             mode: mode

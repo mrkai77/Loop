@@ -23245,269 +23245,269 @@
         }
       }
     },
-    "Move to Desktop %lld" : {
+    "Move Window to Desktop %lld" : {
       "comment" : "Window action; moves the current window to the Mission Control desktop identified by the number.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "نقل النافذة إلى سطح المكتب %lld"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "Fenster auf Schreibtisch %lld bewegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to Desktop %lld"
+            "value" : "Move Window to Desktop %lld"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "Mover ventana al escritorio %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déplacer vers le Bureau %lld"
+            "value" : "Déplacer la fenêtre vers le Bureau %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta %lld nel desktop"
+            "value" : "Sposta finestra nella scrivania %lld"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デスクトップ%lldへ移動"
+            "value" : "ウインドウをデスクトップ%lldへ移動"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "윈도우를 데스크탑 %lld(으)로 이동"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaats naar bureaublad %lld"
+            "value" : "Verplaats venster naar bureaublad %lld"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "Przenieś okno na biurko %lld"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "Mover Janela para a Mesa %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "Переместить окно на Рабочий стол %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移至桌面 %lld"
+            "value" : "将窗口移至桌面 %lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Desktop %lld"
+            "state" : "translated",
+            "value" : "將視窗移至桌面 %lld"
           }
         }
       }
     },
-    "Move to Next Space" : {
+    "Move Window to Next Desktop" : {
       "comment" : "Window action",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "نقل النافذة إلى سطح المكتب التالي"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "Fenster auf nächsten Schreibtisch bewegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to Next Space"
+            "value" : "Move Window to Next Desktop"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "Mover ventana al escritorio siguiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space suivant"
+            "value" : "Déplacer la fenêtre vers le Bureau suivant"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta nello spazio successivo"
+            "value" : "Sposta finestra nella scrivania successiva"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次の操作スペースへ移動"
+            "value" : "ウインドウを次のデスクトップへ移動"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "윈도우를 다음 데스크탑으로 이동"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaats naar volgende Space"
+            "value" : "Verplaats venster naar volgend bureaublad"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "Przenieś okno na następne biurko"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "Mover Janela para a Próxima Mesa"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "Переместить окно на следующий Рабочий стол"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移至下一个空间"
+            "value" : "将窗口移至下一个桌面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Next Space"
+            "state" : "translated",
+            "value" : "將視窗移至下一個桌面"
           }
         }
       }
     },
-    "Move to Previous Space" : {
+    "Move Window to Previous Desktop" : {
       "comment" : "Window action",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "نقل النافذة إلى سطح المكتب السابق"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "Fenster auf vorherigen Schreibtisch bewegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to Previous Space"
+            "value" : "Move Window to Previous Desktop"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "Mover ventana al escritorio anterior"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space précédent"
+            "value" : "Déplacer la fenêtre vers le Bureau précédent"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposta nello spazio precedente"
+            "value" : "Sposta finestra nella scrivania precedente"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前の操作スペースへ移動"
+            "value" : "ウインドウを前のデスクトップへ移動"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "윈도우를 이전 데스크탑으로 이동"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verplaats naar vorige Space"
+            "value" : "Verplaats venster naar vorig bureaublad"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "Przenieś okno na poprzednie biurko"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "Mover Janela para a Mesa Anterior"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "Переместить окно на предыдущий Рабочий стол"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移至上一个空间"
+            "value" : "将窗口移至上一个桌面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Move to Previous Space"
+            "state" : "translated",
+            "value" : "將視窗移至上一個桌面"
           }
         }
       }
@@ -37126,91 +37126,91 @@
         }
       }
     },
-    "Space Switching" : {
+    "Move Window to Desktop" : {
       "comment" : "Section header in the action picker of the Keybinds tab",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "نقل النافذة إلى سطح المكتب"
           }
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "Fenster auf Schreibtisch bewegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space Switching"
+            "value" : "Move Window to Desktop"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "Mover ventana a un escritorio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changement de Space"
+            "value" : "Déplacer la fenêtre vers un Bureau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cambio spazi"
+            "value" : "Sposta finestra in una scrivania"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "操作スペース移動"
+            "value" : "ウインドウをデスクトップへ移動"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "윈도우를 데스크탑으로 이동"
           }
         },
         "nl-BE" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space wisseling"
+            "value" : "Verplaats venster naar bureaublad"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "Przenieś okno na biurko"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "Mover Janela para Mesa"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "Переместить окно на Рабочий стол"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空间切换"
+            "value" : "将窗口移至桌面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Space Switching"
+            "state" : "translated",
+            "value" : "將視窗移至桌面"
           }
         }
       }
@@ -38100,6 +38100,273 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Swipe Up"
+          }
+        }
+      }
+    },
+    "Switch to Desktop %lld" : {
+      "comment" : "Window action",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التبديل إلى سطح المكتب %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Schreibtisch %lld wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to Desktop %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar al escritorio %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au Bureau %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa alla scrivania %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デスクトップ%lldへ切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데스크탑 %lld(으)로 전환"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schakel naar bureaublad %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz na biurko %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar para a Mesa %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключиться на Рабочий стол %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到桌面 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到桌面 %lld"
+          }
+        }
+      }
+    },
+    "Switch to Next Desktop" : {
+      "comment" : "Window action",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التبديل إلى سطح المكتب التالي"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum nächsten Schreibtisch wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to Next Desktop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar al escritorio siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au Bureau suivant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa alla scrivania successiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のデスクトップへ切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 데스크탑으로 전환"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schakel naar volgend bureaublad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz na następne biurko"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar para a próxima Mesa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключиться на следующий Рабочий стол"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到下一个桌面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到下一個桌面"
+          }
+        }
+      }
+    },
+    "Switch to Previous Desktop" : {
+      "comment" : "Window action",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التبديل إلى سطح المكتب السابق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum vorherigen Schreibtisch wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to Previous Desktop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar al escritorio anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au Bureau précédent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa alla scrivania precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のデスクトップへ切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 데스크탑으로 전환"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schakel naar vorig bureaublad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz na poprzednie biurko"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar para a Mesa anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключиться на предыдущий Рабочий стол"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到上一个桌面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到上一個桌面"
           }
         }
       }
@@ -44397,6 +44664,95 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Z-shaped"
+          }
+        }
+      }
+    },
+    "Switch Desktop" : {
+      "comment" : "Section header in the action picker of the Keybinds tab",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبديل سطح المكتب"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtisch wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Desktop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de escritorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de Bureau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia scrivania"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デスクトップを切り替える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데스크탑 전환"
+          }
+        },
+        "nl-BE" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissel van bureaublad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełącz biurko"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar Mesa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить Рабочий стол"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换桌面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換桌面"
           }
         }
       }

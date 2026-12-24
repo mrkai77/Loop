@@ -94,9 +94,9 @@ extension WindowAction {
             .systemImage("arrow.up.and.down")
         case .maximizeWidth:
             .systemImage("arrow.left.and.right")
-        case .nextScreen, .nextSpace:
+        case .nextScreen, .nextSpace, .switchToNextSpace:
             .systemImage("arrow.forward")
-        case .previousScreen, .previousSpace:
+        case .previousScreen, .previousSpace, .switchToPreviousSpace:
             .systemImage("arrow.backward")
         case .leftScreen:
             .systemImage("arrow.left.to.line")
