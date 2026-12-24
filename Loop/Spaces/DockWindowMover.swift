@@ -77,7 +77,7 @@ final class DockWindowMover {
     }
 
     private func performCarry(_ windowID: CGWindowID, toDesktop spaceID: UInt64) async -> Bool {
-        guard !Task.isCancelled, !isDragging, !MissionControl.isShowing else { return false }
+        guard !Task.isCancelled, !MissionControl.isShowing else { return false }
 
         // Claim the mover first so no new instant switches queue up while waiting
         isDragging = true

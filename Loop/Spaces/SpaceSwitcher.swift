@@ -184,7 +184,7 @@ final class SpaceSwitcher {
         let velocity = 2000 * Double(abs(destination - current))
         let gestureDeadline = ProcessInfo.processInfo.systemUptime + 1.1
 
-        while !Task.isCancelled, !DockWindowMover.shared.isDragging {
+        while !Task.isCancelled, !DockWindowMover.shared.isDragging, !MissionControl.isShowing {
             guard let fresh = Self.cursorDisplay(), fresh.identifier == display.identifier,
                   fresh.spaces == snapshot.spaces else { return false }
             let freshID = fresh.currentSpace.id

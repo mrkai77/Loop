@@ -146,6 +146,10 @@ struct AutomationRunner {
             return .failure(.failed, message: "\(target) has nothing to run")
         }
 
+        if resolvedAction.direction.switchesDesktop, options.windowID != nil || options.bundleID != nil {
+            return .failure(.invalidRequest, message: "\(resolvedAction.direction.automationKey) switches the desktop under the cursor, so it can’t target a window or app")
+        }
+
         switch resolvedAction.direction.switchesDesktop ? nil : WindowUtility.rejection(for: window) {
         case .appExcluded:
             return .failure(.excludedApp, message: "\(window?.nsRunningApplication?.localizedName ?? "This app") is excluded in Loop’s settings")

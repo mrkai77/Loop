@@ -501,7 +501,9 @@ extension MultitouchTrigger {
     ) -> Bool {
         if let resolvedAction { return !canSelectWithoutWindow(resolvedAction) }
         guard gesture.kind == .radialMenu else { return true }
-        let overrides = recognizerRegistry.entry(for: fingerCount)?.directionalGestures.filter(context.allows) ?? []
+        let entry = recognizerRegistry.entry(for: fingerCount)
+        let overrides = ((entry?.directionalGestures ?? []) + [entry?.magnifyInGesture, entry?.magnifyOutGesture].compactMap(\.self))
+            .filter(context.allows)
         let reachable = radialMenuActions.map(resolve) + overrides.compactMap(resolvedWindowAction)
         return !reachable.contains(where: canSelectWithoutWindow)
     }

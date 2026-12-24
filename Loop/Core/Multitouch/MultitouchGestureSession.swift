@@ -108,9 +108,10 @@ final class MultitouchGestureSession {
             return false
         }
 
-        pendingTarget = if let window = activationContext.targetWindow {
+        pendingTarget = if let window = activationContext.targetWindow, needsWindow || WindowUtility.rejection(for: window) == nil {
             .window(window)
         } else {
+            // A window Loop won't act on, like an ignored full-screen one, doesn't stop actions that need none
             needsWindow ? nil : .noWindow
         }
         resolvedGesture = gesture

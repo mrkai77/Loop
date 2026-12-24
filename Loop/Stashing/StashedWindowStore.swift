@@ -100,7 +100,8 @@ final class StashedWindowsStore {
             delegate?.onStashedWindowsRestored()
         }
 
-        Defaults[.stashManagerStashedWindows] = Self.persistedActions(stashed: restoredStashedWindows, pending: failedToRestore)
+        // Windows stashed while restoring are in `stashed` too
+        Defaults[.stashManagerStashedWindows] = Self.persistedActions(stashed: stashed, pending: failedToRestore)
 
         if !failedToRestore.isEmpty {
             log.error("Failed to restore \(failedToRestore.count) window(s).")

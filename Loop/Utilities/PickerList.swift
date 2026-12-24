@@ -182,13 +182,14 @@ extension PickerSection where V == WindowDirection {
 
     /// `allDesktops` lists every desktop action, like the CLI does, instead of only as many as there are desktops right now
     static func windowDirections(allDesktops: Bool) -> [PickerSection<WindowDirection>] {
+        let desktopCount = allDesktops ? nil : SkyLightToolBelt.maximumDesktopCount()
         // Moving windows between desktops needs macOS 14
         let windowMoves = if #available(macOS 14.0, *) {
-            allDesktops ? WindowDirection.desktopMoves : visibleDirections(WindowDirection.desktopMoves)
+            visibleDirections(WindowDirection.desktopMoves, desktopCount: desktopCount)
         } else {
             [WindowDirection]()
         }
-        let desktopSwitches = allDesktops ? WindowDirection.desktopSwitches : visibleDirections(WindowDirection.desktopSwitches)
+        let desktopSwitches = visibleDirections(WindowDirection.desktopSwitches, desktopCount: desktopCount)
         var spaceSwitchingSections: [PickerSection<WindowDirection>] = []
         if !windowMoves.isEmpty {
             spaceSwitchingSections.append(.init(String(localized: "Move Window to Desktop", comment: "Section header in the action picker of the Keybinds tab"), windowMoves))
@@ -216,13 +217,10 @@ extension PickerSection where V == WindowDirection {
         ]
     }
 
-    /// Hides numbered actions past the desktops that exist, and everything with only one desktop
-    private static func visibleDirections(_ directions: [WindowDirection]) -> [WindowDirection] {
-        let maximumDesktopCount = SkyLightToolBelt.maximumDesktopCount()
-        guard maximumDesktopCount > 1 else {
-            return []
-        }
-
-        return directions.filter { ($0.spaceDestination?.desktopNumber ?? 0) <= UInt(maximumDesktopCount) }
+    /// Hides numbered actions past the desktops that exist, and everything with only one desktop. A nil count lists them all
+    private static func visibleDirections(_ directions: [WindowDirection], desktopCount: Int?) -> [WindowDirection] {
+        guard let desktopCount else { return directions }
+        guard desktopCount > 1 else { return [] }
+        return directions.filter { ($0.spaceDestination?.desktopNumber ?? 0) <= UInt(desktopCount) }
     }
 }

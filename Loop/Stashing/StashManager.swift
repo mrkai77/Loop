@@ -34,7 +34,7 @@ import SwiftUI
 ///     - Allows the user to move the mouse into the stash area and target a specific window, even if windows are stacked.
 ///
 /// ## Considerations:
-/// - Currently supports only one revealed window at a time.
+/// - Currently supports only one revealed window per desktop at a time.
 @Loggable
 @MainActor
 final class StashManager {
@@ -308,7 +308,7 @@ private extension StashManager {
         guard !store.isWindowRevealed(windowID) else { return }
         guard !shouldThrottle(windowID: windowID) else { return }
 
-        // Keep only one window as revealed
+        // Keep only one window revealed per desktop
         for revealedWindowId in store.revealed {
             guard revealedWindowId != windowID else { continue }
             guard let revealedWindow = store.stashed[revealedWindowId] else { break }
@@ -522,7 +522,7 @@ private extension StashManager {
                 // The cursor is over the topmost stashed window that should be revealed
                 // revealWindow will move it on screen and hide any other revealed window.
                 await revealWindow(window)
-                // Only one window can be revealed at a time, so stop processing.
+                // Only one window per desktop can be revealed at a time, so stop processing.
                 break
             }
         }
@@ -552,7 +552,7 @@ private extension StashManager {
                         // The stashed window has been activated through non-mouse means (e.g. Spotlight, cmd+tab etc.)
                         // revealWindow will move it on screen and hide any other revealed window.
                         await revealWindow(window)
-                        // Only one window can be revealed at a time, so stop processing.
+                        // Only one window per desktop can be revealed at a time, so stop processing.
                         break
                     }
                 }
