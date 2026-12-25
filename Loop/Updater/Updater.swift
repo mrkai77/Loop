@@ -150,7 +150,8 @@ final class Updater: ObservableObject {
         Task {
             for await _ in Defaults.updates(.includeDevelopmentVersions, initial: false) {
                 guard !Task.isCancelled else { break }
-                await fetchLatestInfo()
+                // Keep consuming changes while the shared check waits for a response.
+                startUpdateCheck()
             }
         }
     }
@@ -194,16 +195,42 @@ final class Updater: ObservableObject {
         shouldAutoPresentUpdateWindow = false
     }
 
+    /// If the selection changes during a request, discard its result (including errors)
+    /// and check the new channel before any caller can present or install an update.
+    /// A nil selection means update checks have been disabled.
+    static func checkCurrentChannel(
+        selectedChannel: () -> UpdateChannel?,
+        check: (UpdateChannel) async throws -> UpdateManifest?
+    ) async throws -> UpdateManifest? {
+        while let channel = selectedChannel() {
+            do {
+                let manifest = try await check(channel)
+                if channel == selectedChannel() {
+                    return manifest
+                }
+            } catch where channel != selectedChannel() {
+                continue
+            }
+        }
+
+        return nil
+    }
+
     /// Pulls the latest release information from GitHub and updates the app state accordingly.
     func fetchLatestInfo(bypassUpdatesEnabled: Bool = false) async {
+        await startUpdateCheck(bypassUpdatesEnabled: bypassUpdatesEnabled)?.value
+    }
+
+    /// All callers share one task, including any retries after a channel change.
+    @discardableResult
+    private func startUpdateCheck(bypassUpdatesEnabled: Bool = false) -> Task<(), Never>? {
         // Don't run update checks while actively downloading
         if downloader.isDownloading == true {
-            return
+            return nil
         }
 
         if let updateFetcherTask {
-            await updateFetcherTask.value // If already fetching, wait for it to finish
-            return
+            return updateFetcherTask
         }
 
         updateFetcherTask = Task {
@@ -215,28 +242,23 @@ final class Updater: ObservableObject {
                 progressBar = 0
             }
 
-            // Early return if updates are disabled and not forcing
-            guard updatesEnabled || bypassUpdatesEnabled else {
-                updateState = .unavailable
-                log.warn("Updates are disabled. Not fetching latest info.")
-                return
-            }
-
-            log.info("Fetching latest release info...")
-
             do {
-                // Use GitHub releases API
-                let channel: UpdateChannel = includeDevelopmentVersions ? .development : .stable
-
                 let currentVersion = Bundle.main.appVersion?.filter(\.isASCII)
                     .trimmingCharacters(in: .whitespaces) ?? "0.0.0"
                 let currentBuild = Bundle.main.appBuild ?? 0
 
-                if let manifest = try await updateChecker.checkForUpdate(
-                    currentVersion: currentVersion,
-                    currentBuild: currentBuild,
-                    channel: channel
-                ) {
+                let manifest = try await Self.checkCurrentChannel(selectedChannel: {
+                    guard bypassUpdatesEnabled || Self.checkIfUpdatesEnabled() else { return nil }
+                    return includeDevelopmentVersions ? .development : .stable
+                }) { channel in
+                    try await updateChecker.checkForUpdate(
+                        currentVersion: currentVersion,
+                        currentBuild: currentBuild,
+                        channel: channel
+                    )
+                }
+
+                if let manifest {
                     changelog = ChangelogParser.parse(manifest.releaseNotes.body)
                     if let firstSection = changelog.first {
                         expandedChangelogSections = [firstSection.id]
@@ -262,7 +284,7 @@ final class Updater: ObservableObject {
             }
         }
 
-        await updateFetcherTask?.value
+        return updateFetcherTask
     }
 
     func showUpdateWindowIfEligible() async {
