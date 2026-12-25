@@ -4,7 +4,7 @@
     import Subsurface
     import SwiftUI
 
-    let gestureDebugPointsPerNormalizedUnit: CGFloat = 500
+    let gestureDebugPointsPerMillimeter: CGFloat = 5
 
     struct GestureDebugFinger: Identifiable, Equatable {
         let id: Int32
@@ -42,7 +42,7 @@
         var magnifyActionReset = false
         var magnifyDistance: CGFloat?
         var magnifyOriginDistance: CGFloat?
-        var scale: CGFloat = gestureDebugPointsPerNormalizedUnit
+        var scale: CGFloat = gestureDebugPointsPerMillimeter
     }
 
     @MainActor
@@ -171,7 +171,7 @@
             snapshot.magnifyActionReset = true
         }
 
-        func updateRawContacts(_ contacts: [MTContact]) {
+        func updateRawContacts(_ contacts: [MTContact], surfaceSize: CGSize) {
             let active = SubsurfaceContactFilter.activeTouches(
                 from: SubsurfaceContactFilter.removePalms(from: contacts)
             )
@@ -180,10 +180,7 @@
             rawContacts = active.map {
                 GestureDebugFinger(
                     id: $0.id,
-                    position: CGPoint(
-                        x: CGFloat($0.normalizedVector.position.x),
-                        y: CGFloat($0.normalizedVector.position.y)
-                    )
+                    position: SubsurfaceContactFilter.position(of: $0, in: surfaceSize)
                 )
             }
             applyRawContacts()
@@ -198,7 +195,7 @@
         func displayOffset(
             for point: CGPoint,
             origin: CGPoint,
-            scale: CGFloat = gestureDebugPointsPerNormalizedUnit
+            scale: CGFloat = gestureDebugPointsPerMillimeter
         ) -> CGPoint {
             CGPoint(
                 x: (point.x - origin.x) * scale,

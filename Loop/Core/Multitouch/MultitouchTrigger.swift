@@ -44,9 +44,10 @@ final class MultitouchTrigger {
     private var gesturesObservationTask: Task<(), Never>?
     private var isStarted = false
 
-    let swipeStepSize: CGFloat = 0.15
-    /// Later pinch repeats are this far apart. The first action fires sooner.
-    let magnifyStepSize: CGFloat = 0.2
+    /// Swipe repeats are this far apart, in millimetres.
+    let swipeStepSize: CGFloat = 20
+    /// Pinch repeats are this far apart, in millimetres.
+    let magnifyStepSize: CGFloat = 18
 
     var radialMenuActions: [RadialMenuBinding] {
         WindowActionCache.shared.linkResolver.radialMenuActions
@@ -219,7 +220,7 @@ final class MultitouchTrigger {
         }
 
         let recognizer = recognizerRegistry.entry(for: fingerCount)?.recognizer
-        session.setSwipeActivationDistance(recognizer?.minimumSwipeTranslation)
+        session.setSwipeActivationDistance(recognizer?.minimumSwipeDistance)
         session.setMagnifyActivationDistance(recognizer?.minimumMagnificationDistance)
 
         targetResolver.rememberRepeatableWindow(
@@ -333,7 +334,7 @@ final class MultitouchTrigger {
                 originCentroid: centroid,
                 fingerCount: fingerCount,
                 actionCount: actionCount,
-                swipeActivation: entry.recognizer.minimumSwipeTranslation,
+                swipeActivation: entry.recognizer.minimumSwipeDistance,
                 swipeStep: swipeStepSize,
                 magnifyActivation: entry.recognizer.minimumMagnificationDistance,
                 magnifyStep: magnifyStepSize,
@@ -346,9 +347,12 @@ final class MultitouchTrigger {
             guard debugContactsTask == nil else { return }
             debugContactsTask = Task { [weak self] in
                 guard let self else { return }
-                for await (_, contacts) in gestureMonitor.contacts() {
+                for await (device, contacts) in gestureMonitor.contacts() {
                     guard !Task.isCancelled else { break }
-                    debugOverlayController.updateRawContacts(contacts)
+                    debugOverlayController.updateRawContacts(
+                        contacts,
+                        surfaceSize: device.surfaceSize ?? SubsurfaceDevice.fallbackSurfaceSize
+                    )
                 }
             }
         }

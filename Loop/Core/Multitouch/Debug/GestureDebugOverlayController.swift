@@ -113,8 +113,8 @@
             model.recordMagnifyActionReset()
         }
 
-        func updateRawContacts(_ contacts: [MTContact]) {
-            model.updateRawContacts(contacts)
+        func updateRawContacts(_ contacts: [MTContact], surfaceSize: CGSize) {
+            model.updateRawContacts(contacts, surfaceSize: surfaceSize)
         }
 
         func close(force: Bool = false) {
