@@ -188,7 +188,7 @@ extension MultitouchTrigger {
             // Selecting from no selection requires crossing the threshold while moving
             // outward, so heading back to the center can't briefly commit an action
             if !session.hasCommittedSwipeAction,
-               swipe.distance <= entry.recognizer.minimumSwipeTranslation ||
+               swipe.distance <= entry.recognizer.minimumSwipeDistance ||
                !isSwipeMovingOutward(swipe) {
                 return
             }

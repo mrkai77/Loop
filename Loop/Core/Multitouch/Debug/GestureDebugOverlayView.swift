@@ -31,7 +31,7 @@
             let translation = snapshot.translation
             let magnifyDelta = if let distance = snapshot.magnifyDistance,
                                   let origin = snapshot.magnifyOriginDistance {
-                String(format: "%.4f", distance - origin)
+                String(format: "%.2f", distance - origin)
             } else {
                 "-"
             }
@@ -40,7 +40,7 @@
                 Text("DEBUG TRACKPAD GESTURE")
                     .fontWeight(.semibold)
                 Text("kind: \(snapshot.kind.rawValue)  fingers: \(snapshot.fingerCount)")
-                Text("scale: \(Int(snapshot.scale)) pt/unit")
+                Text("scale: \(Int(snapshot.scale)) pt/mm")
                 Text("centroid marker: Subsurface event")
                 Text("centroid: \(format(snapshot.processedCentroid))")
                 Text("translation: \(format(translation))  r: \(format(snapshot.radialDistance))")
@@ -204,12 +204,12 @@
 
         private func format(_ point: CGPoint?) -> String {
             guard let point else { return "-" }
-            return String(format: "%.4f, %.4f", point.x, point.y)
+            return String(format: "%.2f, %.2f mm", point.x, point.y)
         }
 
         private func format(_ value: CGFloat?) -> String {
             guard let value else { return "-" }
-            return String(format: "%.4f", value)
+            return String(format: "%.2f", value)
         }
     }
 
