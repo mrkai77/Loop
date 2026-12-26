@@ -47,6 +47,7 @@ extension Defaults.Keys {
     static let windowSnapping = Key<Bool>("windowSnapping", default: false)
     static let suppressMissionControlOnTopDrag = Key<Bool>("suppressMissionControlOnTopDrag", default: true)
     static let restoreWindowFrameOnDrag = Key<Bool>("restoreWindowFrameOnDrag", default: false)
+    static let resizeAdjacentWindows = Key<Bool>("resizeAdjacentWindows", default: false)
     static let enablePadding = Key<Bool>("enablePadding", default: false)
     static let padding = Key<PaddingConfiguration>("padding", default: .zero)
     static let useScreenWithCursor = Key<Bool>("useScreenWithCursor", default: true)
@@ -140,6 +141,13 @@ extension Defaults.Keys {
     /// Adjust with `defaults write com.MrKai77.Loop snapThreshold -float x`
     /// Reset with `defaults delete com.MrKai77.Loop snapThreshold`
     static let snapThreshold = Key<CGFloat>("snapThreshold", default: 2)
+
+    /// How close (in points) two window edges must be to count as flush for adjacent-edge
+    /// coupled resizing (`resizeAdjacentWindows`). The configured window padding is added on
+    /// top, since Loop keeps padded windows that far apart by design.
+    /// Adjust with `defaults write com.MrKai77.Loop adjacentEdgeThreshold -float x`
+    /// Reset with `defaults delete com.MrKai77.Loop adjacentEdgeThreshold`
+    static let adjacentEdgeThreshold = Key<CGFloat>("adjacentEdgeThreshold", default: 10)
 
     /// Whether to ignore low power mode for certain features, such as window animations.
     /// Adjust with `defaults write com.MrKai77.Loop ignoreLowPowerMode -bool x`
@@ -253,6 +261,7 @@ enum DefaultsiCloudSyncRegistrar {
         Defaults.iCloud.add(.windowSnapping)
         Defaults.iCloud.add(.suppressMissionControlOnTopDrag)
         Defaults.iCloud.add(.restoreWindowFrameOnDrag)
+        Defaults.iCloud.add(.resizeAdjacentWindows)
         Defaults.iCloud.add(.enablePadding)
         Defaults.iCloud.add(.padding)
         Defaults.iCloud.add(.useScreenWithCursor)

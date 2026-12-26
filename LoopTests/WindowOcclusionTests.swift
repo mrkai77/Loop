@@ -1,0 +1,132 @@
+//
+//  WindowOcclusionTests.swift
+//  LoopTests
+//
+
+import CoreGraphics
+@testable import Loop
+import Testing
+
+struct WindowOcclusionTests {
+    private func window(_ id: CGWindowID, _ frame: CGRect) -> WindowOcclusion.LayeredWindow {
+        WindowOcclusion.LayeredWindow(id: id, frame: frame)
+    }
+
+    private func snapshot(_ frontToBack: [WindowOcclusion.LayeredWindow]) -> WindowOcclusion.Snapshot {
+        WindowOcclusion.Snapshot(frontToBack: frontToBack)
+    }
+
+    private let left = CGRect(x: 0, y: 0, width: 800, height: 600)
+    private let right = CGRect(x: 800, y: 0, width: 800, height: 600)
+
+    // MARK: - No overlap
+
+    @Test func flushNeighborsDoNotCoverEachOther() {
+        let order = snapshot([window(1, left), window(2, right)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+        #expect(!order.isCovered(id: 2, frame: right))
+    }
+
+    @Test func paddedNeighborsDoNotCoverEachOther() {
+        let paddedLeft = left
+        let paddedRight = CGRect(x: 810, y: 0, width: 790, height: 600)
+        let order = snapshot([window(1, paddedLeft), window(2, paddedRight)])
+
+        #expect(!order.isCovered(id: 1, frame: paddedLeft))
+        #expect(!order.isCovered(id: 2, frame: paddedRight))
+    }
+
+    @Test func cornerContactDoesNotCover() {
+        let below = CGRect(x: 800, y: 600, width: 800, height: 600)
+        let order = snapshot([window(2, below), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func roundingSliverIsNotCovering() {
+        // The window server's bounds and the Accessibility frame can differ by a fraction of
+        // a point; that must not count as an overlap
+        let almost = CGRect(x: 799.5, y: 0, width: 800, height: 600)
+        let order = snapshot([window(3, almost), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    // MARK: - Overlap
+
+    @Test func windowBehindAMostlyCoveringOneIsCovered() {
+        let overlay = CGRect(x: 0, y: 0, width: 700, height: 600)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(order.isCovered(id: 1, frame: left))
+        #expect(!order.isCovered(id: 3, frame: overlay))
+    }
+
+    @Test func partialOverlapDoesNotCover() {
+        // A window tucked behind a smaller one stays a candidate: most of it is visible
+        let overlay = CGRect(x: 400, y: 200, width: 600, height: 400)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func sliverDoesNotCover() {
+        let sliver = CGRect(x: 0, y: 0, width: 40, height: 600)
+        let order = snapshot([window(3, sliver), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func windowInsideAnotherIsCovered() {
+        let fullscreen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let order = snapshot([window(3, fullscreen), window(1, left)])
+
+        #expect(order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func windowsBehindDoNotCover() {
+        let order = snapshot([window(1, left), window(3, CGRect(x: 400, y: 200, width: 600, height: 400))])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+        #expect(order.isCovered(id: 3, frame: CGRect(x: 400, y: 200, width: 600, height: 400)))
+    }
+
+    @Test func duplicateOfTheSameWindowDoesNotCover() {
+        // The same window ID listed twice is one window, not something covering itself
+        let order = snapshot([window(1, left), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func differentWindowAtTheSamePlaceCovers() {
+        // Two different windows stacked at the same spot (common with Loop tiling): the one
+        // behind is hidden and must not be treated as visible
+        let order = snapshot([window(3, left), window(1, left)])
+
+        #expect(order.isCovered(id: 1, frame: left))
+        #expect(!order.isCovered(id: 3, frame: left))
+    }
+
+    // MARK: - Unknown windows
+
+    @Test func windowMissingFromTheListIsNotCovered() {
+        let order = snapshot([window(3, CGRect(x: 0, y: 0, width: 1920, height: 1080))])
+
+        // Without a stacking position there is nothing to compare against, so a window the
+        // window server did not list is kept rather than silently dropped
+        #expect(!order.isCovered(id: 1, frame: left))
+    }
+
+    @Test func snapshotKeepsTheOrderItIsGiven() {
+        let order = WindowOcclusion.snapshot(frontToBack: [(id: 3, frame: left), (id: 1, frame: left)])
+
+        #expect(order.frontToBack.map(\.id) == [3, 1])
+        #expect(!order.isEmpty)
+    }
+
+    @Test func emptySnapshotCoversNothing() {
+        #expect(!WindowOcclusion.Snapshot.empty.isCovered(id: 1, frame: left))
+        #expect(WindowOcclusion.Snapshot.empty.isEmpty)
+    }
+}
