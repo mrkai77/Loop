@@ -173,6 +173,12 @@ extension CGKeyCode {
         return self
     }
 
+    /// Whether the key is held, asking the WindowServer, which can be slow.
+    /// The session state misses keys Loop consumed, and the HID state can miss keys other apps post.
+    func isHeld() -> Bool {
+        CGEventSource.keyState(.hidSystemState, key: self) || CGEventSource.keyState(.combinedSessionState, key: self)
+    }
+
     var baseModifier: CGKeyCode {
         switch self {
         case .kVK_RightShift: .kVK_Shift
