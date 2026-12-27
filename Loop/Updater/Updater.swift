@@ -242,6 +242,12 @@ final class Updater: ObservableObject {
                 progressBar = 0
             }
 
+            guard updatesEnabled || bypassUpdatesEnabled else {
+                updateState = .unavailable
+                log.warn("Updates are disabled. Not fetching latest info.")
+                return
+            }
+
             do {
                 let currentVersion = Bundle.main.appVersion?.filter(\.isASCII)
                     .trimmingCharacters(in: .whitespaces) ?? "0.0.0"
@@ -270,6 +276,11 @@ final class Updater: ObservableObject {
                     log.notice("Update available: \(manifest.version) build \(manifest.buildNumber)")
                 } else {
                     updateState = .unavailable
+
+                    // An open window may still offer a release from a channel the user has left
+                    if windowController?.window?.isVisible == true, installState != .installing, installState != .readyToRestart {
+                        dismissWindow()
+                    }
 
                     log.info("No updates available")
                 }
