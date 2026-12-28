@@ -83,13 +83,16 @@ enum WindowEngine {
         }
 
         let finalFrame: CGRect
+        let usedSystemWindowManager: Bool
 
         // Attempt system window manager if possible
         if !willChangeScreens, useSystemWM,
            #available(macOS 15, *),
            await resizeWithSystemWindowManager(window: window, to: context.action) {
             finalFrame = window.frame
+            usedSystemWindowManager = true
         } else {
+            usedSystemWindowManager = false
             if context.resolvedWindowProperties?.isFullscreen ?? true {
                 // Otherwise, we obviously need to disable fullscreen to resize the window
                 window.fullscreen = false
@@ -133,7 +136,10 @@ enum WindowEngine {
         // Adjacent-edge coupling: when the resize moved an edge that is flush with another
         // window, move that window's shared border along too (opt-in via `resizeAdjacentWindows`).
         // Pure moves don't couple: only an actual resize may drag a shared border along.
-        if let originalFrame, let couplingScan,
+        // Cancelled resizes and the system window manager path never couple: the former's
+        // finalFrame is the interrupted frame, the latter's is read before macOS resizes.
+        if !Task.isCancelled, !usedSystemWindowManager,
+           let originalFrame, let couplingScan,
            direction != .undo,
            AdjacentEdgeMath.isResize(from: originalFrame, to: finalFrame),
            let screen = context.screen {
