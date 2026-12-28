@@ -52,7 +52,16 @@ enum WindowEngine {
         let scanMargin = AdjacentWindowCoupling.effectiveTolerance()
             + AdjacentWindowCoupling.effectiveGap(for: context.screen)
         let couplingRegion = originalFrame.map { $0.union(targetFrame).insetBy(dx: -scanMargin, dy: -scanMargin) }
-        let couplingScan = couplingEnabled ? AdjacentWindowCoupling.scanWindows(region: couplingRegion) : nil
+        let couplingScan: AdjacentWindowCoupling.WindowScan?
+        if couplingEnabled {
+            let stashedIDs = await MainActor.run { StashManager.shared.stashedWindowIDs }
+            couplingScan = AdjacentWindowCoupling.scanWindows(
+                stashedIDs: stashedIDs,
+                region: couplingRegion
+            )
+        } else {
+            couplingScan = nil
+        }
 
         // Record first frame if needed
         await WindowRecords.shared.recordFirstIfNeeded(

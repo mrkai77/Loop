@@ -187,6 +187,7 @@ final class WindowDragManager {
             adjacentResizeTracker = AdjacentResizeTracker(
                 window: window,
                 cursor: cursor,
+                stashedIDs: StashManager.shared.stashedWindowIDs,
                 initialFrame: dragStartWindowFrame
             )
         }
@@ -307,6 +308,7 @@ final class WindowDragManager {
                 self.adjacentResizeTracker = AdjacentResizeTracker(
                     window: window,
                     cursor: cursor,
+                    stashedIDs: StashManager.shared.stashedWindowIDs,
                     initialFrame: initialFrame
                 )
             }

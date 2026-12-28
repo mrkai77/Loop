@@ -51,6 +51,11 @@ final class StashManager {
         Defaults[.stashedWindowVisiblePadding]
     }
 
+    /// IDs of the windows currently stashed.
+    var stashedWindowIDs: Set<CGWindowID> {
+        Set(store.stashed.keys)
+    }
+
     private var shiftFocusWhenStashed: Bool {
         Defaults[.shiftFocusWhenStashed]
     }

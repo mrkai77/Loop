@@ -79,10 +79,11 @@ final class AdjacentResizeTracker {
     /// - Parameters:
     ///   - window: The window under the cursor at mouse-down, when one could be resolved.
     ///   - cursor: The cursor position at mouse-down, in Loop's flipped screen space.
+    ///   - stashedIDs: The windows `StashManager` currently has stashed.
     ///   - initialFrame: `window`'s frame at mouse-down, when the tracker starts late (the
     ///     fallback path runs mid-drag). Without it the first resize is measured from a frame
     ///     the drag already moved, so the border it started from matches nothing.
-    init?(window: Window?, cursor: CGPoint, initialFrame: CGRect? = nil) {
+    init?(window: Window?, cursor: CGPoint, stashedIDs: Set<CGWindowID>, initialFrame: CGRect? = nil) {
         guard Defaults[.resizeAdjacentWindows] else { return nil }
 
         guard let screen = window.flatMap(ScreenUtility.screenContaining)
@@ -117,7 +118,6 @@ final class AdjacentResizeTracker {
         // skip — and only when no eligible window-server edge is near either (desktop,
         // menu bar, gaps). Window-server bounds only, no AX reads.
         if window == nil || window?.isOwnWindow == true || window?.isAppExcluded == true {
-            let stashedIDs = Set(Defaults[.stashManagerStashedWindows].keys)
             let edgeNearCursor = WindowUtility.serverWindows().contains { serverWindow in
                 !serverWindow.isOwn && !serverWindow.isExcluded && !stashedIDs.contains(serverWindow.id)
                     && !Self.edges(of: serverWindow.frame, near: cursor, slop: slop).isEmpty
@@ -128,7 +128,7 @@ final class AdjacentResizeTracker {
             }
         }
 
-        let scan = AdjacentWindowCoupling.scanWindows()
+        let scan = AdjacentWindowCoupling.scanWindows(stashedIDs: stashedIDs)
         let allWindows = scan.allWindows
         let windowByID = scan.windowByID
         let frames = scan.frames

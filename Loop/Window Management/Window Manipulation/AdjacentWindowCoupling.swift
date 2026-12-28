@@ -59,8 +59,10 @@ enum AdjacentWindowCoupling {
     /// objects, which do need AX, are only built for windows intersecting `region`; pass nil
     /// to build every eligible window (the drag tracker needs the full list, since a drag
     /// can move towards windows that were not flush when it started).
-    static func scanWindows(region: CGRect? = nil) -> WindowScan {
-        let stashedIDs = Set(Defaults[.stashManagerStashedWindows].keys)
+    /// - Parameters:
+    ///   - stashedIDs: IDs from `StashManager`; stashed windows never take part.
+    ///   - region: Optional geometry pre-filter for the windows to build.
+    static func scanWindows(stashedIDs: Set<CGWindowID>, region: CGRect? = nil) -> WindowScan {
         let eligible = WindowUtility.serverWindows().filter {
             !$0.isOwn && !$0.isExcluded && !stashedIDs.contains($0.id)
         }
