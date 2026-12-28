@@ -17,16 +17,19 @@ final class WindowDragManager {
 
     private var resizeContext: ResizeContext?
     private var initialWindowFrame: CGRect?
+    private var adjacentResizeTracker: AdjacentResizeTracker?
 
     /// This is to avoid repeated window resolution attempts during a non-window drag (e.g. in games).
     private var didFailToResolveDraggedWindow: Bool = false
 
     private let previewController = PreviewController()
 
+    private var leftMouseDownMonitor: PassiveEventMonitor?
     private var leftMouseDraggedMonitor: PassiveEventMonitor?
     private var leftMouseUpMonitor: PassiveEventMonitor?
 
     private var determineDraggedWindowTask: Task<(), Never>?
+    private var adjacentResizeObserverTask: Task<(), Never>?
     private var accessibilityCheckerTask: Task<(), Never>?
     private var missionControlSyncTask: Task<(), Never>?
 
@@ -38,6 +41,7 @@ final class WindowDragManager {
     private var shouldMonitorDragActions: Bool {
         Defaults[.windowSnapping] ||
             Defaults[.restoreWindowFrameOnDrag] ||
+            Defaults[.resizeAdjacentWindows] ||
             !Defaults[.stashManagerStashedWindows].isEmpty
     }
 
@@ -52,6 +56,24 @@ final class WindowDragManager {
                     setupListeners()
                 } else {
                     removeListeners()
+                }
+            }
+        }
+
+        // The mouse-down monitor is the only listener that depends on this setting; the
+        // dragged/up listeners stay tied to accessibility access so toggling the setting
+        // can never tear down snapping, restore-on-drag or stash monitoring
+        adjacentResizeObserverTask = Task {
+            for await enabled in Defaults.updates(.resizeAdjacentWindows) {
+                guard !Task.isCancelled else { return }
+
+                if enabled {
+                    if leftMouseDownMonitor == nil, leftMouseDraggedMonitor != nil {
+                        startLeftMouseDownMonitor()
+                    }
+                } else {
+                    leftMouseDownMonitor?.stop()
+                    leftMouseDownMonitor = nil
                 }
             }
         }
@@ -75,6 +97,8 @@ final class WindowDragManager {
         accessibilityCheckerTask = nil
         missionControlSyncTask?.cancel()
         missionControlSyncTask = nil
+        adjacentResizeObserverTask?.cancel()
+        adjacentResizeObserverTask = nil
         removeListeners()
         resetDragState()
         previewController.close()
@@ -100,14 +124,64 @@ final class WindowDragManager {
 
         self.leftMouseDraggedMonitor = leftMouseDraggedMonitor
         self.leftMouseUpMonitor = leftMouseUpMonitor
+
+        if Defaults[.resizeAdjacentWindows] {
+            startLeftMouseDownMonitor()
+        }
+    }
+
+    private func startLeftMouseDownMonitor() {
+        // Resolving the edge and the window on mouse-down gives a clean baseline before the
+        // first drag event, so a fast first movement can't be missed
+        let leftMouseDownMonitor = PassiveEventMonitor(
+            "adjacent_resize_left_mouse_down_monitor",
+            events: [.leftMouseDown],
+            callback: leftMouseDown
+        )
+
+        leftMouseDownMonitor.start()
+        self.leftMouseDownMonitor = leftMouseDownMonitor
     }
 
     private func removeListeners() {
+        leftMouseDownMonitor?.stop()
         leftMouseUpMonitor?.stop()
         leftMouseDraggedMonitor?.stop()
 
+        leftMouseDownMonitor = nil
         leftMouseUpMonitor = nil
         leftMouseDraggedMonitor = nil
+    }
+
+    private func leftMouseDown(_ event: CGEvent) {
+        // Only the location is read here, on the tap's thread: the window scan and AX reads
+        // below are too slow to run on the thread the keyboard taps share
+        let cursor = event.location
+
+        Task {
+            guard Defaults[.resizeAdjacentWindows] else {
+                return
+            }
+
+            // A tracker left over from an earlier drag must never handle this one
+            if adjacentResizeTracker != nil {
+                log.debug("Adjacent resize: discarding the tracker of the previous drag")
+                adjacentResizeTracker?.stopResync()
+                adjacentResizeTracker = nil
+            }
+
+            // Resolve the window before the drag moves anything. A CGEvent location is already
+            // in the global top-left space that window frames use — only NSEvent.mouseLocation
+            // needs flipping.
+            let window = WindowUtility.windowAtPosition(cursor)
+            log.debug("Adjacent resize: mouse down at \(cursor)")
+            adjacentResizeTracker = AdjacentResizeTracker(
+                window: window,
+                cursor: cursor,
+                stashedIDs: StashManager.shared.stashedWindowIDs,
+                initialFrame: window?.frame
+            )
+        }
     }
 
     private func leftMouseDragged(event _: CGEvent) {
@@ -120,6 +194,8 @@ final class WindowDragManager {
             if resizeContext == nil, !didFailToResolveDraggedWindow {
                 setCurrentDraggingWindow()
             }
+
+            adjacentResizeTracker?.tick()
 
             if let window = resizeContext?.window,
                let initialFrame = initialWindowFrame,
@@ -152,17 +228,30 @@ final class WindowDragManager {
     }
 
     private func leftMouseUp(_: CGEvent) {
-        guard Defaults[.windowSnapping] else {
+        guard shouldMonitorDragActions else {
             return
         }
 
         Task {
+            // Capture the ended drag's state and reset before any await, so a new drag started
+            // while the snap animates is never finished or cleared by this mouse-up. The tracker
+            // is nilled directly, not via resetDragState(), so finish() still owns the resync stop.
+            let tracker = adjacentResizeTracker
+            adjacentResizeTracker = nil
+            let context = resizeContext
+            let initialFrame = initialWindowFrame
+            resetDragState()
+
             previewController.close()
 
-            if let context = resizeContext,
+            // Snapping is only one of the features that monitors drags; resetting the drag
+            // state matters for all of them (adjacent resize coupling in particular), so the
+            // snap apply is the only part gated on the setting.
+            if Defaults[.windowSnapping],
+               let context,
                !context.action.direction.isNoOp,
                let window = context.window,
-               let initialFrame = initialWindowFrame,
+               let initialFrame,
                hasWindowMoved(window.frame, initialFrame) {
                 do {
                     _ = try await WindowActionEngine.shared.apply(context: context)
@@ -171,7 +260,10 @@ final class WindowDragManager {
                 }
             }
 
-            resetDragState()
+            // Close any gap the app's final frame left behind before dropping the tracker
+            if let tracker {
+                await tracker.finish()
+            }
         }
     }
 
@@ -207,6 +299,8 @@ final class WindowDragManager {
 
     private func resetDragState() {
         resizeContext = nil
+        adjacentResizeTracker?.stopResync()
+        adjacentResizeTracker = nil
         didFailToResolveDraggedWindow = false
         initialWindowFrame = nil
         determineDraggedWindowTask?.cancel()

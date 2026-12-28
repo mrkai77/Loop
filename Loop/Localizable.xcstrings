@@ -32873,6 +32873,16 @@
         }
       }
     },
+    "Resize adjacent windows" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resize adjacent windows"
+          }
+        }
+      }
+    },
     "Respect Stage Manager" : {
       "localizations" : {
         "ar" : {

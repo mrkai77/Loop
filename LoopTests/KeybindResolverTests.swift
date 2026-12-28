@@ -436,6 +436,24 @@ struct KeybindResolverTests {
         #expect(open.overridesDelayAction == overridesDelayAction)
     }
 
+    @Test func oppositeSideModifierPairsBothDirectionsAndLeavesOtherKeysAlone() {
+        let pairs: [(CGKeyCode, CGKeyCode)] = [
+            (.kVK_Shift, .kVK_RightShift),
+            (.kVK_Command, .kVK_RightCommand),
+            (.kVK_Option, .kVK_RightOption),
+            (.kVK_Control, .kVK_RightControl),
+        ]
+        for (base, right) in pairs {
+            #expect(base.oppositeSideModifier == right)
+            #expect(right.oppositeSideModifier == base)
+            #expect(right.baseModifier == base)
+        }
+        let fn: CGKeyCode = .kVK_Function
+        let arrow: CGKeyCode = .kVK_LeftArrow
+        #expect(fn.oppositeSideModifier == fn)
+        #expect(arrow.oppositeSideModifier == arrow)
+    }
+
     private func openEffect(
         _ effect: KeybindResolver.Effect
     ) -> (action: WindowAction, overridesDelayAction: Bool)? {

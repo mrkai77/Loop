@@ -146,4 +146,55 @@ enum WindowUtility {
 
         return windowList
     }
+
+    /// A window as the window server knows it: no Accessibility reads. Keeps the raw
+    /// `CGWindowListCopyWindowInfo` entry so a `Window` can be built lazily later, only
+    /// for windows that actually take part.
+    struct ServerWindow {
+        let info: [String: AnyObject]
+        let id: CGWindowID
+        let pid: pid_t
+        let frame: CGRect
+        let isOwn: Bool
+        let isExcluded: Bool
+    }
+
+    /// All on-screen windows from the window server, front to back, without any AX reads.
+    /// Applies the same free filters as `Window.fromWindowInfo` (alpha, layer); own and
+    /// excluded apps are flagged rather than removed, so callers apply their own policy.
+    static func serverWindows() -> [ServerWindow] {
+        guard let list = CGWindowListCopyWindowInfo(
+            [.optionOnScreenOnly, .excludeDesktopElements],
+            kCGNullWindowID
+        ) as NSArray? as? [[String: AnyObject]] else {
+            return []
+        }
+
+        return list.compactMap { info in
+            guard
+                let alpha = info[kCGWindowAlpha as String] as? Double, alpha > 0.01,
+                let pid = info[kCGWindowOwnerPID as String] as? pid_t,
+                let id = info[kCGWindowNumber as String] as? CGWindowID,
+                let boundsDict = info[kCGWindowBounds as String] as? [String: CGFloat],
+                let frame = CGRect(dictionaryRepresentation: boundsDict as CFDictionary)
+            else {
+                return nil
+            }
+
+            let layer = info[kCGWindowLayer as String] as? CGWindowLevel
+            if let layer, layer < kCGNormalWindowLevel || layer >= kCGMainMenuWindowLevel {
+                return nil
+            }
+
+            let app = NSRunningApplication(processIdentifier: pid)
+            return ServerWindow(
+                info: info,
+                id: id,
+                pid: pid,
+                frame: frame,
+                isOwn: app?.bundleIdentifier == Bundle.main.bundleIdentifier,
+                isExcluded: app?.bundleURL.map { Defaults[.excludedApps].contains($0) } ?? false
+            )
+        }
+    }
 }
