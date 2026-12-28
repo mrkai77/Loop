@@ -183,6 +183,22 @@ extension CGKeyCode {
         }
     }
 
+    /// The opposite side's variant of a modifier key; non-modifiers map to themselves.
+    /// Used when side-dependent trigger keys are disabled, so either side counts as held.
+    var oppositeSideModifier: CGKeyCode {
+        switch self {
+        case .kVK_Shift: .kVK_RightShift
+        case .kVK_Command: .kVK_RightCommand
+        case .kVK_Option: .kVK_RightOption
+        case .kVK_Control: .kVK_RightControl
+        case .kVK_RightShift: .kVK_Shift
+        case .kVK_RightCommand: .kVK_Command
+        case .kVK_RightOption: .kVK_Option
+        case .kVK_RightControl: .kVK_Control
+        default: self
+        }
+    }
+
     var isModifier: Bool {
         (.kVK_RightCommand ... .kVK_Function).contains(self)
     }

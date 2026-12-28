@@ -17,14 +17,22 @@ extension AdjacentWindowCoupling {
     /// Whether the user's trigger key is currently held down. Used to suspend coupling while
     /// dragging, so a single window can be resized without disturbing its neighbors.
     /// Each trigger key is checked against the live HID state, so non-modifier trigger keys
-    /// and side-dependent modifiers (left/right) are handled too.
+    /// are handled too. With side-dependent trigger keys disabled, either side's modifier
+    /// counts as held — the same normalization `KeybindTrigger` applies via `normalizedKeys`.
     static var isTriggerKeyHeld: Bool {
         let triggerKeys = Defaults[.triggerKey]
-        guard !triggerKeys.isEmpty else {
+        let trigger = KeybindResolver.TriggerConfiguration(
+            keys: triggerKeys,
+            isSideDependent: Defaults[.sideDependentTriggerKey]
+        )
+        guard !trigger.normalizedKeys.isEmpty else {
             return false
         }
 
-        return triggerKeys.allSatisfy { CGEventSource.keyState(.hidSystemState, key: $0) }
+        return triggerKeys.allSatisfy { key in
+            let candidates = trigger.isSideDependent ? [key] : [key, key.oppositeSideModifier]
+            return candidates.contains { CGEventSource.keyState(.hidSystemState, key: $0) }
+        }
     }
 }
 
