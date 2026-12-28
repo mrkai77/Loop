@@ -76,4 +76,12 @@ enum WindowOcclusion {
     static func snapshot(frontToBack: [(id: CGWindowID, frame: CGRect)]) -> Snapshot {
         Snapshot(frontToBack: frontToBack.map { LayeredWindow(id: $0.id, frame: $0.frame) })
     }
+
+    /// Builds a snapshot without server entries that could not be resolved through AX.
+    static func snapshot(
+        frontToBack: [(id: CGWindowID, frame: CGRect)],
+        resolvedIDs: Set<CGWindowID>
+    ) -> Snapshot {
+        snapshot(frontToBack: frontToBack.filter { resolvedIDs.contains($0.id) })
+    }
 }

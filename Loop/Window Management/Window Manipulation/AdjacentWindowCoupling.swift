@@ -8,6 +8,7 @@
 //  window-list / AX glue.
 //
 
+import AppKit
 import CoreGraphics
 import Defaults
 import Scribe
@@ -51,18 +52,48 @@ enum AdjacentWindowCoupling {
     /// Lists the windows coupling may consider. Loop's own windows, excluded apps and
     /// stashed windows are left out: moving a stashed window would be discarded by the next
     /// hide/reveal, since `StashManager` keeps its own frame for it.
-    static func scanWindows() -> WindowScan {
+    ///
+    /// Geometry (frames, occlusion) comes from the window server — no AX reads. `Window`
+    /// objects, which do need AX, are only built for windows intersecting `region`; pass nil
+    /// to build every eligible window (the drag tracker needs the full list, since a drag
+    /// can move towards windows that were not flush when it started).
+    static func scanWindows(region: CGRect? = nil) -> WindowScan {
         let stashedIDs = Set(Defaults[.stashManagerStashedWindows].keys)
-        let allWindows = WindowUtility.windowList().filter {
-            !$0.isOwnWindow && !$0.isAppExcluded && !stashedIDs.contains($0.cgWindowID)
+        let eligible = WindowUtility.serverWindows().filter {
+            !$0.isOwn && !$0.isExcluded && !stashedIDs.contains($0.id)
         }
-        let windowByID = Dictionary(uniqueKeysWithValues: allWindows.map { ($0.cgWindowID, $0) })
         let frames = Dictionary(
-            allWindows.map { ($0.cgWindowID, $0.frame) },
+            eligible.map { ($0.id, $0.frame) },
             uniquingKeysWith: { first, _ in first }
         )
+
+        // AX is only paid for windows that can take part: those intersecting the region
+        // (or every eligible window when no region is given).
+        let candidates = region.map { region in eligible.filter { $0.frame.intersects(region) } } ?? eligible
+        let allWindows = candidates.compactMap { try? Window.fromWindowInfo($0.info) }
+        let windowByID = Dictionary(uniqueKeysWithValues: allWindows.map { ($0.cgWindowID, $0) })
+
+        // Only windows that resolved through AX may occlude another window. An app-level
+        // probe is not enough: a stale server entry for an app with another accessible
+        // window must not hide the real window.
+        let candidateIDs = Set(candidates.map(\.id))
+        var resolvedIDs = Set(windowByID.keys)
+        if region != nil {
+            // Preserve occlusion from outside the region without resolving unrelated windows.
+            for serverWindow in eligible where !candidateIDs.contains(serverWindow.id) {
+                let overlapsCandidate = allWindows.contains { built in
+                    serverWindow.frame.intersects(frames[built.cgWindowID] ?? built.frame)
+                }
+                guard overlapsCandidate,
+                      let resolved = try? Window.fromWindowInfo(serverWindow.info),
+                      resolved.cgWindowID == serverWindow.id
+                else { continue }
+                resolvedIDs.insert(serverWindow.id)
+            }
+        }
         let occlusion = WindowOcclusion.snapshot(
-            frontToBack: allWindows.map { (id: $0.cgWindowID, frame: frames[$0.cgWindowID] ?? $0.frame) }
+            frontToBack: eligible.map { (id: $0.id, frame: $0.frame) },
+            resolvedIDs: resolvedIDs
         )
         let visibleIDs = Set(allWindows.compactMap { candidate -> CGWindowID? in
             guard let frame = frames[candidate.cgWindowID],

@@ -106,6 +106,24 @@ final class AdjacentResizeTracker {
             return nil
         }
 
+        // Skip the full scan only when no edge drag is possible. A regular clicked window
+        // always has an edge near the cursor at this point (the mid-window check above
+        // returned otherwise), so its grabs must always reach the scan, exactly as before.
+        // Only window-less clicks and clicks on Loop's own or excluded apps' windows can
+        // skip — and only when no eligible window-server edge is near either (desktop,
+        // menu bar, gaps). Window-server bounds only, no AX reads.
+        if window == nil || window?.isOwnWindow == true || window?.isAppExcluded == true {
+            let stashedIDs = Set(Defaults[.stashManagerStashedWindows].keys)
+            let edgeNearCursor = WindowUtility.serverWindows().contains { serverWindow in
+                !serverWindow.isOwn && !serverWindow.isExcluded && !stashedIDs.contains(serverWindow.id)
+                    && !Self.edges(of: serverWindow.frame, near: cursor, slop: slop).isEmpty
+            }
+            guard edgeNearCursor else {
+                Log.debug("Adjacent resize: no window edge near \(cursor), skipping the scan")
+                return nil
+            }
+        }
+
         let scan = AdjacentWindowCoupling.scanWindows()
         let allWindows = scan.allWindows
         let windowByID = scan.windowByID

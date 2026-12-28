@@ -108,6 +108,20 @@ struct WindowOcclusionTests {
         #expect(!order.isCovered(id: 3, frame: left))
     }
 
+    @Test func unresolvedDuplicateDoesNotCoverResolvedWindow() {
+        let order = WindowOcclusion.snapshot(
+            frontToBack: [
+                (id: 74, frame: left),
+                (id: 33, frame: left),
+                (id: 122, frame: right),
+            ],
+            resolvedIDs: [33, 122]
+        )
+
+        #expect(order.frontToBack.map(\.id) == [33, 122])
+        #expect(!order.isCovered(id: 33, frame: left))
+    }
+
     // MARK: - Unknown windows
 
     @Test func windowMissingFromTheListIsNotCovered() {

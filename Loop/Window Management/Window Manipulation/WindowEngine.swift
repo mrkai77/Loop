@@ -47,7 +47,12 @@ enum WindowEngine {
             && !direction.willCenter
             && !direction.willChangeSpace
         let originalFrame = couplingEnabled ? window.frame : nil
-        let couplingScan = couplingEnabled ? AdjacentWindowCoupling.scanWindows() : nil
+        // Geometry pre-filter: only windows that could be flush with an edge moving between
+        // the original and target layout get built (AX); the rest is window-server only.
+        let scanMargin = AdjacentWindowCoupling.effectiveTolerance()
+            + AdjacentWindowCoupling.effectiveGap(for: context.screen)
+        let couplingRegion = originalFrame.map { $0.union(targetFrame).insetBy(dx: -scanMargin, dy: -scanMargin) }
+        let couplingScan = couplingEnabled ? AdjacentWindowCoupling.scanWindows(region: couplingRegion) : nil
 
         // Record first frame if needed
         await WindowRecords.shared.recordFirstIfNeeded(
