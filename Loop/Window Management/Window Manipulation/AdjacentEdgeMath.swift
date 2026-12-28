@@ -21,6 +21,8 @@ enum AdjacentEdgeMath {
         var frame: CGRect
         var minimumSize: CGSize
         var resizable: Bool
+        /// The neighbor's frame at mouse-down, used to keep its far edge anchored.
+        var anchorFrame: CGRect?
     }
 
     /// A new frame for a coupled neighbor.
@@ -168,6 +170,7 @@ enum AdjacentEdgeMath {
 
         return clampedFrame(
             neighbor.frame,
+            anchorFrame: neighbor.anchorFrame,
             horizontal: horizontal,
             newLine: newLine,
             gap: appliedGap,
@@ -175,6 +178,24 @@ enum AdjacentEdgeMath {
             minimum: minimum,
             bounds: bounds
         )
+    }
+
+    /// Keeps the size an app accepted, but moves the frame so its far edge returns to
+    /// `anchorFrame`'s far edge on the side of the shared border.
+    static func preservingFarEdge(
+        _ frame: CGRect,
+        anchorFrame: CGRect,
+        edge: Edge,
+        isPositive: Bool
+    ) -> CGRect {
+        switch edge {
+        case .leading, .trailing:
+            let x = isPositive ? anchorFrame.maxX - frame.width : anchorFrame.minX
+            return CGRect(x: x, y: frame.minY, width: frame.width, height: frame.height)
+        case .top, .bottom:
+            let y = isPositive ? anchorFrame.maxY - frame.height : anchorFrame.minY
+            return CGRect(x: frame.minX, y: y, width: frame.width, height: frame.height)
+        }
     }
 
     // MARK: - Horizontal axis (leading/trailing edges)
@@ -338,6 +359,7 @@ enum AdjacentEdgeMath {
 
             frames[candidate.neighbor.id] = clampedFrame(
                 frame,
+                anchorFrame: candidate.neighbor.anchorFrame,
                 horizontal: horizontal,
                 newLine: newLine,
                 gap: gapOnSide,
@@ -353,6 +375,7 @@ enum AdjacentEdgeMath {
     /// edge fixed, never shrinking below `minimum`, and staying inside `bounds`.
     private static func clampedFrame(
         _ frame: CGRect,
+        anchorFrame: CGRect?,
         horizontal: Bool,
         newLine: CGFloat,
         gap: CGFloat,
@@ -360,33 +383,39 @@ enum AdjacentEdgeMath {
         minimum: CGFloat,
         bounds: CGRect
     ) -> CGRect {
+        let farFrame = anchorFrame ?? frame
+
         if horizontal {
             if isPositive {
+                let farEdge = farFrame.maxX
                 var minX = max(newLine + gap, bounds.minX)
-                var width = frame.maxX - minX
+                var width = farEdge - minX
                 if width < minimum {
                     width = minimum
-                    minX = frame.maxX - minimum
+                    minX = farEdge - minimum
                 }
                 return CGRect(x: minX, y: frame.minY, width: width, height: frame.height)
             } else {
+                let farEdge = farFrame.minX
                 let maxX = min(newLine + gap, bounds.maxX)
-                let width = max(minimum, maxX - frame.minX)
-                return CGRect(x: frame.minX, y: frame.minY, width: width, height: frame.height)
+                let width = max(minimum, maxX - farEdge)
+                return CGRect(x: farEdge, y: frame.minY, width: width, height: frame.height)
             }
         } else {
             if isPositive {
+                let farEdge = farFrame.maxY
                 var minY = max(newLine + gap, bounds.minY)
-                var height = frame.maxY - minY
+                var height = farEdge - minY
                 if height < minimum {
                     height = minimum
-                    minY = frame.maxY - minimum
+                    minY = farEdge - minimum
                 }
                 return CGRect(x: frame.minX, y: minY, width: frame.width, height: height)
             } else {
+                let farEdge = farFrame.minY
                 let maxY = min(newLine + gap, bounds.maxY)
-                let height = max(minimum, maxY - frame.minY)
-                return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: height)
+                let height = max(minimum, maxY - farEdge)
+                return CGRect(x: frame.minX, y: farEdge, width: frame.width, height: height)
             }
         }
     }

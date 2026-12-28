@@ -15,9 +15,16 @@ struct AdjacentEdgeMathTests {
         _ id: CGWindowID,
         _ frame: CGRect,
         minimumSize: CGSize = .zero,
-        resizable: Bool = true
+        resizable: Bool = true,
+        anchorFrame: CGRect? = nil
     ) -> AdjacentEdgeMath.Neighbor {
-        AdjacentEdgeMath.Neighbor(id: id, frame: frame, minimumSize: minimumSize, resizable: resizable)
+        AdjacentEdgeMath.Neighbor(
+            id: id,
+            frame: frame,
+            minimumSize: minimumSize,
+            resizable: resizable,
+            anchorFrame: anchorFrame
+        )
     }
 
     private func adjustments(
@@ -290,6 +297,43 @@ struct AdjacentEdgeMathTests {
 
         // Would be 100pt wide; clamped to the 400pt minimum with its far edge fixed
         #expect(result == CGRect(x: 1020, y: 0, width: 400, height: 600))
+    }
+
+    // MARK: - Far-edge anchoring
+
+    @Test func clampedFollowerKeepsItsMouseDownFarEdge() {
+        let a = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let target = CGRect(x: 0, y: 0, width: 1400, height: 600)
+        // The app rejected the requested size and left the live far edge too far right
+        let b = neighbor(
+            2,
+            CGRect(x: 800, y: 0, width: 900, height: 600),
+            minimumSize: CGSize(width: 400, height: 100),
+            anchorFrame: CGRect(x: 800, y: 0, width: 800, height: 600)
+        )
+
+        let result = adjustments(original: a, target: target, neighbors: [b])
+
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1200, y: 0, width: 400, height: 600))])
+    }
+
+    @Test func acceptedSizeIsReanchoredToTheMouseDownFarEdge() {
+        let applied = CGRect(x: 1400, y: 0, width: 500, height: 600)
+        let anchor = CGRect(x: 800, y: 0, width: 800, height: 600)
+
+        #expect(AdjacentEdgeMath.preservingFarEdge(
+            applied,
+            anchorFrame: anchor,
+            edge: .trailing,
+            isPositive: true
+        ) == CGRect(x: 1100, y: 0, width: 500, height: 600))
+
+        #expect(AdjacentEdgeMath.preservingFarEdge(
+            applied,
+            anchorFrame: anchor,
+            edge: .leading,
+            isPositive: false
+        ) == CGRect(x: 800, y: 0, width: 500, height: 600))
     }
 
     // MARK: - Matched edge reporting

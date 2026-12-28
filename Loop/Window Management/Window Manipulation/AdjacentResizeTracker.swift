@@ -222,7 +222,8 @@ final class AdjacentResizeTracker {
                     id: candidate.cgWindowID,
                     frame: frame,
                     minimumSize: candidate.minimumSize ?? .zero,
-                    resizable: candidate.isResizable
+                    resizable: candidate.isResizable,
+                    anchorFrame: frame
                 )
             )
         }
@@ -325,7 +326,11 @@ final class AdjacentResizeTracker {
 
             eraseRecords(for: neighbor.window)
             neighbor.window.setFrameSynchronously(snapped)
-            let applied = neighbor.window.frame
+            let applied = reanchorFollower(
+                neighbor.window,
+                edge: constraint.edge,
+                isPositive: constraint.isPositive
+            )
             neighbors[index].neighbor.frame = applied
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == constraint.neighborID }) {
                 tracked[trackedIndex].frame = applied
@@ -399,7 +404,11 @@ final class AdjacentResizeTracker {
 
                 eraseRecords(for: neighbor.window)
                 neighbor.window.setFrameSynchronously(snapped)
-                neighbors[index].neighbor.frame = snapped
+                neighbors[index].neighbor.frame = reanchorFollower(
+                    neighbor.window,
+                    edge: constraint.edge,
+                    isPositive: constraint.isPositive
+                )
             }
         }
 
@@ -449,7 +458,9 @@ final class AdjacentResizeTracker {
         for adjustment in adjustments where adjustment.id != resizedID {
             guard let index = neighbors.firstIndex(where: { $0.neighbor.id == adjustment.id }) else { continue }
             // The shared border has to be visible at mouse-down, not just most of the window
-            guard let edge = adjustment.neighborEdge,
+            guard let constraintEdge = adjustment.edge,
+                  let isPositive = adjustment.isPositive,
+                  let edge = adjustment.neighborEdge,
                   let startFrame = initialFrames[adjustment.id],
                   !occlusion.isBorderCovered(
                       id: adjustment.id,
@@ -476,9 +487,13 @@ final class AdjacentResizeTracker {
             eraseRecords(for: neighborWindow)
             neighborWindow.setFrameSynchronously(adjustment.frame)
 
-            // Mirror what the app actually accepted, so a clamped or animated write is not
-            // mistaken for a resize on the next tick
-            let applied = neighborWindow.frame
+            // Mirror what the app actually accepted, then put the far edge back where it was
+            // at mouse-down if the app rejected the requested size
+            let applied = reanchorFollower(
+                neighborWindow,
+                edge: constraintEdge,
+                isPositive: isPositive
+            )
             neighbors[index].neighbor.frame = applied
             if let trackedIndex = tracked.firstIndex(where: { $0.window.cgWindowID == adjustment.id }) {
                 tracked[trackedIndex].frame = applied
@@ -491,6 +506,24 @@ final class AdjacentResizeTracker {
     private func eraseRecords(for window: Window) {
         guard erasedRecordIDs.insert(window.cgWindowID).inserted else { return }
         Task { await WindowRecords.shared.eraseRecords(for: window) }
+    }
+
+    /// Puts a follower's far edge back where it was at mouse-down after the app accepts a
+    /// different size, so a rejected write cannot drag the anchor offscreen.
+    private func reanchorFollower(_ window: Window, edge: Edge, isPositive: Bool) -> CGRect {
+        let applied = window.frame
+        guard let anchorFrame = initialFrames[window.cgWindowID] else { return applied }
+
+        let anchored = AdjacentEdgeMath.preservingFarEdge(
+            applied,
+            anchorFrame: anchorFrame,
+            edge: edge,
+            isPositive: isPositive
+        )
+        guard !applied.approximatelyEqual(to: anchored, tolerance: 1) else { return applied }
+
+        window.setFrameSynchronously(anchored)
+        return window.frame
     }
 
     /// Edges of `frame` that sit within `slop` of `point`. The cursor may be inside or just
