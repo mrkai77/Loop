@@ -45,8 +45,10 @@ enum AdjacentWindowCoupling {
         let allWindows: [Window]
         let windowByID: [CGWindowID: Window]
         let frames: [CGWindowID: CGRect]
-        /// Windows in the foreground (nothing in front of them), per `WindowOcclusion`.
+        /// Windows with at least one visible border, per `WindowOcclusion`.
         let visibleIDs: Set<CGWindowID>
+        /// Stacking order used to decide whether a shared border is visible.
+        let occlusion: WindowOcclusion.Snapshot
     }
 
     /// Lists the windows coupling may consider. Loop's own windows, excluded apps and
@@ -104,7 +106,13 @@ enum AdjacentWindowCoupling {
             return candidate.cgWindowID
         })
 
-        return WindowScan(allWindows: allWindows, windowByID: windowByID, frames: frames, visibleIDs: visibleIDs)
+        return WindowScan(
+            allWindows: allWindows,
+            windowByID: windowByID,
+            frames: frames,
+            visibleIDs: visibleIDs,
+            occlusion: occlusion
+        )
     }
 
     /// The distance Loop's inner padding keeps between two tiled windows at a shared edge.
@@ -173,6 +181,17 @@ enum AdjacentWindowCoupling {
 
         return adjustments.compactMap { adjustment in
             guard let neighbor = scan.windowByID[adjustment.id] else { return nil }
+            // A hidden shared border must not move, even when most of the neighbor is visible
+            if let edge = adjustment.neighborEdge,
+               let frame = scan.frames[adjustment.id],
+               scan.occlusion.isBorderCovered(
+                   id: adjustment.id,
+                   frame: frame,
+                   edge: edge,
+                   sharedWith: originalFrame
+               ) {
+                return nil
+            }
             return (neighbor, adjustment.frame)
         }
     }

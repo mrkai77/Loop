@@ -214,6 +214,16 @@ struct AdjacentEdgeMathTests {
         #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 0, y: 0, width: 990, height: 600), edge: .leading, isPositive: false)])
     }
 
+    @Test func neighborEdgeIsTheSideFacingTheSharedBorder() {
+        let frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+
+        #expect(AdjacentEdgeMath.Adjustment(id: 2, frame: frame, edge: .trailing, isPositive: true).neighborEdge == .leading)
+        #expect(AdjacentEdgeMath.Adjustment(id: 2, frame: frame, edge: .leading, isPositive: false).neighborEdge == .trailing)
+        #expect(AdjacentEdgeMath.Adjustment(id: 2, frame: frame, edge: .bottom, isPositive: true).neighborEdge == .top)
+        #expect(AdjacentEdgeMath.Adjustment(id: 2, frame: frame, edge: .top, isPositive: false).neighborEdge == .bottom)
+        #expect(AdjacentEdgeMath.Adjustment(id: 2, frame: frame).neighborEdge == nil)
+    }
+
     // MARK: - Final snap after a drag
 
     @Test func snappedFrameClosesAnyGap() {

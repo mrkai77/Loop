@@ -5,6 +5,7 @@
 
 import CoreGraphics
 @testable import Loop
+import SwiftUI
 import Testing
 
 struct WindowOcclusionTests {
@@ -55,11 +56,12 @@ struct WindowOcclusionTests {
 
     // MARK: - Overlap
 
-    @Test func windowBehindAMostlyCoveringOneIsCovered() {
+    @Test func mostlyCoveredWindowStaysVisibleThroughItsBorder() {
+        // The overlay hides most of the window, but its trailing border is still visible
         let overlay = CGRect(x: 0, y: 0, width: 700, height: 600)
         let order = snapshot([window(3, overlay), window(1, left)])
 
-        #expect(order.isCovered(id: 1, frame: left))
+        #expect(!order.isCovered(id: 1, frame: left))
         #expect(!order.isCovered(id: 3, frame: overlay))
     }
 
@@ -86,10 +88,12 @@ struct WindowOcclusionTests {
     }
 
     @Test func windowsBehindDoNotCover() {
-        let order = snapshot([window(1, left), window(3, CGRect(x: 400, y: 200, width: 600, height: 400))])
+        let behind = CGRect(x: 400, y: 200, width: 600, height: 400)
+        let order = snapshot([window(1, left), window(3, behind)])
 
         #expect(!order.isCovered(id: 1, frame: left))
-        #expect(order.isCovered(id: 3, frame: CGRect(x: 400, y: 200, width: 600, height: 400)))
+        // Most of `behind` is covered, but its trailing border is still visible
+        #expect(!order.isCovered(id: 3, frame: behind))
     }
 
     @Test func duplicateOfTheSameWindowDoesNotCover() {
@@ -120,6 +124,52 @@ struct WindowOcclusionTests {
 
         #expect(order.frontToBack.map(\.id) == [33, 122])
         #expect(!order.isCovered(id: 33, frame: left))
+    }
+
+    // MARK: - Shared border
+
+    @Test func hiddenSharedBorderIsCoveredEvenWhenMostOfTheWindowIsVisible() {
+        // The overlay hides 40% of the window, but all of its leading border
+        let overlay = CGRect(x: 0, y: 0, width: 320, height: 600)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+        #expect(order.isBorderCovered(
+            id: 1,
+            frame: left,
+            edge: .leading,
+            sharedWith: CGRect(x: -800, y: 0, width: 800, height: 600)
+        ))
+    }
+
+    @Test func coveredBorderIsChosenIndependentlyOfTheOtherBorders() {
+        // The overlay crosses the trailing border but leaves the leading one visible
+        let overlay = CGRect(x: 400, y: 200, width: 600, height: 400)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(!order.isCovered(id: 1, frame: left))
+        #expect(!order.isBorderCovered(
+            id: 1,
+            frame: left,
+            edge: .leading,
+            sharedWith: CGRect(x: -800, y: 0, width: 800, height: 600)
+        ))
+        #expect(order.isBorderCovered(id: 1, frame: left, edge: .trailing, sharedWith: right))
+    }
+
+    @Test func roundingSliverDoesNotCoverTheSharedBorder() {
+        let almost = CGRect(x: 799.5, y: 0, width: 800, height: 600)
+        let order = snapshot([window(3, almost), window(1, left)])
+
+        #expect(!order.isBorderCovered(id: 1, frame: left, edge: .trailing, sharedWith: right))
+    }
+
+    @Test func borderCoverLessThanHalfTheSharedSpanDoesNotCount() {
+        // The overlay crosses the trailing border, but only along 40% of the shared span
+        let overlay = CGRect(x: 750, y: 0, width: 100, height: 240)
+        let order = snapshot([window(3, overlay), window(1, left)])
+
+        #expect(!order.isBorderCovered(id: 1, frame: left, edge: .trailing, sharedWith: right))
     }
 
     // MARK: - Unknown windows

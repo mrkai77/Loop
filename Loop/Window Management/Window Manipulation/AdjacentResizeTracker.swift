@@ -46,6 +46,10 @@ final class AdjacentResizeTracker {
     private let bounds: CGRect
     private let tolerance: CGFloat
     private let gap: CGFloat
+    /// The stacking order and frames captured at mouse-down, so shared-border visibility
+    /// stays fixed for the whole drag even as the windows move.
+    private let occlusion: WindowOcclusion.Snapshot
+    private let initialFrames: [CGWindowID: CGRect]
     private var lastTick: CFAbsoluteTime = 0
     /// Last frame written for each follower, so a clamped window is not rewritten every tick.
     private var lastFollowerTargets: [CGWindowID: CGRect] = [:]
@@ -129,6 +133,8 @@ final class AdjacentResizeTracker {
         let windowByID = scan.windowByID
         let frames = scan.frames
         let visibleIDs = scan.visibleIDs
+        self.occlusion = scan.occlusion
+        self.initialFrames = frames
 
         // Seed with the clicked window, or with whatever edge happens to sit under the
         // cursor when the click landed just outside every window.
@@ -434,8 +440,20 @@ final class AdjacentResizeTracker {
             return
         }
 
+        let masterStart = initialFrames[resizedID] ?? original
+
         for adjustment in adjustments where adjustment.id != resizedID {
             guard let index = neighbors.firstIndex(where: { $0.neighbor.id == adjustment.id }) else { continue }
+            // The shared border has to be visible at mouse-down, not just most of the window
+            guard let edge = adjustment.neighborEdge,
+                  let startFrame = initialFrames[adjustment.id],
+                  !occlusion.isBorderCovered(
+                      id: adjustment.id,
+                      frame: startFrame,
+                      edge: edge,
+                      sharedWith: masterStart
+                  )
+            else { continue }
             let neighborWindow = neighbors[index].window
 
             // The geometry reports which edge matched (before clamping), so a neighbor the

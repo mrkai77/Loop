@@ -39,6 +39,17 @@ enum AdjacentEdgeMath {
             self.edge = edge
             self.isPositive = isPositive
         }
+
+        /// The neighbor's edge that lies on the shared border.
+        var neighborEdge: Edge? {
+            guard let edge, let isPositive else { return nil }
+            switch edge {
+            case .leading, .trailing:
+                return isPositive ? .leading : .trailing
+            case .top, .bottom:
+                return isPositive ? .top : .bottom
+            }
+        }
     }
 
     /// Edges within this distance of each other are considered flush.
