@@ -24,7 +24,7 @@ struct AdjacentEdgeMathTests {
         original: CGRect,
         target: CGRect,
         neighbors: [AdjacentEdgeMath.Neighbor],
-        tolerance: CGFloat = AdjacentEdgeMath.defaultTolerance
+        tolerance: CGFloat = 10
     ) -> [AdjacentEdgeMath.Adjustment] {
         // Frame-only view: edge reporting is covered by the dedicated tests below
         AdjacentEdgeMath.adjustments(
@@ -299,7 +299,7 @@ struct AdjacentEdgeMathTests {
         let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
         let b = neighbor(2, CGRect(x: 800, y: 0, width: 1120, height: 600))
 
-        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds)
+        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds, tolerance: 10)
 
         #expect(result.count == 1)
         #expect(result[0].edge == .trailing)
@@ -313,7 +313,7 @@ struct AdjacentEdgeMathTests {
         // the matched edge must still be reported, before clamping
         let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600), minimumSize: CGSize(width: 400, height: 100))
 
-        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds)
+        let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds, tolerance: 10)
 
         #expect(result.count == 1)
         #expect(result[0].frame == CGRect(x: 1300, y: 0, width: 400, height: 600))

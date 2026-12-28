@@ -52,8 +52,6 @@ enum AdjacentEdgeMath {
         }
     }
 
-    /// Edges within this distance of each other are considered flush.
-    static let defaultTolerance: CGFloat = 6
     /// A coupled neighbor is never resized below this, even if it reports a smaller minimum.
     static let hardMinimumSize = CGSize(width: 100, height: 100)
     /// Edge movements smaller than this are ignored.
@@ -96,7 +94,7 @@ enum AdjacentEdgeMath {
         target: CGRect,
         neighbors: [Neighbor],
         bounds: CGRect,
-        tolerance: CGFloat = defaultTolerance,
+        tolerance: CGFloat,
         gap: CGFloat = 0,
         includeAlignedEdges: Bool = false
     ) -> [Adjustment] {
