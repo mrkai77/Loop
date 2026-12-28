@@ -143,8 +143,9 @@ extension Defaults.Keys {
     static let snapThreshold = Key<CGFloat>("snapThreshold", default: 2)
 
     /// How close (in points) two window edges must be to count as flush for adjacent-edge
-    /// coupled resizing (`resizeAdjacentWindows`). The configured window padding is added on
-    /// top, since Loop keeps padded windows that far apart by design.
+    /// coupled resizing (`resizeAdjacentWindows`). Matching happens around both the flush
+    /// position and one configured padding gap away, so this stays the base threshold rather
+    /// than growing with the padding.
     /// Adjust with `defaults write com.MrKai77.Loop adjacentEdgeThreshold -float x`
     /// Reset with `defaults delete com.MrKai77.Loop adjacentEdgeThreshold`
     static let adjacentEdgeThreshold = Key<CGFloat>("adjacentEdgeThreshold", default: 10)
