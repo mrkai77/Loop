@@ -435,9 +435,7 @@ final class AdjacentResizeTracker {
             neighbors: neighbors.map(\.neighbor).filter { $0.id != resizedID },
             bounds: bounds,
             tolerance: tolerance,
-            gap: gap,
-            // Dragging an edge moves the aligned edges of the windows beside it as well
-            includeAlignedEdges: true
+            gap: gap
         )
         // Keep the windows coupled earlier in the drag glued to the master even when this
         // delta jumped past the flush tolerance: a fast drag leaves no neighbour edge on the
