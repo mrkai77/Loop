@@ -38,6 +38,8 @@ final class AdjacentResizeTracker {
     /// Windows this drag has already moved. They must never be mistaken for the window the
     /// user is dragging when an app clamps or animates our write.
     private var adjustedIDs: Set<CGWindowID> = []
+    /// Followers whose records this drag has already cleared, so repeated moves only pay once.
+    private var erasedRecordIDs: Set<CGWindowID> = []
     /// Which edges of each tracked window sat under the cursor at mouse-down. Only those
     /// edges count as being dragged, which keeps clicks in the middle of a window from ever
     /// being treated as an edge resize.
@@ -321,6 +323,7 @@ final class AdjacentResizeTracker {
                 continue
             }
 
+            eraseRecords(for: neighbor.window)
             neighbor.window.setFrameSynchronously(snapped)
             let applied = neighbor.window.frame
             neighbors[index].neighbor.frame = applied
@@ -394,6 +397,7 @@ final class AdjacentResizeTracker {
                 )
                 guard !neighbor.window.frame.approximatelyEqual(to: snapped, tolerance: 1) else { continue }
 
+                eraseRecords(for: neighbor.window)
                 neighbor.window.setFrameSynchronously(snapped)
                 neighbors[index].neighbor.frame = snapped
             }
@@ -469,6 +473,7 @@ final class AdjacentResizeTracker {
             // Skip writes that wouldn't change anything, AX writes are expensive
             guard !neighborWindow.frame.approximatelyEqual(to: adjustment.frame, tolerance: 1) else { continue }
 
+            eraseRecords(for: neighborWindow)
             neighborWindow.setFrameSynchronously(adjustment.frame)
 
             // Mirror what the app actually accepted, so a clamped or animated write is not
@@ -480,6 +485,12 @@ final class AdjacentResizeTracker {
             }
             log.debug("Adjacent resize: moved \(adjustment.id) to \(applied), asked \(adjustment.frame)")
         }
+    }
+
+    /// Clears a moved follower's records once per drag, like the dragged window.
+    private func eraseRecords(for window: Window) {
+        guard erasedRecordIDs.insert(window.cgWindowID).inserted else { return }
+        Task { await WindowRecords.shared.eraseRecords(for: window) }
     }
 
     /// Edges of `frame` that sit within `slop` of `point`. The cursor may be inside or just
