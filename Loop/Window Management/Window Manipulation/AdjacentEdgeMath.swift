@@ -19,7 +19,6 @@ enum AdjacentEdgeMath {
     struct Neighbor: Equatable, Sendable {
         var id: CGWindowID
         var frame: CGRect
-        var minimumSize: CGSize
         var resizable: Bool
         /// The neighbor's frame at mouse-down, used to keep its far edge anchored.
         var anchorFrame: CGRect?
@@ -136,33 +135,24 @@ enum AdjacentEdgeMath {
         let horizontal: Bool
         let newLine: CGFloat
         let appliedGap: CGFloat
-        let minimum: CGFloat
 
         switch (edge, isPositive) {
         case (.trailing, true):
             (horizontal, newLine, appliedGap) = (true, target.maxX, gap)
-            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.trailing, false):
             (horizontal, newLine, appliedGap) = (true, target.maxX, 0)
-            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.leading, true):
             (horizontal, newLine, appliedGap) = (true, target.minX, 0)
-            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.leading, false):
             (horizontal, newLine, appliedGap) = (true, target.minX, -gap)
-            minimum = max(neighbor.minimumSize.width, hardMinimumSize.width)
         case (.bottom, true):
             (horizontal, newLine, appliedGap) = (false, target.maxY, gap)
-            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.bottom, false):
             (horizontal, newLine, appliedGap) = (false, target.maxY, 0)
-            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.top, true):
             (horizontal, newLine, appliedGap) = (false, target.minY, 0)
-            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         case (.top, false):
             (horizontal, newLine, appliedGap) = (false, target.minY, -gap)
-            minimum = max(neighbor.minimumSize.height, hardMinimumSize.height)
         }
 
         return clampedFrame(
@@ -172,7 +162,7 @@ enum AdjacentEdgeMath {
             newLine: newLine,
             gap: appliedGap,
             isPositive: isPositive,
-            minimum: minimum,
+            minimum: horizontal ? hardMinimumSize.width : hardMinimumSize.height,
             bounds: bounds
         )
     }
@@ -341,9 +331,7 @@ enum AdjacentEdgeMath {
                 ? (isTrailing ? gap : 0)
                 : (isTrailing ? 0 : -gap)
 
-            let minimum = horizontal
-                ? max(candidate.neighbor.minimumSize.width, hardMinimumSize.width)
-                : max(candidate.neighbor.minimumSize.height, hardMinimumSize.height)
+            let minimum = horizontal ? hardMinimumSize.width : hardMinimumSize.height
 
             frames[candidate.neighbor.id] = clampedFrame(
                 frame,

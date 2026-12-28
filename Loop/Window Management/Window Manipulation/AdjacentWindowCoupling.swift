@@ -167,7 +167,6 @@ enum AdjacentWindowCoupling {
             return AdjacentEdgeMath.Neighbor(
                 id: candidate.cgWindowID,
                 frame: frame,
-                minimumSize: candidate.minimumSize ?? .zero,
                 resizable: candidate.isResizable
             )
         }

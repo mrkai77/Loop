@@ -14,14 +14,12 @@ struct AdjacentEdgeMathTests {
     private func neighbor(
         _ id: CGWindowID,
         _ frame: CGRect,
-        minimumSize: CGSize = .zero,
         resizable: Bool = true,
         anchorFrame: CGRect? = nil
     ) -> AdjacentEdgeMath.Neighbor {
         AdjacentEdgeMath.Neighbor(
             id: id,
             frame: frame,
-            minimumSize: minimumSize,
             resizable: resizable,
             anchorFrame: anchorFrame
         )
@@ -102,15 +100,15 @@ struct AdjacentEdgeMathTests {
         #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1000, y: 0, width: 920, height: 600))])
     }
 
-    @Test func resizeModeClampsAtNeighborMinimumSize() {
+    @Test func resizeModeClampsAtTheHardMinimumSize() {
         let a = CGRect(x: 0, y: 0, width: 800, height: 600)
-        let target = CGRect(x: 0, y: 0, width: 1400, height: 600)
-        let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600), minimumSize: CGSize(width: 400, height: 100))
+        let target = CGRect(x: 0, y: 0, width: 1650, height: 600)
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600))
 
         let result = adjustments(original: a, target: target, neighbors: [b])
 
-        // Would be 300pt wide, clamped to the 400pt minimum, far edge fixed at 1700
-        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1300, y: 0, width: 400, height: 600))])
+        // Would be 50pt wide, clamped to the 100pt floor, far edge fixed at 1700
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1600, y: 0, width: 100, height: 600))])
     }
 
     @Test func resizeModeSkipsNonResizableNeighbor() {
@@ -282,21 +280,21 @@ struct AdjacentEdgeMathTests {
         #expect(result == CGRect(x: 0, y: 0, width: 490, height: 600))
     }
 
-    @Test func snappedFrameRespectsMinimumSize() {
+    @Test func snappedFrameRespectsTheHardMinimumSize() {
         let target = CGRect(x: 0, y: 0, width: 1000, height: 600)
-        let b = neighbor(2, CGRect(x: 1010, y: 0, width: 410, height: 600), minimumSize: CGSize(width: 400, height: 100))
+        let b = neighbor(2, CGRect(x: 1010, y: 0, width: 410, height: 600))
 
         let result = AdjacentEdgeMath.snappedFrame(
             for: b,
-            target: CGRect(x: 0, y: 0, width: 1400, height: 600),
+            target: CGRect(x: 0, y: 0, width: 1350, height: 600),
             edge: .trailing,
             isPositive: true,
             gap: 10,
             bounds: bounds
         )
 
-        // Would be 100pt wide; clamped to the 400pt minimum with its far edge fixed
-        #expect(result == CGRect(x: 1020, y: 0, width: 400, height: 600))
+        // Would be 60pt wide; clamped to the 100pt floor with its far edge fixed
+        #expect(result == CGRect(x: 1320, y: 0, width: 100, height: 600))
     }
 
     // MARK: - Far-edge anchoring
@@ -308,13 +306,12 @@ struct AdjacentEdgeMathTests {
         let b = neighbor(
             2,
             CGRect(x: 800, y: 0, width: 900, height: 600),
-            minimumSize: CGSize(width: 400, height: 100),
             anchorFrame: CGRect(x: 800, y: 0, width: 800, height: 600)
         )
 
         let result = adjustments(original: a, target: target, neighbors: [b])
 
-        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1200, y: 0, width: 400, height: 600))])
+        #expect(result == [AdjacentEdgeMath.Adjustment(id: 2, frame: CGRect(x: 1400, y: 0, width: 200, height: 600))])
     }
 
     @Test func acceptedSizeIsReanchoredToTheMouseDownFarEdge() {
@@ -352,15 +349,15 @@ struct AdjacentEdgeMathTests {
 
     @Test func clampedNeighborStillReportsTheMatchedEdge() {
         let a = CGRect(x: 0, y: 0, width: 800, height: 600)
-        let target = CGRect(x: 0, y: 0, width: 1400, height: 600)
-        // Clamped to its 400pt minimum, so the resulting frame is not at the target line —
+        let target = CGRect(x: 0, y: 0, width: 1650, height: 600)
+        // Clamped to the 100pt floor, so the resulting frame is not at the target line —
         // the matched edge must still be reported, before clamping
-        let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600), minimumSize: CGSize(width: 400, height: 100))
+        let b = neighbor(2, CGRect(x: 800, y: 0, width: 900, height: 600))
 
         let result = AdjacentEdgeMath.adjustments(original: a, target: target, neighbors: [b], bounds: bounds, tolerance: 10)
 
         #expect(result.count == 1)
-        #expect(result[0].frame == CGRect(x: 1300, y: 0, width: 400, height: 600))
+        #expect(result[0].frame == CGRect(x: 1600, y: 0, width: 100, height: 600))
         #expect(result[0].edge == .trailing)
         #expect(result[0].isPositive == true)
     }
