@@ -160,31 +160,36 @@ final class WindowDragManager {
     }
 
     private func leftMouseDown(_ event: CGEvent) {
-        guard Defaults[.resizeAdjacentWindows] else {
-            return
-        }
-
-        // A tracker left over from an earlier drag must never handle this one
-        if adjacentResizeTracker != nil {
-            log.debug("Adjacent resize: discarding the tracker of the previous drag")
-            adjacentResizeTracker?.stopResync()
-            adjacentResizeTracker = nil
-        }
-
-        // Use the event's own location, and resolve the window before the drag moves anything.
-        // A CGEvent location is already in the global top-left space that window frames use —
-        // only NSEvent.mouseLocation needs flipping.
+        // Only the location is read here, on the tap's thread: the window scan and AX reads
+        // below are too slow to run on the thread the keyboard taps share
         let cursor = event.location
-        let window = WindowUtility.windowAtPosition(cursor)
-        dragStartCursor = cursor
-        dragStartWindowID = window?.cgWindowID
-        dragStartWindowFrame = window?.frame
-        log.debug("Adjacent resize: mouse down at \(cursor)")
-        adjacentResizeTracker = AdjacentResizeTracker(
-            window: window,
-            cursor: cursor,
-            initialFrame: dragStartWindowFrame
-        )
+
+        Task {
+            guard Defaults[.resizeAdjacentWindows] else {
+                return
+            }
+
+            // A tracker left over from an earlier drag must never handle this one
+            if adjacentResizeTracker != nil {
+                log.debug("Adjacent resize: discarding the tracker of the previous drag")
+                adjacentResizeTracker?.stopResync()
+                adjacentResizeTracker = nil
+            }
+
+            // Resolve the window before the drag moves anything. A CGEvent location is already
+            // in the global top-left space that window frames use — only NSEvent.mouseLocation
+            // needs flipping.
+            let window = WindowUtility.windowAtPosition(cursor)
+            dragStartCursor = cursor
+            dragStartWindowID = window?.cgWindowID
+            dragStartWindowFrame = window?.frame
+            log.debug("Adjacent resize: mouse down at \(cursor)")
+            adjacentResizeTracker = AdjacentResizeTracker(
+                window: window,
+                cursor: cursor,
+                initialFrame: dragStartWindowFrame
+            )
+        }
     }
 
     private func leftMouseDragged(event _: CGEvent) {
@@ -236,16 +241,25 @@ final class WindowDragManager {
         }
 
         Task {
+            // Capture the ended drag's state and reset before any await, so a new drag started
+            // while the snap animates is never finished or cleared by this mouse-up. The tracker
+            // is nilled directly, not via resetDragState(), so finish() still owns the resync stop.
+            let tracker = adjacentResizeTracker
+            adjacentResizeTracker = nil
+            let context = resizeContext
+            let initialFrame = initialWindowFrame
+            resetDragState()
+
             previewController.close()
 
             // Snapping is only one of the features that monitors drags; resetting the drag
             // state matters for all of them (adjacent resize coupling in particular), so the
             // snap apply is the only part gated on the setting.
             if Defaults[.windowSnapping],
-               let context = resizeContext,
+               let context,
                !context.action.direction.isNoOp,
                let window = context.window,
-               let initialFrame = initialWindowFrame,
+               let initialFrame,
                hasWindowMoved(window.frame, initialFrame) {
                 do {
                     _ = try await WindowActionEngine.shared.apply(context: context)
@@ -254,17 +268,10 @@ final class WindowDragManager {
                 }
             }
 
-            // Detach the tracker before the settle delay, so a new drag started within it
-            // gets a fresh tracker instead of ticking this one and being cleared by it
-            let tracker = adjacentResizeTracker
-            adjacentResizeTracker = nil
-
             // Close any gap the app's final frame left behind before dropping the tracker
             if let tracker {
                 await tracker.finish()
             }
-
-            resetDragState()
         }
     }
 
