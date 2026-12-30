@@ -15,18 +15,37 @@ final class WindowDragManager {
     static let shared = WindowDragManager()
     private init() {}
 
-    private var resizeContext: ResizeContext?
-    private var initialWindowFrame: CGRect?
+    /// Window resolution lasts for one drag, even when edge snapping is off.
+    struct DragState {
+        var context: ResizeContext?
+        var initialFrame: CGRect?
+        var lookupTask: Task<(), Never>?
+        var lookupFailed = false
 
-    /// This is to avoid repeated window resolution attempts during a non-window drag (e.g. in games).
-    private var didFailToResolveDraggedWindow: Bool = false
+        /// A missed lookup suppresses retries only until the mouse is released.
+        var needsWindowLookup: Bool {
+            context == nil && lookupTask == nil && !lookupFailed
+        }
 
+        /// Release the drag before the caller awaits a snap, keeping only the inputs it needs.
+        mutating func finish(snappingEnabled: Bool) -> (context: ResizeContext, initialFrame: CGRect)? {
+            defer { reset() }
+            guard snappingEnabled, let context, let initialFrame else { return nil }
+            return (context, initialFrame)
+        }
+
+        mutating func reset() {
+            lookupTask?.cancel()
+            self = Self()
+        }
+    }
+
+    private var drag = DragState()
     private let previewController = PreviewController()
 
     private var leftMouseDraggedMonitor: PassiveEventMonitor?
     private var leftMouseUpMonitor: PassiveEventMonitor?
 
-    private var determineDraggedWindowTask: Task<(), Never>?
     private var accessibilityCheckerTask: Task<(), Never>?
     private var missionControlSyncTask: Task<(), Never>?
 
@@ -76,7 +95,7 @@ final class WindowDragManager {
         missionControlSyncTask?.cancel()
         missionControlSyncTask = nil
         removeListeners()
-        resetDragState()
+        drag.reset()
         previewController.close()
     }
 
@@ -116,20 +135,20 @@ final class WindowDragManager {
         }
 
         Task {
-            // Process window (only ONCE during a window drag)
-            if resizeContext == nil, !didFailToResolveDraggedWindow {
+            if drag.needsWindowLookup {
                 setCurrentDraggingWindow()
             }
 
-            if let window = resizeContext?.window,
-               let initialFrame = initialWindowFrame,
+            if let context = drag.context,
+               let window = context.window,
+               let initialFrame = drag.initialFrame,
                hasWindowResized(window.frame, initialFrame) {
                 if hasWindowMoved(window.frame, initialFrame) {
                     if Defaults[.restoreWindowFrameOnDrag] {
                         await restoreInitialWindowSize(window)
                     }
 
-                    if Defaults[.windowSnapping] {
+                    if drag.context === context, Defaults[.windowSnapping] {
                         // Only warp cursor away from top edge if top snap area is enabled.
                         // On macOS 15+, the Dock’s own setting is synced instead (see `addObservers`)
                         if #unavailable(macOS 15),
@@ -152,17 +171,15 @@ final class WindowDragManager {
     }
 
     private func leftMouseUp(_: CGEvent) {
-        guard Defaults[.windowSnapping] else {
-            return
-        }
-
         Task {
+            guard !drag.needsWindowLookup else { return }
+
+            let snap = drag.finish(snappingEnabled: Defaults[.windowSnapping])
             previewController.close()
 
-            if let context = resizeContext,
+            if let (context, initialFrame) = snap,
                !context.action.direction.isNoOp,
                let window = context.window,
-               let initialFrame = initialWindowFrame,
                hasWindowMoved(window.frame, initialFrame) {
                 do {
                     _ = try await WindowActionEngine.shared.apply(context: context)
@@ -170,47 +187,39 @@ final class WindowDragManager {
                     log.error("Failed to snap window: \(error.localizedDescription)")
                 }
             }
-
-            resetDragState()
         }
     }
 
     private func setCurrentDraggingWindow() {
-        guard determineDraggedWindowTask == nil else {
-            return
-        }
+        drag.lookupTask = Task {
+            guard !Task.isCancelled else { return }
 
-        determineDraggedWindowTask = Task {
             defer {
-                determineDraggedWindowTask = nil
+                // A later drag may already have started its own lookup.
+                if !Task.isCancelled {
+                    drag.lookupTask = nil
+                }
             }
 
             guard let window = WindowUtility.windowAtPosition(currentMousePosition),
                   !window.isAppExcluded
             else {
-                didFailToResolveDraggedWindow = true
+                drag.lookupFailed = true
                 return
             }
 
-            initialWindowFrame = window.frame
+            drag.initialFrame = window.frame
 
             let context = ResizeContext(
                 window: window,
                 initialMousePosition: currentMousePosition
             )
             await context.refreshResolvedState()
-            self.resizeContext = context
+            guard !Task.isCancelled else { return }
+            drag.context = context
 
             log.info("Determined window being dragged: \(window)")
         }
-    }
-
-    private func resetDragState() {
-        resizeContext = nil
-        didFailToResolveDraggedWindow = false
-        initialWindowFrame = nil
-        determineDraggedWindowTask?.cancel()
-        determineDraggedWindowTask = nil
     }
 
     private func hasWindowMoved(_ windowFrame: CGRect, _ initialFrame: CGRect) -> Bool {
@@ -279,7 +288,7 @@ final class WindowDragManager {
         ignoredFrame.origin.y += topInset
         ignoredFrame.size.height -= inset + topInset
 
-        let oldDirection = resizeContext?.action.direction ?? .noAction
+        let oldDirection = drag.context?.action.direction ?? .noAction
 
         if !ignoredFrame.contains(currentMousePosition) {
             let newDirection = WindowDirection.getSnapDirection(
@@ -298,10 +307,10 @@ final class WindowDragManager {
 
                 log.info("Window snapping direction changed: \(newDirection.debugDescription)")
 
-                resizeContext?.setScreen(to: screen)
-                resizeContext?.setAction(to: .init(newDirection), parent: nil)
+                drag.context?.setScreen(to: screen)
+                drag.context?.setAction(to: .init(newDirection), parent: nil)
 
-                if let context = resizeContext {
+                if let context = drag.context {
                     previewController.open(context: context)
                 }
 
@@ -312,7 +321,7 @@ final class WindowDragManager {
             }
         } else if !oldDirection.isNoOp {
             // Only close if we were showing something
-            resizeContext?.setAction(to: .init(.noAction), parent: nil)
+            drag.context?.setAction(to: .init(.noAction), parent: nil)
             previewController.close()
         }
     }
